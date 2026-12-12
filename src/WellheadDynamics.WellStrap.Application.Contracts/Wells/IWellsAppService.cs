@@ -42,6 +42,15 @@ public interface IWellsAppService : IApplicationService
     /// </summary>
     Task<WellOverviewDto> ChangeStatusAsync(Guid id, Guid completionId, ChangeStatusDto input);
 
+    /// <summary>The completion's interests from a date. The entry before it applies up to the day before.</summary>
+    Task<WellOverviewDto> RecordInterestAsync(Guid id, Guid completionId, SaveInterestDto input);
+
+    /// <summary>Puts an entry of interests right, its date included.</summary>
+    Task<WellOverviewDto> CorrectInterestAsync(Guid id, Guid completionId, Guid entryId, SaveInterestDto input);
+
+    /// <summary>Takes an entry of interests away. The last one may go too.</summary>
+    Task<WellOverviewDto> DeleteInterestAsync(Guid id, Guid completionId, Guid entryId);
+
     /// <summary>Changes an existing entry of the completion's history.</summary>
     Task<WellOverviewDto> CorrectAssignmentAsync(Guid id, Guid completionId, Guid assignmentId, SaveAssignmentDto input);
 
