@@ -24,6 +24,7 @@ import { DeleteWellDialog } from './DeleteWellDialog'
 import { formatApiNumber, formatDate, wellName } from './format'
 import { PartnersCard } from './PartnersCard'
 import { HistoryTable, RefName } from './HistoryTable'
+import { InterestsSection } from './InterestsSection'
 import { IdentificationDialog } from './IdentificationDialog'
 import { LeaveAccessDialog } from './LeaveAccessDialog'
 import { LocationDialog } from './LocationDialog'
@@ -60,7 +61,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const feet = (value: number | null) => (value === null ? null : `${value.toLocaleString('en-US')} ft`)
-const percent = (value: number | null) => (value === null ? null : `${(value * 100).toLocaleString('en-US', { maximumFractionDigits: 6 })}%`)
 
 type Open =
   | { kind: 'identification' }
@@ -145,9 +145,6 @@ function CompletionCard({
         <Fact label="Engineer">{current.engineer && <RefName value={current.engineer} />}</Fact>
         <Fact label="Area office">{current.areaOffice && <RefName value={current.areaOffice} />}</Fact>
         <Fact label="Field">{completion.field && <RefName value={completion.field} />}</Fact>
-        <Fact label="Working interest">{percent(completion.workingInterest)}</Fact>
-        <Fact label="Net oil interest">{percent(completion.netOilInterest)}</Fact>
-        <Fact label="Net gas interest">{percent(completion.netGasInterest)}</Fact>
         <Fact label="Oil gravity">{completion.oilGravity !== null && `${completion.oilGravity} °API`}</Fact>
         <Fact label="Regulatory ID">{completion.regulatoryId}</Fact>
         <Fact label="Comments">{completion.comments}</Fact>
@@ -159,6 +156,8 @@ function CompletionCard({
         onCorrect={canEdit ? (entry) => onOpen({ kind: 'correct', completion, entry }) : undefined}
         onDelete={canDelete ? (entry) => onOpen({ kind: 'delete-entry', completion, entry }) : undefined}
       />
+
+      <InterestsSection wellId={well.id} completion={completion} />
     </Card>
   )
 }

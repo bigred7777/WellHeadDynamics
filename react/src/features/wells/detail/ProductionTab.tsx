@@ -2,6 +2,7 @@ import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Fragment, useState } from 'react'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { barrels, dayText, plain } from '@/features/gauging/format'
+import { formatDate } from '@/features/wells/format'
 import { allocationStatus, useWellMonth, useWellProduction, type WellDay, type WellMonth, type WellProductionCompletion } from '@/features/production/api'
 import { monthLabel } from '@/features/production/month'
 import { dayReason } from '@/features/production/status'
@@ -151,6 +152,12 @@ function InterestsLine({ completion, name }: { completion: WellProductionComplet
         <p>
           {name && `${name}: `}
           {name ? 'net' : 'Net'} at {list}.
+        </p>
+      )}
+      {completion.interestChangedOn && (
+        <p>
+          {name && `${name}: `}
+          These are today's interests. They changed on {formatDate(completion.interestChangedOn)}; each day's net uses the interests in force that day.
         </p>
       )}
       {completion.missingInterests && (

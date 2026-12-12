@@ -119,7 +119,29 @@ export interface Completion extends CompletionFields {
   current: Assignment
   /** Newest first. */
   history: Assignment[]
+  /**
+   * The completion's interests by date, newest first. The three interest fields above are those in
+   * force today; the server reads them only when a completion is created.
+   */
+  interests: InterestEntry[]
+  /** The date of the entry in force today, or null when there is none. */
+  interestsSince: string | null
+  /** The latest day gauging is closed through at a battery this completion has flowed to, and that battery. */
+  closedThrough: string | null
+  closedBatteryName: string | null
 }
+
+/** A completion's interests from a date, as fractions from 0 to 1. */
+export interface InterestEntry {
+  id: string
+  effectiveDate: string
+  workingInterest: number | null
+  netOilInterest: number | null
+  netGasInterest: number | null
+  comments: string | null
+}
+
+export type InterestInput = Omit<InterestEntry, 'id'>
 
 /** 1 kelly bushing, 2 ground level, 3 derrick floor. The numbers are the server's. */
 export type DepthReference = 1 | 2 | 3
@@ -356,6 +378,24 @@ export interface ChangeStatusInput {
 export function useChangeStatus(wellId: string, completionId: string) {
   return useWellMutation((input: ChangeStatusInput) =>
     apiFetch<WellOverview>(`${base}/${wellId}/change-status/${completionId}`, { method: 'POST', body: input }),
+  )
+}
+
+export function useRecordInterest(wellId: string, completionId: string) {
+  return useWellMutation((input: InterestInput) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/record-interest/${completionId}`, { method: 'POST', body: input }),
+  )
+}
+
+export function useCorrectInterest(wellId: string, completionId: string) {
+  return useWellMutation(({ entryId, ...input }: InterestInput & { entryId: string }) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/correct-interest?completionId=${completionId}&entryId=${entryId}`, { method: 'POST', body: input }),
+  )
+}
+
+export function useDeleteInterest(wellId: string, completionId: string) {
+  return useWellMutation((entryId: string) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/interest?completionId=${completionId}&entryId=${entryId}`, { method: 'DELETE' }),
   )
 }
 

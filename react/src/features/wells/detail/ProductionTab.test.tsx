@@ -143,6 +143,16 @@ describe('ProductionTab', () => {
     const targets = () => server.use(http.get('*/api/app/targets/well-1/for-well', () => HttpResponse.json({ items: [] })))
     const headers = (region: HTMLElement) => within(within(region).getAllByRole('row')[0]).getAllByRole('columnheader').map((x) => x.textContent)
 
+    it('says when the interests changed within the months shown', async () => {
+      const base = withNet()
+      answer({ ...base, completions: [{ ...base.completions[0], interestChangedOn: '2026-09-01' }] })
+      targets()
+      renderWithProviders(<ProductionTab />, granted)
+      await screen.findByRole('region', { name: 'By month' })
+      await userEvent.click(screen.getByRole('button', { name: 'Net' }))
+      expect(screen.getByText("These are today's interests. They changed on Sep 1, 2026; each day's net uses the interests in force that day.")).toBeInTheDocument()
+    })
+
     it('is gross until Net is chosen, and then shows net volumes, the interests used and the net target', async () => {
       answer(withNet())
       targets()

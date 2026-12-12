@@ -134,6 +134,8 @@ export interface WellProductionCompletion {
   workingInterest?: number | null
   netOilInterest?: number | null
   netGasInterest?: number | null
+  /** The date of the latest change of interests within what is shown, or null when there was none. */
+  interestChangedOn?: string | null
   /** Which interests are not entered, in words, or null when all are. */
   missingInterests?: string | null
   hasTargets?: boolean

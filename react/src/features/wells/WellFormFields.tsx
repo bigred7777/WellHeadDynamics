@@ -295,7 +295,18 @@ export function formToCompletion(form: CompletionForm): CompletionFields {
   }
 }
 
-export function CompletionFormFields({ idPrefix, value, onChange, error, keepFieldId }: FieldsProps<CompletionForm> & { keepFieldId?: string | null }) {
+/**
+ * A completion's own fields. The three interests are asked for only when the completion is being
+ * created: they become its first entry of interests, and change afterwards through that history.
+ */
+export function CompletionFormFields({
+  idPrefix,
+  value,
+  onChange,
+  error,
+  keepFieldId,
+  withInterests = true,
+}: FieldsProps<CompletionForm> & { keepFieldId?: string | null; withInterests?: boolean }) {
   const fields = useListItems(listKinds.field)
   const set = (part: Partial<CompletionForm>) => onChange({ ...value, ...part })
   const id = (name: string) => `${idPrefix}-${name}`
@@ -311,9 +322,13 @@ export function CompletionFormFields({ idPrefix, value, onChange, error, keepFie
           </option>
         ))}
       </SelectField>
-      <TextField id={id('working')} label="Working interest (0 to 1)" {...fraction} value={value.workingInterest} onChange={(workingInterest) => set({ workingInterest })} error={error} field="workingInterest" />
-      <TextField id={id('net-oil')} label="Net oil interest (0 to 1)" {...fraction} value={value.netOilInterest} onChange={(netOilInterest) => set({ netOilInterest })} />
-      <TextField id={id('net-gas')} label="Net gas interest (0 to 1)" {...fraction} value={value.netGasInterest} onChange={(netGasInterest) => set({ netGasInterest })} />
+      {withInterests && (
+        <>
+          <TextField id={id('working')} label="Working interest (0 to 1)" {...fraction} value={value.workingInterest} onChange={(workingInterest) => set({ workingInterest })} error={error} field="workingInterest" />
+          <TextField id={id('net-oil')} label="Net oil interest (0 to 1)" {...fraction} value={value.netOilInterest} onChange={(netOilInterest) => set({ netOilInterest })} />
+          <TextField id={id('net-gas')} label="Net gas interest (0 to 1)" {...fraction} value={value.netGasInterest} onChange={(netGasInterest) => set({ netGasInterest })} />
+        </>
+      )}
       <TextField id={id('oil-gravity')} label="Oil gravity (°API)" type="number" step="any" min={0} max={100} value={value.oilGravity} onChange={(oilGravity) => set({ oilGravity })} />
       <TextField id={id('water-sg')} label="Water specific gravity" type="number" step="any" min={0} max={3} value={value.waterSpecificGravity} onChange={(waterSpecificGravity) => set({ waterSpecificGravity })} />
       <TextField id={id('gas-sg')} label="Gas specific gravity" type="number" step="any" min={0} max={3} value={value.gasSpecificGravity} onChange={(gasSpecificGravity) => set({ gasSpecificGravity })} />
