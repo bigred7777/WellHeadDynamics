@@ -148,6 +148,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **17 Time zones** | One time zone per tenant, chosen when the tenant is created and changed in Setup. Today, now and hours down are the tenant's, through clock changes; the browser works from the tenant's zone, not the device's; system stamps are kept in UTC and shown in the tenant's zone. Nothing stored is rewritten. | Detailed in `2026-12-12-wellstrap-stage-17-time-zones-design.md` |
 | **18 Faster access checks** | No change in what anyone sees. A limited user's scope is asked of the database with their assignments in the question, so it reads what bears on them and not the whole tenant, and is worked out once per request. | Detailed in `2026-12-12-wellstrap-stage-18-access-scope-design.md` |
 | **19 Status-only permission** | A permission to record a new status for a completion and nothing else, a tick on each status saying whether that permission may set it, and a Foreman starter role that holds it. | Detailed in `2026-12-12-wellstrap-stage-19-status-permission-design.md` |
+| **20 Dated interests** | A completion's working, net oil and net gas interests become a dated history. Each day's net volume and net target uses the interests in force that day; the interest listing runs as of a date. | Detailed in `2026-12-12-wellstrap-stage-20-dated-interests-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -301,9 +302,9 @@ provides.
   (thirty-five in all). Amounts are seen only with the Job costs
   permission.
 - Stage 11 is built: net volumes, partners and targets, and the net and
-  target reports stage 8 left out (forty-one reports in all). A completion
-  has one undated set of interests; dating them is left for later, as are
-  a second set of targets, net figures on the battery pages, the
+  target reports stage 8 left out (forty-one reports in all). A completion's
+  interests were one undated set until stage 20 dated them. Left for
+  later: a second set of targets, net figures on the battery pages, the
   regulatory monthly report, and prices or revenue.
 - Stage 12 is built: daily drilling reports (forty-four reports in all).
   Left out of it: bottom-hole assemblies, drill string, bit jets and dull

@@ -34,7 +34,7 @@ public class DemoDetailPlanBuilderTests
     };
 
     [Fact]
-    public void The_wells_plan_changes_only_by_the_sidetrack_parent_and_the_allocation_cases()
+    public void The_wells_plan_changes_only_by_the_sidetrack_parent_the_allocation_cases_and_three_changes_of_interest()
     {
         static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
@@ -75,7 +75,12 @@ public class DemoDetailPlanBuilderTests
         {
             Leases = restored.Leases.Select((l, i) => i == 0 ? l with { Wells = l.Wells.Select(Earlier).ToList() } : l).ToList()
         };
-        var before = JsonSerializer.Serialize(restored).Replace(",\"ParentNumber\":null,\"KickOffPoint\":null", "");
+        // Stage 20 gave three completions a change of interest; taken out, with the member it added.
+        restored = restored with
+        {
+            Leases = restored.Leases.Select(l => l with { Wells = l.Wells.Select(w => WithCompletions(w, (c, _) => c with { InterestChange = null })).ToList() }).ToList()
+        };
+        var before = JsonSerializer.Serialize(restored).Replace(",\"ParentNumber\":null,\"KickOffPoint\":null", "").Replace(",\"InterestChange\":null", "");
         Hash(before).ShouldBe("3C3D2A4E3A39A557EBC9B3696A23B9256BEFAE7AD1E88E6CF930B52C2B342930");
     }
 

@@ -49,7 +49,7 @@ public class WellStrapEntityFrameworkCoreModule : AbpModule
             options.Entity<WellheadDynamics.WellStrap.Wells.Well>(o =>
                 o.DefaultWithDetailsFunc = q => q.Include(x => x.Wellbores));
             options.Entity<WellheadDynamics.WellStrap.Wells.Completion>(o =>
-                o.DefaultWithDetailsFunc = q => q.Include(x => x.Assignments));
+                o.DefaultWithDetailsFunc = q => q.Include(x => x.Assignments).Include(x => x.Interests));
             options.Entity<WellheadDynamics.WellStrap.Wells.TubularString>(o =>
                 o.DefaultWithDetailsFunc = q => q.Include(x => x.Components));
             options.Entity<WellheadDynamics.WellStrap.Wells.CementJob>(o =>

@@ -33,8 +33,7 @@ public abstract class NetTestBase : ReportTestBase
         var b = await SeedBasicsAsync();
         var (one, c1) = await AddWellAsync(b, "1");
         var (two, c2) = await AddWellAsync(b, "2");
-        c1.SetInterests(1m, 0.825m, 0.825m);
-        await GetRequiredService<IRepository<Completion, Guid>>().UpdateAsync(c1, autoSave: true);
+        await SetInterestsAsync(c1, 1m, 0.825m, 0.825m);
         await TestAsync(c1, Ago(LastMonth(1)), 5.40m, 16.60m, 11);
         await TestAsync(c2, Ago(LastMonth(1)), 2.70m, 8.30m, 5.5m);
         await ChangeAsync(c1, Ago(LastMonth(6)), b.ActiveValues with { StatusId = b.ShutIn });

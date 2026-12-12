@@ -49,6 +49,17 @@ export const entry = (id: string, effectiveDate: string, overrides: object = {})
   ...overrides,
 })
 
+/** An entry of a completion's interests, as fractions. */
+export const interest = (id: string, effectiveDate: string, overrides: object = {}) => ({
+  id,
+  effectiveDate,
+  workingInterest: null as number | null,
+  netOilInterest: null as number | null,
+  netGasInterest: null as number | null,
+  comments: null as string | null,
+  ...overrides,
+})
+
 export const completion = (n: number, history: object[], overrides: object = {}) => ({
   id: `comp-${n}`,
   number: n,
@@ -69,6 +80,10 @@ export const completion = (n: number, history: object[], overrides: object = {})
   comments: null,
   current: history[0],
   history,
+  interests: [interest('in-1', '2024-01-01', { workingInterest: 0.875 })],
+  interestsSince: '2024-01-01',
+  closedThrough: null,
+  closedBatteryName: null,
   ...overrides,
 })
 

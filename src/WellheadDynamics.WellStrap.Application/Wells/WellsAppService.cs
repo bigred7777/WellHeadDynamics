@@ -81,6 +81,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var completion = await _completionManager.CreateAsync(
             well, wellbore.Id, input.Completion.Name, input.Assignment.EffectiveDate, ToValues(input.Assignment));
         await ApplyAsync(completion, input.Completion);
+        FirstInterests(completion, input.Completion, input.Assignment.EffectiveDate);
         if (!await Scope.WouldSeeAsync(well, new[] { completion }))
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Access.OutsideYourAccess);
@@ -185,6 +186,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var completion = await _completionManager.CreateAsync(
             well, wellboreId, input.Name, input.FirstAssignment.EffectiveDate, ToValues(input.FirstAssignment));
         await ApplyAsync(completion, input);
+        FirstInterests(completion, input, input.FirstAssignment.EffectiveDate);
         await _completions.InsertAsync(completion, autoSave: true);
         await Allocation.AssignmentsChangedAsync(completion.Id, input.FirstAssignment.EffectiveDate, Array.Empty<Guid>());
         return await BuildAsync(well);
@@ -254,6 +256,36 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         await Allocation.AssignmentsChangedAsync(completionId, input.EffectiveDate, batteries);
         return await BuildAsync(well);
     }
+
+    [Authorize(WellStrapPermissions.Wells.Edit)]
+    public async Task<WellOverviewDto> RecordInterestAsync(Guid id, Guid completionId, SaveInterestDto input)
+    {
+        var (well, completion) = await GetPairAsync(id, completionId);
+        completion.RecordInterest(GuidGenerator.Create(), input.EffectiveDate, ToInterests(input), input.Comments, TenantClock.Today);
+        await _completions.UpdateAsync(completion, autoSave: true);
+        return await BuildAsync(well);
+    }
+
+    [Authorize(WellStrapPermissions.Wells.Edit)]
+    public async Task<WellOverviewDto> CorrectInterestAsync(Guid id, Guid completionId, Guid entryId, SaveInterestDto input)
+    {
+        var (well, completion) = await GetPairAsync(id, completionId);
+        completion.CorrectInterest(entryId, input.EffectiveDate, ToInterests(input), input.Comments, TenantClock.Today);
+        await _completions.UpdateAsync(completion, autoSave: true);
+        return await BuildAsync(well);
+    }
+
+    /// <summary>Taking an entry away is editing the completion's interests, so it takes Edit, not Delete wells.</summary>
+    [Authorize(WellStrapPermissions.Wells.Edit)]
+    public async Task<WellOverviewDto> DeleteInterestAsync(Guid id, Guid completionId, Guid entryId)
+    {
+        var (well, completion) = await GetPairAsync(id, completionId);
+        completion.RemoveInterest(entryId);
+        await _completions.UpdateAsync(completion, autoSave: true);
+        return await BuildAsync(well);
+    }
+
+    private static Interests ToInterests(SaveInterestDto input) => new(input.WorkingInterest, input.NetOilInterest, input.NetGasInterest);
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> CorrectAssignmentAsync(
@@ -363,10 +395,22 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         wellbore.Comments = Clean(input.Comments);
     }
 
+    /// <summary>
+    /// The interests given with a new completion become its first entry, dated with its first record.
+    /// On a completion that exists they are not read: its interests change through their own history.
+    /// </summary>
+    private void FirstInterests(Completion completion, CompletionFieldsDto input, DateOnly from)
+    {
+        var interests = new Interests(input.WorkingInterest, input.NetOilInterest, input.NetGasInterest);
+        if (interests != InterestRules.None)
+        {
+            completion.RecordInterest(GuidGenerator.Create(), from, interests, null, TenantClock.Today);
+        }
+    }
+
     private async Task ApplyAsync(Completion completion, CompletionFieldsDto input)
     {
         await _completionManager.SetFieldAsync(completion, input.FieldId);
-        completion.SetInterests(input.WorkingInterest, input.NetOilInterest, input.NetGasInterest);
         completion.Name = Clean(input.Name);
         completion.RegulatoryId = Clean(input.RegulatoryId);
         completion.RegulatoryLeaseName = Clean(input.RegulatoryLeaseName);
@@ -410,8 +454,9 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var lifts = (await _liftTypes.GetListAsync())
             .ToDictionary(x => x.Id, x => new NamedRef { Id = x.Id, Name = x.Name, IsActive = x.IsActive, Code = x.Code });
         var batteryIds = assignments.Where(a => a.BatteryId != null).Select(a => a.BatteryId!.Value).Distinct().ToList();
-        var batteries = (await _batteries.GetListAsync(x => batteryIds.Contains(x.Id)))
-            .ToDictionary(x => x.Id, x => new NamedRef { Id = x.Id, Name = x.Name, IsActive = x.IsActive });
+        var batteryRows = await _batteries.GetListAsync(x => batteryIds.Contains(x.Id));
+        var batteries = batteryRows.ToDictionary(x => x.Id, x => new NamedRef { Id = x.Id, Name = x.Name, IsActive = x.IsActive });
+        var closed = batteryRows.Where(x => x.ClosedThrough != null).ToDictionary(x => x.Id);
 
         NamedRef? Ref(Dictionary<Guid, NamedRef> source, Guid? id) =>
             id != null && source.TryGetValue(id.Value, out var found) ? found : null;
@@ -432,9 +477,15 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
             Comments = a.Comments
         };
 
+        var today = TenantClock.Today;
+
         CompletionDto MapCompletion(Completion c)
         {
             var history = c.Assignments.OrderByDescending(a => a.EffectiveDate).Select(MapAssignment).ToList();
+            var inForce = c.Interests.Where(x => x.EffectiveDate <= today).MaxBy(x => x.EffectiveDate);
+            // The battery, of those this completion has flowed to, that gauging is closed furthest through.
+            var closedFurthest = c.Assignments.Where(a => a.BatteryId != null && closed.ContainsKey(a.BatteryId.Value))
+                .Select(a => closed[a.BatteryId!.Value]).DistinctBy(x => x.Id).OrderByDescending(x => x.ClosedThrough).ThenBy(x => x.Name).FirstOrDefault();
             return new CompletionDto
             {
                 Id = c.Id,
@@ -445,9 +496,17 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
                 RegulatoryId = c.RegulatoryId,
                 RegulatoryLeaseName = c.RegulatoryLeaseName,
                 RegulatoryWellNumber = c.RegulatoryWellNumber,
-                WorkingInterest = c.WorkingInterest,
-                NetOilInterest = c.NetOilInterest,
-                NetGasInterest = c.NetGasInterest,
+                WorkingInterest = inForce?.Working,
+                NetOilInterest = inForce?.NetOil,
+                NetGasInterest = inForce?.NetGas,
+                InterestsSince = inForce?.EffectiveDate,
+                ClosedThrough = closedFurthest?.ClosedThrough,
+                ClosedBatteryName = closedFurthest?.Name,
+                Interests = c.Interests.OrderByDescending(x => x.EffectiveDate).Select(x => new InterestEntryDto
+                {
+                    Id = x.Id, EffectiveDate = x.EffectiveDate, WorkingInterest = x.Working, NetOilInterest = x.NetOil, NetGasInterest = x.NetGas,
+                    Comments = x.Comments
+                }).ToList(),
                 OilGravity = c.OilGravity,
                 WaterSpecificGravity = c.WaterSpecificGravity,
                 GasSpecificGravity = c.GasSpecificGravity,

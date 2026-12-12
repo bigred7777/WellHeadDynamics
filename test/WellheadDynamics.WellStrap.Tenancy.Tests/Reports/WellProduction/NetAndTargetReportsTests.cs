@@ -34,8 +34,7 @@ public class NetAndTargetReportsTests : NetTestBase
         var s = await SeedAsync();
         var b = s.B;
         var (far, farCompletion) = await AddWellAsync(b, "1", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
-        farCompletion.SetInterests(0.5m, 0.5m, 0.5m);
-        await GetRequiredService<IRepository<Completion, Guid>>().UpdateAsync(farCompletion, autoSave: true);
+        await SetInterestsAsync(farCompletion, 0.5m, 0.5m, 0.5m);
         await TestAsync(farCompletion, Ago(LastMonth(1)), 4.00m);
         foreach (var day in new[] { 1, 2, 3 })
         {
@@ -173,14 +172,33 @@ public class NetAndTargetReportsTests : NetTestBase
         var tenant = await NewTenantAsync("rnt-interests");
         await InTenantAsync(tenant, async () =>
         {
-            await SeedReportsAsync();
+            var s = await SeedReportsAsync();
             var interests = await RunAsync("interests");
-            (interests.Info.Group, interests.Info.Dates).ShouldBe((ReportGroup.Wells, ReportDates.None));
+            (interests.Info.Group, interests.Info.Dates).ShouldBe((ReportGroup.Wells, ReportDates.AsOf));
+            var first = (await CompletionAsync(s.C1.Id)).Assignments.Min(x => x.EffectiveDate);
             Rows(interests, "well", "status", "wi", "nriOil", "nriGas", "partners").ShouldBe(new[]
             {
                 new object?[] { "1", "Active", 100m, 82.5m, 82.5m, 2 }, new object?[] { "2", "Active", null, null, null, 0 },
                 new object?[] { "3", "Active", null, null, null, 0 }, new object?[] { "1", "Active", 50m, 50m, 50m, 1 }
             });
+            // Since when: the date of the entry in force, blank where there is none.
+            Column(interests, "since").Take(2).ShouldBe(new object?[] { first, null });
+
+            // Well 1's interests changed on the 7th of last month; it was shut in from the 6th to the 8th.
+            await SetInterestsAsync(s.C1, 0.6m, 0.5m, 0.5m, LastMonth(7));
+            async Task<object?[]> AsOfAsync(DateOnly day) =>
+                Rows(await RunAsync("interests", x => x.To = day), "well", "status", "wi", "nriOil", "since")[0];
+            (await AsOfAsync(LastMonth(5))).ShouldBe(new object?[] { "1", "Active", 100m, 82.5m, first });
+            (await AsOfAsync(LastMonth(6))).ShouldBe(new object?[] { "1", "Shut-in", 100m, 82.5m, first });
+            (await AsOfAsync(LastMonth(7))).ShouldBe(new object?[] { "1", "Shut-in", 60m, 50m, LastMonth(7) });
+            (await AsOfAsync(Today)).ShouldBe(new object?[] { "1", "Active", 60m, 50m, LastMonth(7) });
+            // Before the completion's first entry there is nothing to show for it.
+            (await AsOfAsync(first.AddDays(-1))).Skip(2).ShouldBe(new object?[] { null, null, null });
+
+            // The net reports say when the interests changed inside what they cover.
+            Column(await RunAsync("net-production-monthly", Month), "interestChanged").Take(2).ShouldBe(new object?[] { LastMonth(7), null });
+            Column(await RunAsync("production-against-target", x => { Month(x); x.Option = "net"; }), "interestChanged")[0].ShouldBe(LastMonth(7));
+            Column(await RunAsync("production-against-target", x => (x.From, x.To) = (LastMonth(8), LastMonth(10))), "interestChanged")[0].ShouldBeNull();
 
             var partners = await RunAsync("partners-by-well");
             Lines(partners).ShouldBe(new[]

@@ -50,7 +50,11 @@ public record DemoCompletion(
     string? Field,
     decimal? WorkingInterest,
     decimal? NetOilInterest,
-    List<DemoAssignment> Assignments);
+    List<DemoAssignment> Assignments,
+    DemoInterestChange? InterestChange = null);
+
+/// <summary>A later, different share of a completion, from a day onwards.</summary>
+public record DemoInterestChange(DateOnly From, decimal WorkingInterest, decimal NetOilInterest, string Comment);
 
 /// <summary>Statuses, classes and lift types are named by their default codes.</summary>
 public record DemoAssignment(

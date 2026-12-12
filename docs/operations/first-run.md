@@ -1457,6 +1457,50 @@ Needs demo data (step 9), a tenant administrator, and a second user.
    the date of the shut-in the well takes no share, exactly as when the
    change is made with **Record a change**.
 
+## 28. Dated interests (stage 20)
+
+Needs demo data loaded after this stage (step 9), and someone with Edit
+wells. Before upgrading a database that already has wells, back it up:
+this stage's migration moves each completion's interests into a new
+table and drops the three old columns.
+
+1. Open **Setup**, **Batteries** and note the battery **Sand Creek East**,
+   whose gauging is closed through the end of last month. Open **Reports**,
+   **Interests**, and run it. Expected: an **As of** date (today) and a
+   **Since** column. Three wells on that battery show a **Since** date of
+   the first of the month four months back.
+2. Open one of those three wells. Expected: under the completion's status
+   history, an **Interests** section with the interests in force, **Since**,
+   and two entries, the newer with the smaller share and a comment.
+3. Open the well's **Production** tab and choose **Net**. Expected: a line
+   saying these are today's interests and the date they changed. The
+   months before the change show a larger net share of the same gross
+   volume than the months after.
+4. Run the **Interests** report again with **As of** set to the day before
+   the change. Expected: the three wells show their earlier, larger
+   interests and the earlier **Since** date.
+5. Run **Net production, monthly** for a range that covers the change.
+   Expected: the month of the change shows its date under **Interest
+   changed**; other months show nothing there.
+6. Back on the well choose **Record a change of interest**. Expected: the
+   dialog opens on today with the interests in force filled in. Set
+   **From** to a day last month. Expected: a note that gauging at Sand
+   Creek East is closed through its date, that net figures for the closed
+   days will change and gross figures will not. Change the working
+   interest and save. Expected: a third entry, and the net figures on the
+   Production tab from that day move; gross figures do not.
+7. Record a change with the same date again. Expected: a refusal saying
+   there is already an entry of interests with this date.
+8. Choose **Correct** on the entry just made, change its date and save;
+   then **Delete** it. Expected: each asks or saves as its name says, and
+   the net figures return to what they were in step 3.
+9. Choose **Edit** on the completion. Expected: no interest fields. Choose
+   **Add a completion** on the wellbore. Expected: the three interest
+   fields, with a line saying they become its first entry.
+10. On a database upgraded from before this stage, open any well that had
+    interests. Expected: one entry, dated the completion's first record,
+    with the interests it had; its net figures are what they were.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

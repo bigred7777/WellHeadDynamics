@@ -243,6 +243,53 @@ public class CompletionDto : CompletionFieldsDto
 
     /// <summary>Every assignment, newest first. The first one is <see cref="Current"/>.</summary>
     public List<AssignmentDto> History { get; set; } = new();
+
+    /// <summary>
+    /// The completion's interests by date, newest first. The three interest fields above are those in
+    /// force today; they are read here and written only when the completion is created.
+    /// </summary>
+    public List<InterestEntryDto> Interests { get; set; } = new();
+
+    /// <summary>The date of the entry in force today, or null when there is none.</summary>
+    public DateOnly? InterestsSince { get; set; }
+
+    /// <summary>
+    /// The latest day gauging is closed through at any battery this completion has flowed to, and
+    /// that battery's name. An entry of interests dated on or before it changes net figures for
+    /// closed days, which the screen says before saving. Null when none of them is closed.
+    /// </summary>
+    public DateOnly? ClosedThrough { get; set; }
+
+    public string? ClosedBatteryName { get; set; }
+}
+
+/// <summary>A completion's interests from a date, to record or to correct. Fractions from 0 to 1; any may be left out.</summary>
+public class SaveInterestDto
+{
+    public DateOnly EffectiveDate { get; set; }
+
+    [Range(0, 1)]
+    public decimal? WorkingInterest { get; set; }
+
+    [Range(0, 1)]
+    public decimal? NetOilInterest { get; set; }
+
+    [Range(0, 1)]
+    public decimal? NetGasInterest { get; set; }
+
+    [StringLength(WellConsts.MaxCommentsLength)]
+    public string? Comments { get; set; }
+}
+
+/// <summary>A completion's interests from a date, as fractions from 0 to 1.</summary>
+public class InterestEntryDto
+{
+    public Guid Id { get; set; }
+    public DateOnly EffectiveDate { get; set; }
+    public decimal? WorkingInterest { get; set; }
+    public decimal? NetOilInterest { get; set; }
+    public decimal? NetGasInterest { get; set; }
+    public string? Comments { get; set; }
 }
 
 /// <summary>The part of a wellbore that someone in the field may correct.</summary>

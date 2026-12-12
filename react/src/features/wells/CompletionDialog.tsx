@@ -41,14 +41,26 @@ export function CompletionDialog({ wellId, wellboreId, completion, onClose }: Pr
           <DialogTitle>{completion ? `Edit ${noun} ${completion.number}` : `Add a ${noun}`}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-6">
-          <CompletionFormFields idPrefix="completion" value={form} onChange={setForm} error={save.error} keepFieldId={completion?.fieldId} />
+          <CompletionFormFields
+            idPrefix="completion"
+            value={form}
+            onChange={setForm}
+            error={save.error}
+            keepFieldId={completion?.fieldId}
+            withInterests={!completion}
+          />
+          {!completion && (
+            <p className="text-xs text-slate-500">
+              The interests entered here become its first entry of interests, dated with its first status. Later changes are recorded on the well.
+            </p>
+          )}
           {!completion && (
             <fieldset>
               <legend className="mb-3 text-sm font-semibold text-slate-900">Status and assignment</legend>
               <AssignmentFields idPrefix="first" value={assignment} onChange={setAssignment} error={save.error} />
             </fieldset>
           )}
-          <FormError error={save.error} fields={['workingInterest', ...(completion ? [] : ['effectiveDate'])]} />
+          <FormError error={save.error} fields={completion ? [] : ['workingInterest', 'effectiveDate']} />
           <DialogFooter>
             <Button variant="outline" onClick={onClose}>
               Cancel

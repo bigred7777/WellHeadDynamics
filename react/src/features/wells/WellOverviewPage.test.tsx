@@ -62,7 +62,8 @@ describe('WellOverviewPage', () => {
     expect(within(screen.getByRole('region', { name: 'Wellbore 2 · Sidetrack 1' })).getByText('Horizontal')).toBeInTheDocument()
 
     const first = screen.getByRole('region', { name: 'Completion 1 · Vertical · wellbore 1' })
-    const dates = within(first).getAllByRole('row').slice(1).map((x) => within(x).getAllByRole('cell')[0].textContent)
+    // The first table in the card is the status and assignment history; the interests have their own below it.
+    const dates = within(within(first).getAllByRole('table')[0]).getAllByRole('row').slice(1).map((x) => within(x).getAllByRole('cell')[0].textContent)
     expect(dates).toEqual(['Jun 1, 2025', 'Jan 1, 2024'])
     expect(screen.getByRole('region', { name: 'Completion 1 · Lateral · wellbore 2' })).toBeInTheDocument()
   })
@@ -111,6 +112,19 @@ describe('WellOverviewPage', () => {
     renderWithProviders(<WellOverviewPage />, { ...canAll, ...at })
     expect(await screen.findByRole('button', { name: 'Delete well' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Delete the entry/ })).toHaveLength(2)
+  })
+
+  it('shows each completion\'s interests in their own section, and edits them only with Edit wells', async () => {
+    wellReturns(overview())
+    const view = renderWithProviders(<WellOverviewPage />, { ...viewOnly, ...at })
+    const section = await screen.findByRole('region', { name: 'Interests' })
+    expect(within(section).getByText('Working interest').nextSibling).toHaveTextContent('87.5%')
+    expect(within(section).queryByRole('button')).not.toBeInTheDocument()
+    view.unmount()
+
+    wellReturns(overview())
+    renderWithProviders(<WellOverviewPage />, { ...canEdit, ...at })
+    expect(within(await screen.findByRole('region', { name: 'Interests' })).getByRole('button', { name: 'Record a change of interest' })).toBeInTheDocument()
   })
 
   it('gives someone who may only change status one button, Change status', async () => {

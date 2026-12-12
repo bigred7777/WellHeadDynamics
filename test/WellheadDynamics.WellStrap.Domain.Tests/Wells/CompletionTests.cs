@@ -70,15 +70,4 @@ public class CompletionTests
         Should.Throw<BusinessException>(() => completion.RemoveAssignment(first.Id))
             .Code.ShouldBe("WellStrap:Completions:LastAssignment");
     }
-
-    [Fact]
-    public void Interest_above_one_is_refused()
-    {
-        var completion = NewCompletion();
-        Should.Throw<BusinessException>(() => completion.SetInterests(1.01m, null, null))
-            .Code.ShouldBe("WellStrap:Completions:InterestOutOfRange");
-        Should.Throw<BusinessException>(() => completion.SetInterests(null, -0.1m, null));
-        completion.SetInterests(1m, 0.8125m, 0.75m);
-        completion.NetOilInterest.ShouldBe(0.8125m);
-    }
 }

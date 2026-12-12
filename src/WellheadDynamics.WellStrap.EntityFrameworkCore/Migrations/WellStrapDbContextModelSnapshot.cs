@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212141519_AddStatusOnlyMaySet";
+    public override string LastMigrationId => "20261212182024_DatedInterests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -5288,14 +5288,6 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(64)
                     .HasColumnType("nvarchar(64)");
 
-                b.Property<decimal?>("NetGasInterest")
-                    .HasPrecision(9, 8)
-                    .HasColumnType("decimal(9,8)");
-
-                b.Property<decimal?>("NetOilInterest")
-                    .HasPrecision(9, 8)
-                    .HasColumnType("decimal(9,8)");
-
                 b.Property<int>("Number")
                     .HasColumnType("int");
 
@@ -5328,10 +5320,6 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("WellboreId")
                     .HasColumnType("uniqueidentifier");
-
-                b.Property<decimal?>("WorkingInterest")
-                    .HasPrecision(9, 8)
-                    .HasColumnType("decimal(9,8)");
 
                 b.HasKey("Id");
 
@@ -5433,6 +5421,61 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsDescending(false, true);
 
                 b.ToTable("WsCompletionAssignments");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.CompletionInterest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<DateOnly>("EffectiveDate")
+                    .HasColumnType("date");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<decimal?>("NetGas")
+                    .HasPrecision(9, 8)
+                    .HasColumnType("decimal(9,8)");
+
+                b.Property<decimal?>("NetOil")
+                    .HasPrecision(9, 8)
+                    .HasColumnType("decimal(9,8)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal?>("Working")
+                    .HasPrecision(9, 8)
+                    .HasColumnType("decimal(9,8)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompletionId", "EffectiveDate")
+                    .IsUnique();
+
+                b.ToTable("WsCompletionInterests");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.FluidLevel", b =>
@@ -7275,6 +7318,15 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.CompletionInterest", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany("Interests")
+                    .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.FluidLevel", b =>
             {
                 b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
@@ -7546,6 +7598,8 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Completion", b =>
             {
                 b.Navigation("Assignments");
+
+                b.Navigation("Interests");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.TubularString", b =>
