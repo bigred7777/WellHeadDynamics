@@ -112,6 +112,8 @@ public static class WellStrapDomainErrorCodes
         public const string InactiveReference = "WellStrap:Completions:InactiveReference";
         public const string WrongListKind = "WellStrap:Completions:WrongListKind";
         public const string InterestOutOfRange = "WellStrap:Completions:InterestOutOfRange";
+        public const string InterestFutureDate = "WellStrap:Completions:InterestFutureDate";
+        public const string InterestDuplicateDate = "WellStrap:Completions:InterestDuplicateDate";
     }
 
     public static class Access

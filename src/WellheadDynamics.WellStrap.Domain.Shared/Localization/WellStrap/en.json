@@ -124,6 +124,8 @@
     "WellStrap:Completions:InactiveReference": "The chosen {Field} is inactive and cannot be used for a new entry.",
     "WellStrap:Completions:WrongListKind": "The chosen {Field} belongs to a different list.",
     "WellStrap:Completions:InterestOutOfRange": "An interest is a fraction between 0 and 1.",
+    "WellStrap:Completions:InterestFutureDate": "Interests cannot be dated in the future.",
+    "WellStrap:Completions:InterestDuplicateDate": "There is already an entry of interests with this date.",
     "WellStrap:Completions:FirstAssignmentRequired": "Give the status and effective date for the new completion.",
     "WellStrap:DemoData:TenantNotEmpty": "Demo data can only be loaded while there are no wells.",
     "WellStrap:DemoData:AlreadyRunning": "Demo data is already being loaded.",
