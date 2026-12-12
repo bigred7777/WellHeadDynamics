@@ -178,6 +178,13 @@ public class DemoDataLoader : DomainService
                                 GuidGenerator.Create(), history[0].EffectiveDate, new Interests(planCompletion.WorkingInterest, planCompletion.NetOilInterest, null),
                                 null, _completionManager.Today);
                         }
+                        if (planCompletion.InterestChange is { } change)
+                        {
+                            completion.RecordInterest(
+                                GuidGenerator.Create(), change.From, new Interests(change.WorkingInterest, change.NetOilInterest, null), change.Comment,
+                                _completionManager.Today);
+                        }
+
                         await _completions.InsertAsync(completion, autoSave: true);
                     }
                 }

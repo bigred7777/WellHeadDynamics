@@ -198,11 +198,48 @@ public static class DemoDataPlanBuilder
                 draft.Number, api, area.State, area.County, group, comments, wellbores));
         }
 
-        return new DemoDataPlan(
+        var plan = new DemoDataPlan(
             OperatorName,
             Fields.ToList(), AreaOffices.ToList(), Superintendents.ToList(), Foremen.ToList(), Engineers.ToList(),
             Routes.ToList(), WellGroups.ToList(), Batteries.ToList(),
             leaseNames.Select(x => new DemoLease(x, wellsByLease[x])).ToList());
+        ChangeSomeInterests(plan, today);
+        return plan;
+    }
+
+    /// <summary>How many completions have had a change of interest.</summary>
+    public const int InterestChanges = 3;
+
+    /// <summary>
+    /// Gives the first few completions on the battery whose gauging is closed a smaller share from the
+    /// first of the month four months back, as after a farmout. The date falls in closed days, so the
+    /// demo shows what a change of interest does there. Nothing random is drawn, so the rest of the
+    /// plan is what it was.
+    /// </summary>
+    private static void ChangeSomeInterests(DemoDataPlan plan, DateOnly today)
+    {
+        var from = new DateOnly(today.Year, today.Month, 1).AddMonths(-4);
+        var left = InterestChanges;
+        foreach (var bore in plan.Leases.SelectMany(x => x.Wells).SelectMany(x => x.Wellbores))
+        {
+            for (var i = 0; i < bore.Completions.Count && left > 0; i++)
+            {
+                var completion = bore.Completions[i];
+                var latest = completion.Assignments[^1];
+                if (completion.WorkingInterest == null || latest.Battery != DemoGaugingPlanBuilder.ClosedCase || latest.StatusCode != "A"
+                    || completion.Assignments[0].EffectiveDate >= from)
+                {
+                    continue;
+                }
+
+                var working = Math.Round(completion.WorkingInterest.Value * 0.8m, 8);
+                bore.Completions[i] = completion with
+                {
+                    InterestChange = new DemoInterestChange(from, working, Math.Round(working * 0.8125m, 8), "Demo data: farmout of part of the working interest.")
+                };
+                left--;
+            }
+        }
     }
 
     // Cases that show allocation at work. They are dated back from the day of the load, so that they fall

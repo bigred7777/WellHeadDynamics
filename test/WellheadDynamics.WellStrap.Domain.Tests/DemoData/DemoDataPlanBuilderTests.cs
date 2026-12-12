@@ -22,6 +22,26 @@ public class DemoDataPlanBuilderTests
     }
 
     [Fact]
+    public void Three_completions_on_the_closed_battery_changed_interests_some_months_ago()
+    {
+        var changed = Plan.Leases.SelectMany(x => x.Wells).SelectMany(x => x.Wellbores).SelectMany(x => x.Completions)
+            .Where(x => x.InterestChange != null).ToList();
+        changed.Count.ShouldBe(3);
+        foreach (var completion in changed)
+        {
+            var change = completion.InterestChange!;
+            // The first of the month four months back: inside the days the closed battery is closed through.
+            change.From.ShouldBe(new DateOnly(2026, 8, 1));
+            completion.Assignments.Min(x => x.EffectiveDate).ShouldBeLessThan(change.From);
+            completion.Assignments.OrderBy(x => x.EffectiveDate).Last().Battery.ShouldBe(DemoGaugingPlanBuilder.ClosedCase);
+            // A smaller share than before, with net still 81.25% of working.
+            change.WorkingInterest.ShouldBeLessThan(completion.WorkingInterest!.Value);
+            change.NetOilInterest.ShouldBe(Math.Round(change.WorkingInterest * 0.8125m, 8));
+            change.Comment.ShouldNotBeNullOrWhiteSpace();
+        }
+    }
+
+    [Fact]
     public void Plan_has_40_leases_12_batteries_300_wells()
     {
         Plan.OperatorName.ShouldBe("Caprock Ridge Energy");
