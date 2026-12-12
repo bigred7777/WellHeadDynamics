@@ -132,4 +132,27 @@ public abstract class WellsTestBase : WellStrapTenancyTestBase
         await completions.InsertAsync(completion, autoSave: true);
         return (well, completion);
     }
+
+    /// <summary>
+    /// Gives the completion interests from a day: its first record's, unless a day is given. An entry
+    /// already on that day is corrected, so calling this twice changes the interests and adds nothing.
+    /// </summary>
+    protected async Task SetInterestsAsync(Completion completion, decimal? working, decimal? netOil, decimal? netGas, DateOnly? from = null)
+    {
+        var completions = GetRequiredService<IRepository<Completion, Guid>>();
+        var stored = await completions.GetAsync(completion.Id);
+        var day = from ?? stored.Assignments.Min(x => x.EffectiveDate);
+        var values = new WellheadDynamics.WellStrap.Production.Interests(working, netOil, netGas);
+        var today = GetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>().Today;
+        if (stored.Interests.FirstOrDefault(x => x.EffectiveDate == day) is { } entry)
+        {
+            stored.CorrectInterest(entry.Id, day, values, null, today);
+        }
+        else
+        {
+            stored.RecordInterest(Guid.NewGuid(), day, values, null, today);
+        }
+
+        await completions.UpdateAsync(stored, autoSave: true);
+    }
 }

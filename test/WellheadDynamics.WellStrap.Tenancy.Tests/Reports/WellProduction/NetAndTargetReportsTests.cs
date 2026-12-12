@@ -34,8 +34,7 @@ public class NetAndTargetReportsTests : NetTestBase
         var s = await SeedAsync();
         var b = s.B;
         var (far, farCompletion) = await AddWellAsync(b, "1", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
-        farCompletion.SetInterests(0.5m, 0.5m, 0.5m);
-        await GetRequiredService<IRepository<Completion, Guid>>().UpdateAsync(farCompletion, autoSave: true);
+        await SetInterestsAsync(farCompletion, 0.5m, 0.5m, 0.5m);
         await TestAsync(farCompletion, Ago(LastMonth(1)), 4.00m);
         foreach (var day in new[] { 1, 2, 3 })
         {

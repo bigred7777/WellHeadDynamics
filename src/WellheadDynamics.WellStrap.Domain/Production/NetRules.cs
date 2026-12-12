@@ -32,6 +32,9 @@ public record PeriodFigures(
     /// here was entered on no day of the period, so its net figure is blank and not nothing.
     /// </summary>
     public Interests Known { get; init; } = InterestRules.None;
+
+    /// <summary>How many of the counted days had at least one of the three interests missing.</summary>
+    public int DaysMissingInterest { get; init; }
 }
 
 /// <summary>
@@ -114,7 +117,8 @@ public static class NetRules
             Known = new Interests(
                 list.Select(x => Of(x).Working).LastOrDefault(x => x != null),
                 list.Select(x => Of(x).NetOil).LastOrDefault(x => x != null),
-                list.Select(x => Of(x).NetGas).LastOrDefault(x => x != null))
+                list.Select(x => Of(x).NetGas).LastOrDefault(x => x != null)),
+            DaysMissingInterest = counted.Count(x => MissingInterests(Of(x)) != null)
         };
     }
 

@@ -65,8 +65,7 @@ public class NetProductionTests : NetTestBase
             (await Production.GetWellMonthAsync(s.Two.Id, new GetMonthInput { Month = Month })).Items.ShouldAllBe(x => x.NetOil == null && x.Oil == 2.70m);
 
             // Only the net oil interest: oil is net, the others stay blank and are named.
-            s.C2.SetInterests(null, 0.5m, null);
-            await GetRequiredService<IRepository<Completion, Guid>>().UpdateAsync(s.C2, autoSave: true);
+            await SetInterestsAsync(s.C2, null, 0.5m, null);
             production = await Production.GetForWellAsync(s.Two.Id);
             production.Completions.Single().MissingInterests.ShouldBe("working and net gas");
             month = production.Months.Single(x => x.Month == Month);

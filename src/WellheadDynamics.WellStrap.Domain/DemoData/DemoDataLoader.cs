@@ -6,6 +6,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Wells;
 
 namespace WellheadDynamics.WellStrap.DemoData;
@@ -171,7 +172,12 @@ public class DemoDataLoader : DomainService
                         }
 
                         await _completionManager.SetFieldAsync(completion, Find(fields, planCompletion.Field));
-                        completion.SetInterests(planCompletion.WorkingInterest, planCompletion.NetOilInterest, null);
+                        if (planCompletion.WorkingInterest != null || planCompletion.NetOilInterest != null)
+                        {
+                            completion.RecordInterest(
+                                GuidGenerator.Create(), history[0].EffectiveDate, new Interests(planCompletion.WorkingInterest, planCompletion.NetOilInterest, null),
+                                null, _completionManager.Today);
+                        }
                         await _completions.InsertAsync(completion, autoSave: true);
                     }
                 }

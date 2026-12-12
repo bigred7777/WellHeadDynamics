@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using WellheadDynamics.WellStrap.Partners;
 using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Production;
 
 namespace WellheadDynamics.WellStrap.Reports.Wells;
 
@@ -28,14 +29,18 @@ public class InterestsReport : Report
     {
         var wellIds = context.WellIds.ToList();
         var partners = (await context.World.ListAsync<WellPartner>(x => wellIds.Contains(x.WellId))).ToLookup(x => x.WellId);
+        var ids = context.World.Completions.Keys.ToList();
+        var entries = (await context.World.ListAsync<WellheadDynamics.WellStrap.Wells.CompletionInterest>(x => ids.Contains(x.CompletionId)))
+            .ToLookup(x => x.CompletionId, x => new InterestEntry(x.EffectiveDate, x.ToInterests()));
         return context.Completions.Where(x => context.Includes(x.Id, context.Today)).Select(x =>
         {
+            var interests = InterestRules.On(entries[x.Id], context.Today);
             var status = x.On(context.Today) is { } now && context.World.Statuses.TryGetValue(now.StatusId, out var found) ? found.Name : null;
             return new ReportRow(
                 new object?[]
                 {
-                    x.OnlyOne ? x.Well.Well.WellNumber : $"{x.Well.Well.WellNumber} · {x.Label}", status, x.Completion.WorkingInterest * 100,
-                    x.Completion.NetOilInterest * 100, x.Completion.NetGasInterest * 100, partners[x.Well.Id].Count()
+                    x.OnlyOne ? x.Well.Well.WellNumber : $"{x.Well.Well.WellNumber} · {x.Label}", status, interests.Working * 100,
+                    interests.NetOil * 100, interests.NetGas * 100, partners[x.Well.Id].Count()
                 },
                 WellId: x.Well.Id, Group: x.Well.Lease.Name);
         }).ToList();

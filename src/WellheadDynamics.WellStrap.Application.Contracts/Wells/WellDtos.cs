@@ -243,6 +243,26 @@ public class CompletionDto : CompletionFieldsDto
 
     /// <summary>Every assignment, newest first. The first one is <see cref="Current"/>.</summary>
     public List<AssignmentDto> History { get; set; } = new();
+
+    /// <summary>
+    /// The completion's interests by date, newest first. The three interest fields above are those in
+    /// force today; they are read here and written only when the completion is created.
+    /// </summary>
+    public List<InterestEntryDto> Interests { get; set; } = new();
+
+    /// <summary>The date of the entry in force today, or null when there is none.</summary>
+    public DateOnly? InterestsSince { get; set; }
+}
+
+/// <summary>A completion's interests from a date, as fractions from 0 to 1.</summary>
+public class InterestEntryDto
+{
+    public Guid Id { get; set; }
+    public DateOnly EffectiveDate { get; set; }
+    public decimal? WorkingInterest { get; set; }
+    public decimal? NetOilInterest { get; set; }
+    public decimal? NetGasInterest { get; set; }
+    public string? Comments { get; set; }
 }
 
 /// <summary>The part of a wellbore that someone in the field may correct.</summary>

@@ -37,13 +37,6 @@ public class Completion : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public string? RegulatoryWellNumber { get; set; }
 
-    /// <summary>Fractions from 0 to 1.</summary>
-    public decimal? WorkingInterest { get; private set; }
-
-    public decimal? NetOilInterest { get; private set; }
-
-    public decimal? NetGasInterest { get; private set; }
-
     /// <summary>Degrees API.</summary>
     public decimal? OilGravity { get; set; }
 
@@ -77,21 +70,6 @@ public class Completion : FullAuditedAggregateRoot<Guid>, IMultiTenant
         WellId = wellId;
         WellboreId = wellboreId;
         Number = number;
-    }
-
-    public void SetInterests(decimal? working, decimal? netOil, decimal? netGas)
-    {
-        foreach (var value in new[] { working, netOil, netGas })
-        {
-            if (value is < 0 or > 1)
-            {
-                throw new BusinessException(WellStrapDomainErrorCodes.Completions.InterestOutOfRange);
-            }
-        }
-
-        WorkingInterest = working;
-        NetOilInterest = netOil;
-        NetGasInterest = netGas;
     }
 
     /// <summary>The completion's interests from a day onwards. The entry before it applies up to the day before.</summary>

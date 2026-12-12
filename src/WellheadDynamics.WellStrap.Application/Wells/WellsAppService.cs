@@ -81,6 +81,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var completion = await _completionManager.CreateAsync(
             well, wellbore.Id, input.Completion.Name, input.Assignment.EffectiveDate, ToValues(input.Assignment));
         await ApplyAsync(completion, input.Completion);
+        FirstInterests(completion, input.Completion, input.Assignment.EffectiveDate);
         if (!await Scope.WouldSeeAsync(well, new[] { completion }))
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Access.OutsideYourAccess);
@@ -185,6 +186,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var completion = await _completionManager.CreateAsync(
             well, wellboreId, input.Name, input.FirstAssignment.EffectiveDate, ToValues(input.FirstAssignment));
         await ApplyAsync(completion, input);
+        FirstInterests(completion, input, input.FirstAssignment.EffectiveDate);
         await _completions.InsertAsync(completion, autoSave: true);
         await Allocation.AssignmentsChangedAsync(completion.Id, input.FirstAssignment.EffectiveDate, Array.Empty<Guid>());
         return await BuildAsync(well);
@@ -363,10 +365,22 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         wellbore.Comments = Clean(input.Comments);
     }
 
+    /// <summary>
+    /// The interests given with a new completion become its first entry, dated with its first record.
+    /// On a completion that exists they are not read: its interests change through their own history.
+    /// </summary>
+    private void FirstInterests(Completion completion, CompletionFieldsDto input, DateOnly from)
+    {
+        var interests = new Interests(input.WorkingInterest, input.NetOilInterest, input.NetGasInterest);
+        if (interests != InterestRules.None)
+        {
+            completion.RecordInterest(GuidGenerator.Create(), from, interests, null, TenantClock.Today);
+        }
+    }
+
     private async Task ApplyAsync(Completion completion, CompletionFieldsDto input)
     {
         await _completionManager.SetFieldAsync(completion, input.FieldId);
-        completion.SetInterests(input.WorkingInterest, input.NetOilInterest, input.NetGasInterest);
         completion.Name = Clean(input.Name);
         completion.RegulatoryId = Clean(input.RegulatoryId);
         completion.RegulatoryLeaseName = Clean(input.RegulatoryLeaseName);
@@ -432,9 +446,12 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
             Comments = a.Comments
         };
 
+        var today = TenantClock.Today;
+
         CompletionDto MapCompletion(Completion c)
         {
             var history = c.Assignments.OrderByDescending(a => a.EffectiveDate).Select(MapAssignment).ToList();
+            var inForce = c.Interests.Where(x => x.EffectiveDate <= today).MaxBy(x => x.EffectiveDate);
             return new CompletionDto
             {
                 Id = c.Id,
@@ -445,9 +462,15 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
                 RegulatoryId = c.RegulatoryId,
                 RegulatoryLeaseName = c.RegulatoryLeaseName,
                 RegulatoryWellNumber = c.RegulatoryWellNumber,
-                WorkingInterest = c.WorkingInterest,
-                NetOilInterest = c.NetOilInterest,
-                NetGasInterest = c.NetGasInterest,
+                WorkingInterest = inForce?.Working,
+                NetOilInterest = inForce?.NetOil,
+                NetGasInterest = inForce?.NetGas,
+                InterestsSince = inForce?.EffectiveDate,
+                Interests = c.Interests.OrderByDescending(x => x.EffectiveDate).Select(x => new InterestEntryDto
+                {
+                    Id = x.Id, EffectiveDate = x.EffectiveDate, WorkingInterest = x.Working, NetOilInterest = x.NetOil, NetGasInterest = x.NetGas,
+                    Comments = x.Comments
+                }).ToList(),
                 OilGravity = c.OilGravity,
                 WaterSpecificGravity = c.WaterSpecificGravity,
                 GasSpecificGravity = c.GasSpecificGravity,

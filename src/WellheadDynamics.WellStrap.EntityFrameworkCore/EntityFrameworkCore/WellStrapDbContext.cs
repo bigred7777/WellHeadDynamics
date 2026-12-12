@@ -64,6 +64,7 @@ public class WellStrapDbContext :
     public DbSet<Wellbore> Wellbores { get; set; }
     public DbSet<Completion> Completions { get; set; }
     public DbSet<CompletionAssignment> CompletionAssignments { get; set; }
+    public DbSet<CompletionInterest> CompletionInterests { get; set; }
 
     // Well detail
     public DbSet<TubularString> Strings { get; set; }
@@ -453,9 +454,6 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.RegulatoryId).HasMaxLength(WellConsts.MaxRegulatoryIdLength);
             b.Property(x => x.RegulatoryLeaseName).HasMaxLength(WellConsts.MaxNameLength);
             b.Property(x => x.RegulatoryWellNumber).HasMaxLength(WellConsts.MaxOfficialWellNumberLength);
-            b.Property(x => x.WorkingInterest).HasPrecision(9, 8);
-            b.Property(x => x.NetOilInterest).HasPrecision(9, 8);
-            b.Property(x => x.NetGasInterest).HasPrecision(9, 8);
             b.Property(x => x.OilGravity).HasPrecision(5, 2);
             b.Property(x => x.WaterSpecificGravity).HasPrecision(6, 4);
             b.Property(x => x.GasSpecificGravity).HasPrecision(6, 4);
@@ -468,8 +466,21 @@ builder.Entity<StringType>(b =>
             b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.FieldId).OnDelete(DeleteBehavior.Restrict);
             b.HasMany(x => x.Assignments).WithOne().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Cascade);
             b.Navigation(x => x.Assignments).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasMany(x => x.Interests).WithOne().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Interests).UsePropertyAccessMode(PropertyAccessMode.Field);
             b.HasIndex(x => new { x.WellboreId, x.Number }).IsUnique().HasFilter(NotDeleted);
             b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<CompletionInterest>(b =>
+        {
+            b.ToTable("WsCompletionInterests", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Working).HasPrecision(9, 8);
+            b.Property(x => x.NetOil).HasPrecision(9, 8);
+            b.Property(x => x.NetGas).HasPrecision(9, 8);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasIndex(x => new { x.CompletionId, x.EffectiveDate }).IsUnique();
         });
 
         builder.Entity<CompletionAssignment>(b =>

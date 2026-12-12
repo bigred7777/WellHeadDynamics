@@ -219,7 +219,10 @@ public class WellProductionCompletionDto
     public Guid CompletionId { get; set; }
     public string Name { get; set; } = null!;
 
-    /// <summary>Fractions from 0 to 1, as entered on the completion. They are applied to every day.</summary>
+    /// <summary>
+    /// Fractions from 0 to 1: the completion's interests in force today. Each day's net figure uses the
+    /// interests in force that day, which may differ; see <see cref="InterestChangedOn"/>.
+    /// </summary>
     public decimal? WorkingInterest { get; set; }
 
     public decimal? NetOilInterest { get; set; }
@@ -227,6 +230,9 @@ public class WellProductionCompletionDto
 
     /// <summary>Which interests are not entered, in words ("net oil and net gas"), or null when all are.</summary>
     public string? MissingInterests { get; set; }
+
+    /// <summary>The date of the latest change to the completion's interests within what is shown, or null when there was none.</summary>
+    public DateOnly? InterestChangedOn { get; set; }
 
     /// <summary>Whether the completion has ever been given a target.</summary>
     public bool HasTargets { get; set; }

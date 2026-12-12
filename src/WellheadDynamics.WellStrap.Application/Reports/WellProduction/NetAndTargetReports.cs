@@ -15,17 +15,23 @@ public abstract class NetReport : WellProductionReport
 {
     public override string DataPermission => WellStrapPermissions.Production.Default;
 
-    protected static Interests InterestsOf(CompletionInfo x) => new(x.Completion.WorkingInterest, x.Completion.NetOilInterest, x.Completion.NetGasInterest);
+    /// <summary>Every listed completion's interests by date, oldest first.</summary>
+    protected static async Task<ILookup<Guid, InterestEntry>> InterestsAsync(ReportContext context)
+    {
+        var ids = context.World.Completions.Keys.ToList();
+        return (await context.World.ListAsync<WellheadDynamics.WellStrap.Wells.CompletionInterest>(x => ids.Contains(x.CompletionId)))
+            .OrderBy(x => x.EffectiveDate).ToLookup(x => x.CompletionId, x => new InterestEntry(x.EffectiveDate, x.ToInterests()));
+    }
 
     /// <summary>A fraction as a percentage figure: 0.825 is 82.5.</summary>
     protected static decimal? Percent(decimal? fraction) => fraction * 100;
 
     protected static decimal? R(decimal? value) => NetRules.Round2(value);
 
-    /// <summary>Says how many of the completions listed have an interest missing, when any has.</summary>
-    protected static void NoteMissing(ReportContext context, IEnumerable<CompletionInfo> listed)
+    /// <summary>Says how many of the completions listed had an interest missing on a day that counts, when any had.</summary>
+    protected static void NoteMissing(ReportContext context, IEnumerable<(CompletionInfo Completion, PeriodFigures Figures)> listed)
     {
-        var missing = listed.Distinct().Count(x => NetRules.MissingInterests(InterestsOf(x)) != null);
+        var missing = listed.GroupBy(x => x.Completion).Count(x => x.Any(p => p.Figures.DaysMissingInterest > 0));
         if (missing > 0)
         {
             context.Notes.Add(missing == 1
@@ -60,18 +66,22 @@ public class NetProductionMonthlyReport : NetReport
 
     public override async Task<IReadOnlyList<ReportRow>> RunAsync(ReportContext context)
     {
+        var entries = await InterestsAsync(context);
         var months = (await AllocationsAsync(context)).GroupBy(x => (x.CompletionId, Month: ReportDatesRule.MonthStart(x.Date)))
-            .Select(x => (x.Key.Month, Completion: context.World.Completions[x.Key.CompletionId], Days: x.ToList())).ToList();
-        NoteMissing(context, months.Select(x => x.Completion));
+            .Select(x => (
+                x.Key.Month, Completion: context.World.Completions[x.Key.CompletionId],
+                Figures: NetRules.Period(x.Select(d => new DayFigures(new Volumes(d.Oil, d.Water, d.Gas), null, InterestRules.On(entries[x.Key.CompletionId], d.Date))))))
+            .ToList();
+        NoteMissing(context, months.Select(x => (x.Completion, x.Figures)));
         return ByWell(months, x => x.Completion).ThenBy(x => x.Month).Select(x =>
         {
-            var interests = InterestsOf(x.Completion);
-            var month = NetRules.Period(x.Days.Select(d => new DayFigures(new Volumes(d.Oil, d.Water, d.Gas), null)), interests);
+            var (month, interests) = (x.Figures, x.Figures.Known);
             return new ReportRow(
                 new object?[]
                 {
                     x.Month, Short(x.Completion), R(month.Gross.Oil ?? 0), NetRules.NetTotal(month.Net.Oil, interests.NetOil), R(month.Gross.Gas ?? 0),
-                    NetRules.NetTotal(month.Net.Gas, interests.NetGas), R(month.Gross.Water ?? 0), NetRules.NetTotal(month.Net.Water, interests.Working), Percent(interests.Working), Percent(interests.NetOil), Percent(interests.NetGas)
+                    NetRules.NetTotal(month.Net.Gas, interests.NetGas), R(month.Gross.Water ?? 0), NetRules.NetTotal(month.Net.Water, interests.Working),
+                    Percent(interests.Working), Percent(interests.NetOil), Percent(interests.NetGas)
                 },
                 WellId: x.Completion.Well.Id, Group: x.Completion.Well.Lease.Name);
         }).ToList();
@@ -110,21 +120,23 @@ public class ProductionAgainstTargetReport : NetReport
     {
         var net = context.Option == Net;
         var targets = await TargetsAsync(context);
+        var entries = await InterestsAsync(context);
         var wells = (await AllocationsAsync(context)).GroupBy(x => x.CompletionId)
             .Select(x => (Completion: context.World.Completions[x.Key], Days: x.ToList(), Targets: targets[x.Key].ToList()))
             // A well is listed when a target of its own covered a day it has production for.
             .Where(x => x.Days.Any(d => x.Targets.Any(t => t.Covers(d.Date))))
+            .Select(x => (x.Completion, Period: NetRules.Period(x.Days.Select(d => new DayFigures(
+                new Volumes(d.Oil, d.Water, d.Gas), NetRules.DayTarget(TargetReader.Covering(x.Targets, d.Date), d.IsProducing),
+                InterestRules.On(entries[x.Completion.Completion.Id], d.Date))))))
             .ToList();
         if (net)
         {
-            NoteMissing(context, wells.Select(x => x.Completion));
+            NoteMissing(context, wells.Select(x => (x.Completion, x.Period)));
         }
 
         return ByWell(wells, x => x.Completion).Select(x =>
         {
-            var period = NetRules.Period(
-                x.Days.Select(d => new DayFigures(new Volumes(d.Oil, d.Water, d.Gas), NetRules.DayTarget(TargetReader.Covering(x.Targets, d.Date), d.IsProducing))),
-                InterestsOf(x.Completion));
+            var period = x.Period;
             var (made, target) = net ? (period.NetTargeted, period.NetTarget) : (period.Targeted, period.Target);
             var oil = NetRules.Against(made.Oil, target.Oil);
             var gas = NetRules.Against(made.Gas, target.Gas);
