@@ -72,7 +72,7 @@ public class NetProductionMonthlyReport : NetReport
             .Select(x => (
                 x.Key.Month, Completion: context.World.Completions[x.Key.CompletionId],
                 Changed: InterestRules.FirstChangeWithin(entries[x.Key.CompletionId], x.Min(d => d.Date), x.Max(d => d.Date)),
-                Figures: NetRules.Period(x.Select(d => new DayFigures(new Volumes(d.Oil, d.Water, d.Gas), null, InterestRules.On(entries[x.Key.CompletionId], d.Date))))))
+                Figures: NetRules.Period(x.OrderBy(d => d.Date).Select(d => new DayFigures(new Volumes(d.Oil, d.Water, d.Gas), null, InterestRules.On(entries[x.Key.CompletionId], d.Date))))))
             .ToList();
         NoteMissing(context, months.Select(x => (x.Completion, x.Figures)));
         return ByWell(months, x => x.Completion).ThenBy(x => x.Month).Select(x =>
@@ -131,7 +131,7 @@ public class ProductionAgainstTargetReport : NetReport
             .Select(x => (
                 x.Completion,
                 Changed: InterestRules.FirstChangeWithin(entries[x.Completion.Completion.Id], x.Days.Min(d => d.Date), x.Days.Max(d => d.Date)),
-                Period: NetRules.Period(x.Days.Select(d => new DayFigures(
+                Period: NetRules.Period(x.Days.OrderBy(d => d.Date).Select(d => new DayFigures(
                 new Volumes(d.Oil, d.Water, d.Gas), NetRules.DayTarget(TargetReader.Covering(x.Targets, d.Date), d.IsProducing),
                 InterestRules.On(entries[x.Completion.Completion.Id], d.Date))))))
             .ToList();

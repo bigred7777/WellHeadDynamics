@@ -175,7 +175,7 @@ function InterestDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{entry ? `Correct the entry from ${formatDate(entry.effectiveDate)}` : 'Record a change of interest'}</DialogTitle>
           <DialogDescription>

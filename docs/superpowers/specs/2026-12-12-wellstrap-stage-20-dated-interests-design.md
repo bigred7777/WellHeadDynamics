@@ -1,6 +1,6 @@
 # WellStrap stage 20: dated interests
 
-Date: 2026-12-12. Status: design, for approval.
+Date: 2026-12-12. Status: built; see section 16.
 Mockups: `docs/mockups/stage-20/`.
 
 ## 1. Intent
@@ -185,3 +185,58 @@ A step in `docs/operations/first-run.md`: open a demo well whose interest
 changed; see the two entries; compare the net of the months either side on
 the Production tab; record a change dated into a closed month and read the
 note; run the listing as of a date before the change.
+
+## 16. As built
+
+Built as designed, with these differences and additions.
+
+- **The record** is `CompletionInterest`, a child of the completion like
+  its status history, in the table `WsCompletionInterests` with one entry
+  per completion per date.
+- **The rule.** `InterestRules.On(entries, day)` is the one answer to "what
+  were the interests that day". `NetRules.Period` takes each day's
+  interests with the day. Its result also says which interests were known
+  (as on the last day that had them) and how many counted days had one
+  missing.
+- **The upgrade.** The migration `DatedInterests` creates the table, runs
+  one statement that makes each completion's first entry from the three
+  old columns, then drops the columns. As scaffolded it dropped the columns
+  first; it was reordered by hand. The first entry is dated the earliest
+  day the completion has a record or an allocation for, so no day that had
+  a net figure loses it. The statement lives in `InterestUpgradeSql` and a
+  test runs it against a database put back into the old shape; only the
+  database's expression for a new id (`NEWID()` on SQL Server) is not
+  exercised by the tests. Back up before upgrading a database with data.
+- **The way back** (the migration's Down) puts each completion's latest
+  entry into the three columns. Earlier entries are lost by it.
+- **The completion's three interest fields** are still sent with a well's
+  overview, now meaning "in force today", with the history and the date
+  beside them. They are read only when a completion is created, where
+  they become its first entry dated its first record. On "Edit completion"
+  they are ignored and the dialog no longer shows them.
+- **Typing an interest.** The dialogs take fractions labelled "(0 to 1)",
+  as every other interest field in the product does, not the percentages
+  the mockup drew. The history and the reports show percentages.
+- **A new change starts from the interests in force**, since a change
+  usually moves one of the three.
+- **Correcting a date** may move an entry before or after its neighbours;
+  the dates decide the order.
+- **Deleting an entry** takes "Edit wells". The last entry may be deleted.
+- **The closed-days note** uses the battery, of those the completion has
+  flowed to, whose gauging is closed furthest. It shows when the date
+  typed is on or before that day. Saving is never blocked.
+- **Production views.** The header of a well's production shows today's
+  interests and, when they changed within the days shown, the date of the
+  latest change. The battery month and the well's history use each day's
+  interests.
+- **Reports.** The listing is "as of" a date and shows the status and the
+  interests on that date, with "Since". The two net reports have a date
+  column "Interest changed": the first change within the days a line
+  covers. Their percentage columns show what the line ended on.
+- **Demo data.** Three completions on the battery whose gauging is closed
+  go to 80% of their working interest from the first of the month four
+  months back, with a comment. Demo completions still have no net gas
+  interest, as before.
+
+Not built: dated partner interests; storing net figures; a warning on
+reports already printed.

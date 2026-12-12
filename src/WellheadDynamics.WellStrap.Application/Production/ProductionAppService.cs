@@ -251,7 +251,8 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
     private static WellMonthDto WithNet(
         WellMonthDto dto, IEnumerable<WellDailyAllocation> days, IReadOnlyCollection<InterestEntry> entries, IEnumerable<ProductionTarget> targets)
     {
-        var period = NetRules.Period(days.Select(x => new DayFigures(
+        // In date order, so that the interests the month is said to have are those it ended on.
+        var period = NetRules.Period(days.OrderBy(x => x.Date).Select(x => new DayFigures(
             new Volumes(x.Oil, x.Water, x.Gas), NetRules.DayTarget(TargetReader.Covering(targets, x.Date), x.IsProducing), InterestRules.On(entries, x.Date))));
         var interests = period.Known;
         (dto.NetOil, dto.NetWater, dto.NetGas) = (
