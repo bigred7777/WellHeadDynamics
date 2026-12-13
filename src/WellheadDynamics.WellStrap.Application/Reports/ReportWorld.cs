@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
@@ -87,17 +88,22 @@ public class ReportWorld : ITransientDependency
         Statuses = (await AllAsync<CompletionStatus>()).ToDictionary(x => x.Id);
         ListItems = await AllAsync<ListItem>();
 
+        var readWhole = visibleWells == null || await IsLargeShareAsync(visibleWells.Count);
+
         // With their wellbores: depths and locations are on the wellbore.
-        var wells = visibleWells == null
+        var wells = readWhole
             ? await _services.LazyGetRequiredService<IRepository<Well, Guid>>().GetListAsync(includeDetails: true)
-            : await ListAsync<Well>(x => visibleWells.Contains(x.Id), includeDetails: true);
-        Wells = wells.Where(x => Leases.ContainsKey(x.LeaseId))
+            : await ListAsync<Well>(x => visibleWells!.Contains(x.Id), includeDetails: true);
+        Wells = wells.Where(x => visibleWells == null || visibleWells.Contains(x.Id))
+            .Where(x => Leases.ContainsKey(x.LeaseId))
             .Select(x => new WellInfo(x, Leases[x.LeaseId], Operators.GetValueOrDefault(Leases[x.LeaseId].OperatorId)?.Name ?? ""))
             .ToDictionary(x => x.Id);
 
-        var completions = visibleWells == null
-            ? await _services.LazyGetRequiredService<IRepository<Completion, Guid>>().GetListAsync(includeDetails: true)
-            : await ListAsync<Completion>(x => visibleWells.Contains(x.WellId), includeDetails: true);
+        var completions = (readWhole
+                ? await _services.LazyGetRequiredService<IRepository<Completion, Guid>>().GetListAsync(includeDetails: true)
+                : await ListAsync<Completion>(x => visibleWells!.Contains(x.WellId), includeDetails: true))
+            .Where(x => visibleWells == null || visibleWells.Contains(x.WellId))
+            .ToList();
         var perWell = completions.GroupBy(x => x.WellId).ToDictionary(x => x.Key, x => x.Count());
         Completions = completions.Where(x => Wells.ContainsKey(x.WellId))
             .Select(x => new CompletionInfo(x, Wells[x.WellId], perWell[x.WellId] == 1))
@@ -119,5 +125,21 @@ public class ReportWorld : ITransientDependency
         foreach (var x in await AllAsync<ComponentType>()) _names[x.Id] = x.Name;
         foreach (var x in await AllAsync<PlugType>()) _names[x.Id] = x.Name;
         foreach (var x in await AllAsync<CementTopMethod>()) _names[x.Id] = x.Name;
+    }
+
+    /// <summary>
+    /// True when a limited user's wells are many and a good share of the tenant's: then the tenant's
+    /// wells are read once and theirs kept, which is quicker than asking by a long list of ids.
+    /// </summary>
+    private async Task<bool> IsLargeShareAsync(int visible)
+    {
+        var options = _services.LazyGetRequiredService<IOptions<ReportWorldOptions>>().Value;
+        if (visible <= options.ManyWells)
+        {
+            return false;
+        }
+
+        var all = await _services.LazyGetRequiredService<IRepository<Well, Guid>>().GetCountAsync();
+        return visible >= all * options.WholeFromShare;
     }
 }

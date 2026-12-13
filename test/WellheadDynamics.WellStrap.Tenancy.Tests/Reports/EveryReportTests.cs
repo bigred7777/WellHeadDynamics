@@ -126,6 +126,48 @@ public class EveryReportTests : ReportTestBase
         });
     }
 
+    /// <summary>
+    /// A limited user's wells are read one of two ways, by how many they are. Which way must make no
+    /// difference to any report: the same rows, in the same order, about the same wells.
+    /// </summary>
+    [Fact]
+    public async Task Every_report_gives_a_limited_user_the_same_rows_however_their_wells_are_read()
+    {
+        var tenant = await NewTenantAsync("every-report-read");
+        await InTenantAsync(tenant, async () =>
+        {
+            var world = await SeedEverythingAsync();
+            var routeOne = Guid.NewGuid();
+            await LimitAsync(routeOne, (AccessKind.Route, world.Basics.RouteId));
+            var options = GetRequiredService<Microsoft.Extensions.Options.IOptions<ReportWorldOptions>>().Value;
+            options.WholeFromShare = 0;
+
+            static string Line(ReportRow row) =>
+                $"{row.WellId}|{row.BatteryId}|{row.Group}|{row.Note}|{string.Join("|", row.Cells.Select(c => c is decimal d ? d.ToString("0.############", System.Globalization.CultureInfo.InvariantCulture) : c?.ToString()))}";
+
+            var problems = new List<string>();
+            var compared = 0;
+            foreach (var report in All.OrderBy(x => x.Key))
+            {
+                await AsUserAsync(routeOne, async () =>
+                {
+                    options.ManyWells = int.MaxValue;
+                    var byIds = (await RowsAsync(report, world)).Rows.Select(Line).ToList();
+                    options.ManyWells = 0;
+                    var byWhole = (await RowsAsync(report, world)).Rows.Select(Line).ToList();
+                    compared += byIds.Count;
+                    if (!byIds.SequenceEqual(byWhole))
+                    {
+                        problems.Add($"{report.Key}: {byIds.Count} rows by the id list, {byWhole.Count} by the whole tenant, and they differ");
+                    }
+                });
+            }
+
+            compared.ShouldBeGreaterThan(50);
+            problems.ShouldBeEmpty(string.Join(Environment.NewLine, problems));
+        });
+    }
+
     [Fact]
     public void Report_keys_are_unique_and_plainly_written()
     {
