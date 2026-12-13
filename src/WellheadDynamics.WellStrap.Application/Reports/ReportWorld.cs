@@ -45,6 +45,9 @@ public class ReportWorld : ITransientDependency
     private readonly IAbpLazyServiceProvider _services;
     private Dictionary<Guid, string> _names = new();
 
+    // Made once per run: a report that goes well by well must not search every completion for each.
+    private Dictionary<Guid, List<CompletionInfo>> _completionsOfWell = new();
+
     public ReportWorld(IAbpLazyServiceProvider services)
     {
         _services = services;
@@ -67,7 +70,9 @@ public class ReportWorld : ITransientDependency
     /// <summary>The name of a list item, status, class, lift type, battery, lease or operator; null for none or unknown.</summary>
     public string? Name(Guid? id) => id != null && _names.TryGetValue(id.Value, out var name) ? name : null;
 
-    public IEnumerable<CompletionInfo> CompletionsOf(Guid wellId) => Completions.Values.Where(x => x.Well.Id == wellId).OrderBy(x => x.Completion.Number);
+    /// <summary>A well's completions in number order; none for a well that has none or is not held.</summary>
+    public IEnumerable<CompletionInfo> CompletionsOf(Guid wellId) =>
+        _completionsOfWell.TryGetValue(wellId, out var completions) ? completions : Array.Empty<CompletionInfo>();
 
     /// <summary>True when the user sees only some of the tenant's wells and batteries.</summary>
     public bool Limited { get; private set; }
@@ -97,6 +102,8 @@ public class ReportWorld : ITransientDependency
         Completions = completions.Where(x => Wells.ContainsKey(x.WellId))
             .Select(x => new CompletionInfo(x, Wells[x.WellId], perWell[x.WellId] == 1))
             .ToDictionary(x => x.Id);
+        _completionsOfWell = Completions.Values.GroupBy(x => x.Well.Id)
+            .ToDictionary(x => x.Key, x => x.OrderBy(c => c.Completion.Number).ToList());
 
         // Names of everything a row may mention. All of a tenant's batteries are named, seen or not: a
         // well a user can see may once have flowed to one they cannot, and its history says so by name.
