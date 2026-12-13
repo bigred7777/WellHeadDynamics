@@ -122,3 +122,48 @@ test database, and written down with the measurement.
 ## 8. No screens
 
 Nothing anyone sees changes, so this stage has no mockups.
+
+## 9. As built
+
+- `ReportWorld` keeps a lookup from well to its completions; `CompletionsOf`
+  answers from it.
+- **The rule for reading is not the one in section 4.** Measured on a
+  10,000-well tenant, reading wells and completions (seconds):
+
+  | Wells the user sees | By the id list | Whole tenant, theirs kept |
+  |---|---|---|
+  | 100 | 0.04 | 1.7 |
+  | 500 | 0.11 | 1.8 |
+  | 1,000 | 0.36 | 2.1 |
+  | 2,000 | 0.71 | 1.6 |
+  | 3,000 | 1.37 | 1.37 |
+  | 5,000 | 5.0 | 2.0 |
+  | 9,975 | 19.4 | 1.5 |
+
+  The id list grows about with the square of the wells seen; reading whole
+  grows with the tenant. A switch on the count alone would make a user who
+  sees 3,000 wells of a 100,000-well tenant slower than today. So the
+  tenant is read whole only when the user sees more than 2,000 wells **and**
+  at least a quarter of the tenant's wells (`ReportWorldOptions`). A user
+  between those — many wells, a small share of a very large tenant — keeps
+  the id list and is exactly as fast or slow as before. That case is still
+  open.
+- Both ways end in the same filter. A test runs all fifty reports for a
+  limited user both ways and requires the same rows in the same order.
+- Other places in the reports that ask by a list of well ids were not
+  changed and not measured.
+
+On the test database, 30,000 wells, the user limited to nearly every well:
+
+| Asked | Before | After |
+|---|---|---|
+| The well list report | 225 s | 14.1 s |
+| of which reading | not timed | 5.9 s |
+| of which building rows | not timed | 0.5 s |
+
+The route-of-40 user's report is unchanged at under a second. The well
+list's first page (8.5 s here, 0.76 s on SQL Server) was not touched.
+
+**Not known:** the figure on SQL Server. The owner's run of the check
+gives it, with the report's two parts timed apart.
+

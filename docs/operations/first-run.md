@@ -1526,13 +1526,14 @@ the index step as failed.
    the time.
 3. Open `sql-server-check-result.txt` in
    `test/WellheadDynamics.WellStrap.SqlServer.Check/bin/Debug/net11.0/`.
-   Expected: "Result: passed", every step "[passed]", a table of eight
+   Expected: "Result: passed", every step "[passed]", a table of twelve
    measurements and a table of indexes, and a last step saying the
    database was dropped. The file names the SQL Server version and the
    database, and never the server, the login or the connection string.
 4. Send the file's text back. The line to look at is "Nearly every well:
-   the well list, first page": over two seconds means the next stage is
-   reworking how queries are limited; under means that item is closed.
+   the well list, first page" (over two seconds would mean reworking how
+   queries are limited) and, since stage 23, the three lines for "Nearly
+   every well" that begin "the well list report" and "the report".
 5. Afterwards, clear the setting: `Remove-Item Env:WELLSTRAP_SQLSERVER_CHECK`.
 
 If a step fails, the file says which and why, later steps say "[not run]",
