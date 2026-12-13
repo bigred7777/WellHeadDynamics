@@ -149,6 +149,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **18 Faster access checks** | No change in what anyone sees. A limited user's scope is asked of the database with their assignments in the question, so it reads what bears on them and not the whole tenant, and is worked out once per request. | Detailed in `2026-12-12-wellstrap-stage-18-access-scope-design.md` |
 | **19 Status-only permission** | A permission to record a new status for a completion and nothing else, a tick on each status saying whether that permission may set it, and a Foreman starter role that holds it. | Detailed in `2026-12-12-wellstrap-stage-19-status-permission-design.md` |
 | **20 Dated interests** | A completion's working, net oil and net gas interests become a dated history. Each day's net volume and net target uses the interests in force that day; the interest listing runs as of a date. | Detailed in `2026-12-12-wellstrap-stage-20-dated-interests-design.md` |
+| **21 Two small speed fixes** | No change in what anyone sees. A request reads the tenant's profile row once, and a limited user's scope asks the completion history one column at a time, so its indexes are used. | Detailed in `2026-12-12-wellstrap-stage-21-small-speed-fixes-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -262,11 +263,13 @@ provides.
   service method that has not been decided as scoped or open.
 - Stage 18 is built: a limited user's scope is asked of the database with
   their assignments in the question and worked out once per request.
+  Stage 21 made the scope ask the history one column at a time, so the
+  indexes it already had are used, and made a request read the tenant's
+  profile row once.
   Still open: queries are handed the list of well ids a user sees, which
   is slow for a user limited to nearly all of a very large tenant (measured
-  in the stage 18 design); the history table has no index by route,
-  battery, foreman or superintendent; and the tenant's profile row is read
-  from the host database several times in a request.
+  in the stage 18 design, on the test database only); and how SQL Server
+  runs these questions has not been seen on a real database.
 - Area office, engineer, well group, status and single-well assignments were
   left out of stage 5.
 - Stage 6 is built. A wellbore has directional surveys, one of them

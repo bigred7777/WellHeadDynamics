@@ -284,17 +284,36 @@ public class AccessScope : DomainService
             wells.UnionWith(await AsyncExecuter.ToListAsync(throughLease));
         }
 
-        // Through where a completion stands today: its row in force names an assigned route, battery, foreman or superintendent.
-        IQueryable<Guid>? throughAssignment = null;
-        if (routes.Count + assignedBatteries.Count + foremen.Count + superintendents.Count > 0)
+        // Through where a completion stands today: its row in force names an assigned route, battery, foreman or
+        // superintendent. Each kind is asked for by itself, so that each can be answered from the index on its own
+        // column, and the answers are united; a kind the user has nothing assigned for is not asked about.
+        var byKind = new List<IQueryable<CompletionAssignment>>();
+        if (routes.Count > 0)
         {
-            throughAssignment = inForce
-                .Where(h => (h.RouteId != null && routes.Contains(h.RouteId.Value))
-                    || (h.BatteryId != null && assignedBatteries.Contains(h.BatteryId.Value))
-                    || (h.ForemanId != null && foremen.Contains(h.ForemanId.Value))
-                    || (h.SuperintendentId != null && superintendents.Contains(h.SuperintendentId.Value)))
-                .Join(completions, h => h.CompletionId, c => c.Id, (h, c) => c.WellId)
-                .Distinct();
+            byKind.Add(inForce.Where(h => h.RouteId != null && routes.Contains(h.RouteId.Value)));
+        }
+
+        if (assignedBatteries.Count > 0)
+        {
+            byKind.Add(inForce.Where(h => h.BatteryId != null && assignedBatteries.Contains(h.BatteryId.Value)));
+        }
+
+        if (foremen.Count > 0)
+        {
+            byKind.Add(inForce.Where(h => h.ForemanId != null && foremen.Contains(h.ForemanId.Value)));
+        }
+
+        if (superintendents.Count > 0)
+        {
+            byKind.Add(inForce.Where(h => h.SuperintendentId != null && superintendents.Contains(h.SuperintendentId.Value)));
+        }
+
+        IQueryable<Guid>? throughAssignment = null;
+        if (byKind.Count > 0)
+        {
+            throughAssignment = byKind
+                .Select(rows => rows.Join(completions, h => h.CompletionId, c => c.Id, (h, c) => c.WellId))
+                .Aggregate((united, next) => united.Union(next));
             wells.UnionWith(await AsyncExecuter.ToListAsync(throughAssignment));
         }
 

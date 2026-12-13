@@ -6,6 +6,7 @@ using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.TenantManagement;
+using Volo.Abp.Uow;
 
 namespace WellheadDynamics.WellStrap.Tenants;
 
@@ -20,15 +21,18 @@ public class WellStrapTenantStore : ITenantStore, ITransientDependency
     private readonly TenantStore _inner;
     private readonly ITenantProfileRepository _profiles;
     private readonly ConnectionStringProtector _protector;
+    private readonly IUnitOfWorkManager _unitsOfWork;
 
     public WellStrapTenantStore(
         TenantStore inner,
         ITenantProfileRepository profiles,
-        ConnectionStringProtector protector)
+        ConnectionStringProtector protector,
+        IUnitOfWorkManager unitsOfWork)
     {
         _inner = inner;
         _profiles = profiles;
         _protector = protector;
+        _unitsOfWork = unitsOfWork;
     }
 
     public async Task<TenantConfiguration?> FindAsync(string normalizedName)
@@ -83,9 +87,25 @@ public class WellStrapTenantStore : ITenantStore, ITransientDependency
             }
         }
 
-        var profile = await _profiles.FindAsync(source.Id);
-        copy.IsActive = source.IsActive && (profile?.IsActive ?? true);
+        copy.IsActive = source.IsActive && await ProfileIsActiveAsync(source.Id);
 
         return copy;
+    }
+
+    /// <summary>
+    /// Whether the tenant's profile says it is switched on; a tenant with no profile is. The row is in
+    /// the host database and is read once in a unit of work, however often the tenant is looked up.
+    /// </summary>
+    private async Task<bool> ProfileIsActiveAsync(Guid tenantId)
+    {
+        var unitOfWork = _unitsOfWork.Current;
+        if (TenantActiveMemo.Get(unitOfWork, tenantId) is { } kept)
+        {
+            return kept;
+        }
+
+        var active = (await _profiles.FindAsync(tenantId))?.IsActive ?? true;
+        TenantActiveMemo.Set(unitOfWork, tenantId, active);
+        return active;
     }
 }
