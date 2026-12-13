@@ -1,6 +1,6 @@
 # WellStrap stage 21: two small speed fixes
 
-Date: 2026-12-12. Status: design, for approval.
+Date: 2026-12-12. Status: built; see section 8.
 
 ## 1. Intent
 
@@ -97,3 +97,36 @@ each kind the user has anything assigned for, and unites the answers. The
 - The exact column order of each index, guided by the test database's
   plan.
 - Whether the kept profile answer is the flag alone or the profile.
+
+## 8. As built
+
+Built as designed, with these differences and additions.
+
+- **The profile check.** A unit of work that touched five kinds of record
+  read the tenant's profile row five times; it now reads it once, on both
+  tiers. What is kept is the flag alone, by tenant, in the unit of work's
+  items (`TenantActiveMemo`). The profile repository's insert, update and
+  delete drop it for that tenant before they write. With no unit of work
+  every check reads the row, as before.
+- **One command, not four.** The questions by route, battery, foreman and
+  superintendent are sent as one command that unites up to four parts, one
+  for each kind the user has anything assigned for. Each part picks by one
+  column. That is one trip to the database where the design said four, and
+  the question for "batteries fed by seen wells" uses the same union as its
+  inner question.
+- **The indexes.** Migration `AddAssignmentScopeIndexes` adds four, each on
+  tenant, the column, completion and date. Nothing else changes and no data
+  moves.
+- **What the test database does with them.** Its own account of each query
+  shows every part searching its column's index and settling "in force
+  today" from the existing completion-and-date index; no table is read
+  whole. A test holds this.
+- **What was not checked.** SQL Server chooses its own plans and none could
+  be looked at here. The indexes and the shape of the questions give it
+  what it needs; whether it uses them is to be seen on a real database
+  with real volumes.
+- **No answer changed.** Stage 18's comparison with the earlier method and
+  its bounds on the 30,000-well tenant pass as they stood.
+
+Still open from stage 18: the list of well ids handed to later queries for
+a user who sees most of a very large tenant.
