@@ -1501,6 +1501,48 @@ table and drops the three old columns.
     interests. Expected: one entry, dated the completion's first record,
     with the interests it had; its net figures are what they were.
 
+## Checking on SQL Server (stage 22)
+
+The tests run on a file database. This check is for the things only SQL
+Server can answer: whether the upgrade to dated interests (step 28) moves
+real data correctly, and how long a limited user waits on a large tenant.
+It changes nothing in the product and nothing in your own databases.
+
+What it needs: a SQL Server you can reach, and a login that may create and
+drop databases. To get the index counts as well, the login must be allowed
+to view the server's state; without that the check still runs and reports
+the index step as failed.
+
+1. Pick a database name that does **not** exist on the server, for example
+   `WellStrapCheck`. The check refuses to touch a database that is already
+   there.
+2. In PowerShell, from the repository folder, with your own server in
+   place of `localhost`:
+
+       $env:WELLSTRAP_SQLSERVER_CHECK = "Server=localhost;Database=WellStrapCheck;Trusted_Connection=True;TrustServerCertificate=True"
+       dotnet test test/WellheadDynamics.WellStrap.SqlServer.Check
+
+   Expected: it runs for several minutes. Making 30,000 wells is most of
+   the time.
+3. Open `sql-server-check-result.txt` in
+   `test/WellheadDynamics.WellStrap.SqlServer.Check/bin/Debug/net11.0/`.
+   Expected: "Result: passed", every step "[passed]", a table of eight
+   measurements and a table of indexes, and a last step saying the
+   database was dropped. The file names the SQL Server version and the
+   database, and never the server, the login or the connection string.
+4. Send the file's text back. The line to look at is "Nearly every well:
+   the well list, first page": over two seconds means the next stage is
+   reworking how queries are limited; under means that item is closed.
+5. Afterwards, clear the setting: `Remove-Item Env:WELLSTRAP_SQLSERVER_CHECK`.
+
+If a step fails, the file says which and why, later steps say "[not run]",
+and the database is still dropped. If the drop itself fails, the file says
+so and names the database so you can drop it by hand.
+
+To try a smaller size first, set `$env:WELLSTRAP_CHECK_WELLS = "2000"`.
+Without `WELLSTRAP_SQLSERVER_CHECK` the check is reported as skipped and
+connects to nothing, which is how it behaves in a normal `dotnet test`.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

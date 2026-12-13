@@ -145,3 +145,46 @@ Plain text, short enough to paste into a message:
 A short section in `docs/operations/first-run.md`: what the check is for,
 the two lines to run it, what login it needs, where the result is, and
 that the database it makes is removed.
+
+## 11. As built
+
+What has been run, and where:
+
+- **Run here, on the test database:** the settings and the refusal to read
+  a connection string that names no database; the result file's shape and
+  that it never holds the connection string; the step runner (a failed
+  step makes the later ones "not run"); the large tenant (step 6) and the
+  measurements (step 7) at 2,000 and at 30,000 wells; the rule that a
+  database that was already there is neither migrated nor dropped, on a
+  file standing in for it; the arithmetic of the index counts.
+- **Run here against a server address that does not answer:** the check
+  fails at step 1, marks every later step "not run", attempts no drop and
+  writes a result with nothing of the connection string in it.
+- **Never run anywhere yet:** steps 1 to 5, 8 and 10 against a real SQL
+  Server — creating the database, migrating part-way, the old-shape data,
+  the migration to the end, the check of the move, the index counts and
+  the drop. The product's migrations are written for SQL Server and cannot
+  be applied to the test database, so these could not be rehearsed. The
+  owner's first run is their first run.
+
+On the test database, 30,000 wells: a route of 40 wells — scope 0.05 s
+(53 rows read), well list first page 0.4 s, well list report 0.5 s; nearly
+every well — scope 0.3 s, first page 7.9 s, report 225 s. These say
+nothing about SQL Server; they are the figures the owner's run is to be
+compared with.
+
+Choices made while building:
+
+- The check works as a tenant known only by an id. No tenant record and no
+  tenant database are made.
+- The steps before the application starts (1 and 2) and the drop (10) sit
+  in a fixture around the test, because the database has to be there
+  before the application opens it and let go of before it is dropped.
+- The index counts (step 8) are taken around one more asking of each
+  user's scope, after the measurements, so that they count the scope
+  alone. If the login may not read them, that step is reported as failed
+  and the rest still stands.
+- Batches of 1,000 wells; each measurement is taken once.
+- The drop asks first whether the database is there, so a run that failed
+  before creating it does not report a failed drop.
+

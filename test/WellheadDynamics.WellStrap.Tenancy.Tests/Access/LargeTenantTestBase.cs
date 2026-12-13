@@ -25,12 +25,18 @@ public abstract class LargeTenantTestBase : AccessTestBase
     /// Wells with one completion and three history rows each. The first forty stand on route A and
     /// battery 1 today, having come from route B; the next forty stood on route A once and left; the
     /// rest never did. All but the last twenty-five are on the second lease. It works in whichever
-    /// tenant is current, or on the host side when none is.
+    /// tenant is current, and gives that tenant its pick lists, operator, leases and the rest first unless handed ones that are there.
     /// </summary>
-    protected async Task<LargeTenantFacts> BuildLargeTenantAsync(int wells)
+    protected async Task<LargeTenantFacts> BuildLargeTenantAsync(int wells, Basics? existing = null)
     {
-        Basics? basics = null;
-        await WithUnitOfWorkAsync(async () => basics = await SeedBasicsAsync());
+        var basics = existing;
+        if (basics == null)
+        {
+            await WithUnitOfWorkAsync(() => GetRequiredService<WellheadDynamics.WellStrap.Lists.DefaultListsDataSeedContributor>()
+                .SeedAsync(new Volo.Abp.Data.DataSeedContext(CurrentTenant.Id)));
+            await WithUnitOfWorkAsync(async () => basics = await SeedBasicsAsync());
+        }
+
         var b = basics!;
         var tenant = CurrentTenant.Id;
         var today = GetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>().Today;
@@ -62,5 +68,20 @@ public abstract class LargeTenantTestBase : AccessTestBase
         }
 
         return new LargeTenantFacts(b.RouteId, b.Lease2Id, wells, OnRoute, wells - OffLeaseOfMost);
+    }
+
+    /// <summary>
+    /// A well with one completion and one history row, put in with inserts alone and read back by
+    /// nothing, so that it also works on a database that is one migration behind the product.
+    /// </summary>
+    protected async Task<Guid> InsertBareCompletionAsync(Basics b, string number, DateOnly firstDay)
+    {
+        var tenant = CurrentTenant.Id;
+        var well = new Well(Guid.NewGuid(), Guid.NewGuid(), b.LeaseId, number, null, tenant);
+        var completion = new Completion(Guid.NewGuid(), well.Id, well.Wellbores.First().Id, 1, tenant);
+        completion.RecordChange(Guid.NewGuid(), firstDay, new AssignmentValues(b.Active, b.Oil, b.Rod, b.BatteryId), firstDay);
+        await GetRequiredService<IRepository<Well, Guid>>().InsertAsync(well, autoSave: true);
+        await GetRequiredService<IRepository<Completion, Guid>>().InsertAsync(completion, autoSave: true);
+        return completion.Id;
     }
 }

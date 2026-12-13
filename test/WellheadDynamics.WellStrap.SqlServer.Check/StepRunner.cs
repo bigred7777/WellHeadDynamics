@@ -22,8 +22,11 @@ public sealed class StepRunner
     /// <summary>Makes every later step "not run", because something before the steps began went wrong.</summary>
     public void Stop() => Stopped = true;
 
-    /// <summary>Runs the step unless an earlier one failed. The step may hand back a line of detail for the result.</summary>
-    public async Task<bool> RunAsync(string step, Func<Task<string?>> work)
+    /// <summary>
+    /// Runs the step unless an earlier one failed. The step may hand back a line of detail for the
+    /// result. A step the later ones do not depend on can fail without stopping them.
+    /// </summary>
+    public async Task<bool> RunAsync(string step, Func<Task<string?>> work, bool laterStepsNeedIt = true)
     {
         if (Stopped)
         {
@@ -39,7 +42,7 @@ public sealed class StepRunner
         catch (Exception why)
         {
             _result.Failed(step, why);
-            Stopped = true;
+            Stopped = Stopped || laterStepsNeedIt;
             return false;
         }
     }

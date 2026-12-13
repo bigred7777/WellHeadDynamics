@@ -187,4 +187,16 @@ public class CheckPartsTests
         result.AnyFailed.ShouldBeFalse();
         result.AllPassed.ShouldBeFalse();
     }
+
+    [Fact]
+    public async System.Threading.Tasks.Task A_step_nothing_later_depends_on_fails_without_stopping_the_rest()
+    {
+        var result = new CheckResult(null);
+        var steps = new StepRunner(result);
+        (await steps.RunAsync("side", () => throw new InvalidOperationException("no"), laterStepsNeedIt: false)).ShouldBeFalse();
+        (await steps.RunAsync("next", () => System.Threading.Tasks.Task.FromResult<string?>(null))).ShouldBeTrue();
+        steps.Stopped.ShouldBeFalse();
+        result.AnyFailed.ShouldBeTrue();
+        result.AllPassed.ShouldBeFalse();
+    }
 }
