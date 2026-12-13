@@ -188,3 +188,16 @@ Choices made while building:
 - The drop asks first whether the database is there, so a run that failed
   before creating it does not report a failed drop.
 
+
+### The owner's first run (SQL Server 2019)
+
+Steps 1 to 4 passed: the database was created, migrated part-way, loaded,
+and migrated to the end, and it was dropped afterwards. Step 5 failed, and
+the fault was in the check, not in the migration: the check sent its
+old-shape interests as decimal(18,2), the database library's default for a
+decimal, so 0.825 was stored as 0.83 before the migration ever ran. Both
+the old columns and the new ones are decimal(9,8), and the move copies one
+to the other. The check now sends those values as decimal(9,8) and reads
+the old columns back before migrating, so a fault in its own data shows in
+the "Old-shape data" step and not as a fault in the move. Steps 6 to 8
+have still not run on SQL Server.

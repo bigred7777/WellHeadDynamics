@@ -99,8 +99,9 @@ public class TheCheck : LargeTenantTestBase, IClassFixture<CheckFixture>
                 {
                     var id = await InsertBareCompletionAsync(b, number, firstDay);
                     ids[number] = id;
-                    await db.Database.ExecuteSqlInterpolatedAsync(
-                        $"UPDATE WsCompletions SET WorkingInterest = {working}, NetOilInterest = {netOil}, NetGasInterest = {netGas} WHERE Id = {id}");
+                    await OldShape.SetAsync(db, id, working, netOil, netGas);
+                    (await OldShape.ReadAsync(db, id)).ShouldBe(
+                        new OldShape.Stored(working, netOil, netGas), $"{number}: the old columns should hold what the check put in");
                 }
             });
             return "three completions: all three interests, one, none";
