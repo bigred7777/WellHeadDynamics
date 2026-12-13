@@ -156,4 +156,35 @@ public class CheckPartsTests
         SqlServerFactAttribute.SkipReason(Read((CheckSettings.SqliteVariable, "1"))).ShouldBeNull();
         SqlServerFactAttribute.SkipReason(Read((CheckSettings.ConnectionVariable, Secret))).ShouldBeNull();
     }
+
+    [Fact]
+    public async System.Threading.Tasks.Task After_a_step_fails_the_rest_are_not_run_and_the_result_shows_how_far_it_got()
+    {
+        var result = new CheckResult(Secret);
+        var steps = new StepRunner(result);
+        var ran = new List<string>();
+
+        (await steps.RunAsync("one", () => { ran.Add("one"); return System.Threading.Tasks.Task.FromResult<string?>("fine"); })).ShouldBeTrue();
+        (await steps.RunAsync("two", () => throw new InvalidOperationException("no good"))).ShouldBeFalse();
+        (await steps.RunAsync("three", () => { ran.Add("three"); return System.Threading.Tasks.Task.FromResult<string?>(null); })).ShouldBeFalse();
+
+        ran.ShouldBe(new[] { "one" });
+        steps.Stopped.ShouldBeTrue();
+        var text = result.Text(Read((CheckSettings.ConnectionVariable, Secret)), null, DateTime.Now);
+        text.ShouldContain("[passed]  one: fine");
+        text.ShouldContain("[FAILED]  two: InvalidOperationException: no good");
+        text.ShouldContain("[not run] three");
+        result.AllPassed.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task Stopped_before_it_began_nothing_is_run()
+    {
+        var result = new CheckResult(null);
+        var steps = new StepRunner(result);
+        steps.Stop();
+        (await steps.RunAsync("one", () => throw new InvalidOperationException("must not be called"))).ShouldBeFalse();
+        result.AnyFailed.ShouldBeFalse();
+        result.AllPassed.ShouldBeFalse();
+    }
 }
