@@ -20,6 +20,7 @@
         <Project Path="test/WellheadDynamics.WellStrap.Domain.Tests/WellheadDynamics.WellStrap.Domain.Tests.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.Tenancy.Tests/WellheadDynamics.WellStrap.Tenancy.Tests.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.HttpApi.Host.Tests/WellheadDynamics.WellStrap.HttpApi.Host.Tests.csproj" />
+        <Project Path="test/WellheadDynamics.WellStrap.SqlServer.Check/WellheadDynamics.WellStrap.SqlServer.Check.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp.csproj" />
     </Folder>
 </Solution>

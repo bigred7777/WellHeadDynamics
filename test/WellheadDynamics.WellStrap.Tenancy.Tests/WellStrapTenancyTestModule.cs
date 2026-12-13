@@ -66,19 +66,34 @@ public class WellStrapTenancyTestModule : AbpModule
         context.Services.RemoveAll<ITenantDatabaseConnectionTester>();
         context.Services.AddTransient<ITenantDatabaseConnectionTester, FakeConnectionTester>();
 
+        var sqlServer = TestDatabaseMode.SqlServerConnectionString;
         Configure<AbpDbConnectionOptions>(options =>
         {
-            options.ConnectionStrings.Default = _databases.HostConnectionString;
+            options.ConnectionStrings.Default = sqlServer ?? _databases.HostConnectionString;
         });
         Configure<AbpDbContextOptions>(options =>
         {
             options.Configure(c =>
             {
-                c.UseSqlite();
+                if (sqlServer == null)
+                {
+                    c.UseSqlite();
+                }
+                else
+                {
+                    c.UseSqlServer();
+                }
+
                 // Lets a test count the rows a piece of work reads; it counts nothing unless a test asks.
                 c.DbContextOptions.AddInterceptors(new RowsRead());
             });
         });
+
+        if (sqlServer != null)
+        {
+            // On SQL Server the tables come from the migrations the check has already applied.
+            return;
+        }
 
         // The host tables must exist before WellStrapTestBaseModule seeds on startup.
         using var hostContext = new WellStrapDbContext(
