@@ -499,6 +499,13 @@ builder.Entity<StringType>(b =>
             b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.RouteId).OnDelete(DeleteBehavior.Restrict);
             // The latest entry per completion is the current state; this index finds it.
             b.HasIndex(x => new { x.CompletionId, x.EffectiveDate }).IsUnique().IsDescending(false, true);
+            // A limited user's scope asks which completions stand today on one of their routes, batteries,
+            // foremen or superintendents. Each column has its own index, carrying the completion and the date
+            // so that "the row in force today" can be settled without leaving the index.
+            b.HasIndex(x => new { x.TenantId, x.RouteId, x.CompletionId, x.EffectiveDate });
+            b.HasIndex(x => new { x.TenantId, x.BatteryId, x.CompletionId, x.EffectiveDate });
+            b.HasIndex(x => new { x.TenantId, x.ForemanId, x.CompletionId, x.EffectiveDate });
+            b.HasIndex(x => new { x.TenantId, x.SuperintendentId, x.CompletionId, x.EffectiveDate });
         });
 
         builder.Entity<TubularString>(b =>
