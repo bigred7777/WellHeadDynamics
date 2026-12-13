@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +18,11 @@ public sealed class RowsRead : DbCommandInterceptor
     private sealed class Tally
     {
         public long Rows;
+        public readonly List<RecordedCommand> Commands = new();
     }
+
+    /// <summary>A command that read from the database: its text, and its parameters by name.</summary>
+    public sealed record RecordedCommand(string Text, IReadOnlyDictionary<string, object?> Parameters);
 
     private static readonly AsyncLocal<Tally?> Current = new();
 
@@ -37,12 +43,37 @@ public sealed class RowsRead : DbCommandInterceptor
         }
     }
 
+    /// <summary>Runs the action and returns every command inside it that read from the database, in the order they finished.</summary>
+    public static async Task<IReadOnlyList<RecordedCommand>> Commands(Func<Task> action)
+    {
+        var before = Current.Value;
+        var tally = new Tally();
+        Current.Value = tally;
+        try
+        {
+            await action();
+            lock (tally.Commands)
+            {
+                return tally.Commands.ToList();
+            }
+        }
+        finally
+        {
+            Current.Value = before;
+        }
+    }
+
     public override InterceptionResult DataReaderDisposing(DbCommand command, DataReaderDisposingEventData eventData, InterceptionResult result)
     {
         var tally = Current.Value;
         if (tally != null)
         {
             Interlocked.Add(ref tally.Rows, eventData.ReadCount);
+            lock (tally.Commands)
+            {
+                tally.Commands.Add(new RecordedCommand(
+                    command.CommandText, command.Parameters.Cast<DbParameter>().ToDictionary(x => x.ParameterName, x => x.Value)));
+            }
         }
 
         return result;
