@@ -155,10 +155,11 @@ Built as designed, with these differences and additions.
   work does not empty the outer one's memo.
 - **Leases.** The leases a user may pick from are still found from the
   wells they see; that was already proportional.
-- **No index was added.** The database still scans the history table to
-  answer; only the matching rows leave it. Indexes on the history's route,
-  battery, foreman and superintendent are the next step if a tenant's
-  history grows large enough to notice. That would be a migration.
+- **No index was added.** (Corrected in stage 21: this entry first said the
+  history had no index on route, battery, foreman or superintendent. It
+  has one on each. The database read the whole table because the question
+  picked rows by one column "or" another; stage 21 asks one column at a
+  time.)
 - **Proof of sameness.** The earlier method is kept in the test project as
   `ReferenceReach`. The scope equals it for eighteen selections on a
   hand-built tenant on both tiers, at three different "todays", and for

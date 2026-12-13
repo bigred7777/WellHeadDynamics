@@ -15,15 +15,17 @@ namespace WellheadDynamics.WellStrap.Tenancy.Access;
 
 /// <summary>
 /// A limited user's scope asks the completion history by route, battery, foreman and superintendent.
-/// Each of those questions should be answered from an index on its own column, and not by reading
-/// the whole history. This is checked on the test database's own account of how it runs each query;
+/// Each of those columns has an index. Asked about one column at a time the database can use it;
+/// asked about one column "or" another it reads the whole history instead, which is what it did
+/// until stage 21. This is checked on the test database's own account of how it runs each query;
 /// another database makes its own choices, which these tests cannot see.
 /// </summary>
 public class ScopeUsesIndexesTests : AccessTestBase
 {
     private static readonly string[] Kinds = { "RouteId", "BatteryId", "ForemanId", "SuperintendentId" };
 
-    private static string IndexOn(string column) => $"IX_WsCompletionAssignments_TenantId_{column}_CompletionId_EffectiveDate";
+    /// <summary>The index each of the four columns has had since the history table was made.</summary>
+    private static string IndexOn(string column) => $"IX_WsCompletionAssignments_{column} ";
 
     /// <summary>The commands that read the completion history.</summary>
     private static List<RowsRead.RecordedCommand> OfHistory(IEnumerable<RowsRead.RecordedCommand> commands) =>

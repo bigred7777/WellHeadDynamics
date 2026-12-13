@@ -114,17 +114,28 @@ Built as designed, with these differences and additions.
   column. That is one trip to the database where the design said four, and
   the question for "batteries fed by seen wells" uses the same union as its
   inner question.
-- **The indexes.** Migration `AddAssignmentScopeIndexes` adds four, each on
-  tenant, the column, completion and date. Nothing else changes and no data
-  moves.
-- **What the test database does with them.** Its own account of each query
-  shows every part searching its column's index and settling "in force
-  today" from the existing completion-and-date index; no table is read
-  whole. A test holds this.
+- **No index was added, because the indexes were already there.** This
+  design, and stage 18's write-up before it, said the history had no index
+  on route, battery, foreman or superintendent. That was wrong: each has
+  had one since the table was made. What kept them from being used was the
+  question, which picked rows by one column "or" another. Asked about one
+  column at a time, the database uses each index. So there is no migration
+  in this stage and section 5's indexes were not built.
+- **An index that did harm, tried and taken out.** Wider indexes leading
+  with the tenant were built first. The full test run then failed the
+  well list's two-second test at over sixteen seconds: the test database,
+  which keeps no statistics, began using one of the new indexes to walk a
+  whole tenant's history when working out each well's current status. They
+  were removed. The lesson is kept here because the same mistake is easy
+  to make again.
+- **What the test database does now.** Its own account of each query shows
+  every part searching its column's index and settling "in force today"
+  from the completion-and-date index; no table is read whole. A test holds
+  this.
 - **What was not checked.** SQL Server chooses its own plans and none could
-  be looked at here. The indexes and the shape of the questions give it
-  what it needs; whether it uses them is to be seen on a real database
-  with real volumes.
+  be looked at here. The shape of the questions gives it what it needs;
+  whether it uses the indexes is to be seen on a real database with real
+  volumes.
 - **No answer changed.** Stage 18's comparison with the earlier method and
   its bounds on the 30,000-well tenant pass as they stood.
 
