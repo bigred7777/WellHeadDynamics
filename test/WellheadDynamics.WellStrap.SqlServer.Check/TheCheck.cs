@@ -12,6 +12,7 @@ using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Access;
 using WellheadDynamics.WellStrap.Reports;
+using WellheadDynamics.WellStrap.Reports.Wells;
 using WellheadDynamics.WellStrap.Tenancy.Access;
 using WellheadDynamics.WellStrap.Wells;
 using Xunit;
@@ -180,6 +181,21 @@ public class TheCheck : LargeTenantTestBase, IClassFixture<CheckFixture>
             var report = await Measurements.TakeAsync(
                 Result, $"{who}: the well list report", () => GetRequiredService<IReportsAppService>().RunAsync(new RunReportDto { Key = "well-list" }));
             report.RowCount.ShouldBe(sees);
+        }));
+
+        // The same report in its two parts, so a slow one shows which part is slow.
+        ReportWorld world = null!;
+        await WithUnitOfWorkAsync(() => AsUserAsync(user, async () =>
+        {
+            world = await Measurements.TakeAsync(Result, $"{who}: the report, reading", async () =>
+            {
+                var read = GetRequiredService<ReportWorld>();
+                await read.LoadAsync(await Scope.VisibleWellIdsAsync(), await Scope.VisibleBatteryIdsAsync());
+                return read;
+            });
+            var rows = await Measurements.TakeAsync(Result, $"{who}: the report, building rows", () =>
+                new WellListReport().RunAsync(new ReportContext(world, new RunReportDto { Key = "well-list" }, default, default, DateOnly.FromDateTime(DateTime.UtcNow), null)));
+            rows.Count.ShouldBe(sees);
         }));
 
         return (user, sees);

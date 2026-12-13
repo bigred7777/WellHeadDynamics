@@ -201,3 +201,25 @@ to the other. The check now sends those values as decimal(9,8) and reads
 the old columns back before migrating, so a fault in its own data shows in
 the "Old-shape data" step and not as a fault in the move. Steps 6 to 8
 have still not run on SQL Server.
+
+### The owner's second run (SQL Server 2019, 30,000 wells)
+
+Every step passed, including the check of the move and the drop.
+
+| Asked | A route of 40 wells | Nearly every well |
+|---|---|---|
+| The scope | 0.79 s (first query of the run) | 0.17 s |
+| The scope, asked again | 0.001 s | 0.001 s |
+| The well list, first page | 0.64 s | 0.76 s |
+| The well list report | 1.16 s | 133.4 s |
+
+While each scope was asked for once: the route index was searched twice,
+the completion-and-date index four times, the history's primary index was
+scanned twice, and no other index was touched.
+
+What this decided: the upgrade to dated interests is proved on SQL Server;
+the well list is under two seconds, so reworking how queries are limited
+is not needed for it; the report's 133 seconds became stage 23. The two
+scans of the primary index have not been explained; the scope is fast at
+this size, and the question stays open.
+
