@@ -150,6 +150,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **19 Status-only permission** | A permission to record a new status for a completion and nothing else, a tick on each status saying whether that permission may set it, and a Foreman starter role that holds it. | Detailed in `2026-12-12-wellstrap-stage-19-status-permission-design.md` |
 | **20 Dated interests** | A completion's working, net oil and net gas interests become a dated history. Each day's net volume and net target uses the interests in force that day; the interest listing runs as of a date. | Detailed in `2026-12-12-wellstrap-stage-20-dated-interests-design.md` |
 | **21 Two small speed fixes** | No change in what anyone sees. A request reads the tenant's profile row once, and a limited user's scope asks the completion history one column at a time, so its indexes are used. | Detailed in `2026-12-12-wellstrap-stage-21-small-speed-fixes-design.md` |
+| **22 A SQL Server check the owner can run** | No change in what anyone sees. One test project that, told where a SQL Server is, makes its own database, proves the upgrade to dated interests on data, measures a limited user on 30,000 wells, writes a short result and drops the database. | Detailed in `2026-12-13-wellstrap-stage-22-sql-server-check-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -270,6 +271,11 @@ provides.
   is slow for a user limited to nearly all of a very large tenant (measured
   in the stage 18 design, on the test database only); and how SQL Server
   runs these questions has not been seen on a real database.
+- Stage 22 is built: a check the owner runs on their own SQL Server
+  (guide, "Checking on SQL Server"). It has not been run on SQL Server
+  yet. Its result decides the item above: if the first page of the well
+  list takes more than two seconds for a user limited to nearly every
+  well, reworking how queries are limited is the next stage.
 - Area office, engineer, well group, status and single-well assignments were
   left out of stage 5.
 - Stage 6 is built. A wellbore has directional surveys, one of them
