@@ -18,6 +18,10 @@ used, and nothing was run against SQL Server.
 
 ## Must be done before a real tenant
 
+Stage 27 closed gaps 1, 2, 3 and 7 here, and 8, 9 and 10 below, as far as
+the product goes; see `production-settings.md`. What stage 27 could not
+do is said in its design. Gap 11 was left to App Service's own default.
+
 | # | Gap | What was seen |
 |---|---|---|
 | 1 | **The site does not start in Production.** | Started as Production it stops at once: the sign-in token certificate `openiddict.pfx` is not found. That is by design, but no guide says how to make one for production, where to put it, or how to supply its passphrase. The README's instruction is the framework template's and uses the development certificate. |

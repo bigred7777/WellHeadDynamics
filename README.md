@@ -22,23 +22,9 @@ The solution comes with a default configuration that works out of the box. Howev
 * Run `WellheadDynamics.WellStrap.DbMigrator` to create the initial database. This step is also automatically done when you create a new solution, if you didn't especially disabled it. This should be done in the first run. It is also needed if a new database migration is added to the solution later.
 * For development, `dotnet run --project src/WellheadDynamics.WellStrap.AppHost` starts the API host and the React watcher together under an Aspire dashboard. It is optional; see "Starting with Aspire" in `docs/operations/first-run.md`.
 
-#### Generating a Signing Certificate
+#### Running in production
 
-In the production environment, you need to use a production signing certificate. ABP Framework sets up signing and encryption certificates in your application and expects an `openiddict.pfx` file in your application.
-
-To generate a signing certificate, you can use the following command:
-
-```bash
-dotnet dev-certs https -v -ep openiddict.pfx -p 76c41e44-344d-4a1b-ad95-58adb37b5663
-```
-
-> `76c41e44-344d-4a1b-ad95-58adb37b5663` is the password of the certificate, you can change it to any password you want.
-
-It is recommended to use **two** RSA certificates, distinct from the certificate(s) used for HTTPS: one for encryption, one for signing.
-
-For more information, please refer to: [OpenIddict Certificate Configuration](https://documentation.openiddict.com/configuration/encryption-and-signing-credentials.html#registering-a-certificate-recommended-for-production-ready-scenarios)
-
-> Also, see the [Configuring OpenIddict](https://abp.io/docs/latest/Deployment/Configuring-OpenIddict#production-environment) documentation for more information.
+Outside development the site and the upgrade command must be given their secrets from outside, and refuse to start on the ones in this repository. The settings, and how to make the certificate that signs sign-in tokens, are in [docs/operations/production-settings.md](docs/operations/production-settings.md).
 
 ### Solution structure
 

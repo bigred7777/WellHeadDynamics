@@ -101,7 +101,7 @@ public class WellStrapHttpApiHostModule : AbpModule
             PreConfigure<OpenIddictServerBuilder>(serverBuilder =>
             {
                 // Supplied from outside: by thumbprint from the certificate store, or a file. See SignInCertificate.
-                var certificate = SignInCertificate.Load(configuration, hostingEnvironment.ContentRootPath, DateTimeOffset.UtcNow);
+                var certificate = SignInCertificate.LoadNow(configuration, hostingEnvironment.ContentRootPath);
                 serverBuilder.AddSigningCertificate(certificate);
                 serverBuilder.AddEncryptionCertificate(certificate);
                 serverBuilder.SetIssuer(new Uri(configuration["AuthServer:Authority"]!));

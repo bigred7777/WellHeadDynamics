@@ -172,3 +172,51 @@ in production.
 ## 8. No screens
 
 Nothing anyone signs in to changes, so this stage has no mockups.
+
+## 9. As built
+
+Different from the sections above:
+
+- **"Good values on a file database" was not possible.** The site speaks
+  only SQL Server. It was started as Production with good values and no
+  database to reach: it passed the check, opened the certificate from a
+  file, and listened; every request then failed for want of a database.
+  So whether the Swagger page is gone over the wire in Production was not
+  seen; the switch that decides it is tested by itself.
+- **The upgrade command ran as Production on a developer's machine.** It
+  had no launch profile, so `dotnet run` gave it no environment and the
+  check would have refused every developer's upgrade. It now has one that
+  names Development, as the site does. Run from source it is unchecked;
+  the built or published command is checked. The guide says which to use
+  where.
+- **The publish fault** was that the project lists the web app's folder
+  before the web app is rebuilt, and a wildcard cannot take away a file
+  that is no longer on disk. The stale files are now taken out of the
+  list by name. Publishing over an earlier build failed before this
+  change and passes after it, twice running, and with no earlier build.
+- The password's rule outside development lives in the check alone;
+  reading the setting takes no environment.
+
+Run here:
+
+- The site, published, as Production with nothing supplied: five
+  sentences and no start. With good values: started. No supplied secret
+  appeared in what it printed.
+- The upgrade command: by `dotnet run`, unchecked as intended; built, with
+  nothing supplied, three sentences and exit; with good values, on to the
+  database.
+
+Not run, and the owner's or stage 28's to do:
+
+- The certificate found by thumbprint in a real certificate store, and
+  App Service putting it there. The loader was tested with a stand-in
+  for the store.
+- The PowerShell command in the guide that makes the certificate. A
+  certificate with the same key usages, made with another tool, was
+  loaded and used to start the site.
+- Anything with a database, a real address or Azure.
+
+Noticed and not changed: on Linux an unreachable database server is
+reported by the upgrade command as "FAIL Host: Success", which is the
+platform's own text for the error.
+

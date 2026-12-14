@@ -31,7 +31,10 @@ public class OnlyTheTenantClockReadsTheClockTests
         foreach (var file in Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(src, file).Replace('\\', '/');
-            if (relative.Contains("/bin/") || relative.Contains("/obj/") || relative.Contains("/Migrations/") || relative.EndsWith("Timing/TenantClock.cs"))
+            if (relative.Contains("/bin/") || relative.Contains("/obj/") || relative.Contains("/Migrations/") || relative.EndsWith("Timing/TenantClock.cs")
+                // A certificate's validity is an instant, the same everywhere, judged as the site starts and
+                // before there is any tenant. That file says so where it reads the clock.
+                || relative.EndsWith("Security/SignInCertificate.cs"))
             {
                 continue;
             }

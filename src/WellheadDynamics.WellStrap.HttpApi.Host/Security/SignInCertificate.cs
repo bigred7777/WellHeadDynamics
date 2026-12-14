@@ -20,6 +20,14 @@ public static class SignInCertificate
 {
     public const string DefaultFile = "openiddict.pfx";
 
+    /// <summary>
+    /// Loads the certificate and judges its dates against this moment. This is the one place outside
+    /// the tenant clock that reads the machine's clock: a certificate's validity is an instant, the
+    /// same everywhere, and it is judged as the site starts, before there is any tenant to ask.
+    /// </summary>
+    public static X509Certificate2 LoadNow(IConfiguration configuration, string contentRoot) =>
+        Load(configuration, contentRoot, DateTimeOffset.UtcNow);
+
     public static X509Certificate2 Load(
         IConfiguration configuration, string contentRoot, DateTimeOffset now, Func<string, X509Certificate2?>? fromStore = null)
     {
