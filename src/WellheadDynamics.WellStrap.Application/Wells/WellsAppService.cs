@@ -120,6 +120,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         await _completions.DeleteManyAsync(completions, autoSave: true);
         await _wellbores.DeleteManyAsync(well.Wellbores.ToList(), autoSave: true);
         await _wells.DeleteAsync(well, autoSave: true);
+        await LazyServiceProvider.GetRequiredService<WellheadDynamics.WellStrap.Access.AccessCleaner>().RemoveAsync(WellheadDynamics.WellStrap.Access.AccessKind.Well, id);
         await Allocation.BatteriesChangedAsync(batteries, DateOnly.MinValue);
     }
 
@@ -252,6 +253,9 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var batteries = BatteriesOf(completion);
         await _completionManager.RecordChangeAsync(
             completion, input.EffectiveDate, inForce.ToValues() with { StatusId = input.StatusId, Comments = input.Comments });
+
+        // A user limited by status can change a well out of their own access this way.
+        await CheckStaysAsync(well, input.ConfirmLeavesAccess);
         await _completions.UpdateAsync(completion, autoSave: true);
         await Allocation.AssignmentsChangedAsync(completionId, input.EffectiveDate, batteries);
         return await BuildAsync(well);

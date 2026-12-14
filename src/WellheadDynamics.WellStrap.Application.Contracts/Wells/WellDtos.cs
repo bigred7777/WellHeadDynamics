@@ -173,6 +173,9 @@ public class ChangeStatusDto
 
     [StringLength(WellConsts.MaxCommentsLength)]
     public string? Comments { get; set; }
+
+    /// <summary>Sent again with this set after the user has agreed that the well will leave their own access.</summary>
+    public bool ConfirmLeavesAccess { get; set; }
 }
 
 public class SaveAssignmentDto

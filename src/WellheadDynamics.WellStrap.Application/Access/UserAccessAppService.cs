@@ -20,8 +20,12 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
 {
     private static readonly AccessKind[] Kinds =
     {
-        AccessKind.Operator, AccessKind.Lease, AccessKind.Route, AccessKind.Battery, AccessKind.Foreman, AccessKind.Superintendent
+        AccessKind.Operator, AccessKind.Lease, AccessKind.Route, AccessKind.Battery, AccessKind.Foreman, AccessKind.Superintendent,
+        AccessKind.AreaOffice, AccessKind.Engineer, AccessKind.WellGroup, AccessKind.Status, AccessKind.Well
     };
+
+    /// <summary>How many wells a search for wells to name gives at most.</summary>
+    public const int MostWellsFound = 20;
 
     private readonly IRepository<UserAccess, Guid> _users;
     private readonly IRepository<UserAccessAssignment, Guid> _assigned;
@@ -31,6 +35,7 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
     private readonly IRepository<Battery, Guid> _batteries;
     private readonly IRepository<ListItem, Guid> _items;
     private readonly IRepository<Well, Guid> _wells;
+    private readonly IRepository<CompletionStatus, Guid> _statuses;
     private readonly AccessScope _scope;
 
     public UserAccessAppService(
@@ -42,6 +47,7 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
         IRepository<Battery, Guid> batteries,
         IRepository<ListItem, Guid> items,
         IRepository<Well, Guid> wells,
+        IRepository<CompletionStatus, Guid> statuses,
         AccessScope scope)
     {
         _users = users;
@@ -52,6 +58,7 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
         _batteries = batteries;
         _items = items;
         _wells = wells;
+        _statuses = statuses;
         _scope = scope;
     }
 
@@ -71,7 +78,12 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
             Routes = Count(x, AccessKind.Route),
             Batteries = Count(x, AccessKind.Battery),
             Foremen = Count(x, AccessKind.Foreman),
-            Superintendents = Count(x, AccessKind.Superintendent)
+            Superintendents = Count(x, AccessKind.Superintendent),
+            AreaOffices = Count(x, AccessKind.AreaOffice),
+            Engineers = Count(x, AccessKind.Engineer),
+            WellGroups = Count(x, AccessKind.WellGroup),
+            Statuses = Count(x, AccessKind.Status),
+            Wells = Count(x, AccessKind.Well)
         }).ToList());
     }
 
@@ -89,7 +101,13 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
             RouteIds = selection.Of(AccessKind.Route).ToList(),
             BatteryIds = selection.Of(AccessKind.Battery).ToList(),
             ForemanIds = selection.Of(AccessKind.Foreman).ToList(),
-            SuperintendentIds = selection.Of(AccessKind.Superintendent).ToList()
+            SuperintendentIds = selection.Of(AccessKind.Superintendent).ToList(),
+            AreaOfficeIds = selection.Of(AccessKind.AreaOffice).ToList(),
+            EngineerIds = selection.Of(AccessKind.Engineer).ToList(),
+            WellGroupIds = selection.Of(AccessKind.WellGroup).ToList(),
+            StatusIds = selection.Of(AccessKind.Status).ToList(),
+            WellIds = selection.Of(AccessKind.Well).ToList(),
+            Wells = await NamedWellsAsync(selection.Of(AccessKind.Well))
         };
     }
 
@@ -169,12 +187,63 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
                 AccessKind.Operator => (await _operators.GetListAsync(x => ids.Contains(x.Id))).Select(x => x.Name),
                 AccessKind.Lease => (await _leases.GetListAsync(x => ids.Contains(x.Id))).Select(x => x.Name),
                 AccessKind.Battery => (await _batteries.GetListAsync(x => ids.Contains(x.Id))).Select(x => x.Name),
+                AccessKind.Status => (await _statuses.GetListAsync(x => ids.Contains(x.Id))).Select(x => x.Name),
+                // Their own wells: named in full, since the note has no lease column to put beside them.
+                AccessKind.Well => (await WellsAsync((await _wells.GetQueryableAsync()).Where(x => ids.Contains(x.Id)), int.MaxValue))
+                    .Select(x => $"{x.LeaseName} # {x.Name}"),
                 _ => (await _items.GetListAsync(x => ids.Contains(x.Id))).Select(x => x.Name)
             };
             result.Assigned.AddRange(names.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).Select(x => new AccessNameDto { Kind = kind, Name = x }));
         }
 
         return result;
+    }
+
+    [Authorize(IdentityPermissions.Users.Update)]
+    public async Task<ListResultDto<AccessWellDto>> GetWellsAsync(string? filter)
+    {
+        var text = filter?.Trim() ?? "";
+        if (text.Length < 2)
+        {
+            return new ListResultDto<AccessWellDto>(new List<AccessWellDto>());
+        }
+
+        // The well list's own search, so that what is found here is what the Wells page would find.
+        var (_, rows) = await LazyServiceProvider.LazyGetRequiredService<IWellListQuery>().GetAsync(
+            new WellListFilter(text, OnlyWellIds: await _scope.VisibleWellIdsAsync()), WellListSort.LeaseName, false, 0, MostWellsFound);
+        return new ListResultDto<AccessWellDto>(
+            rows.Select(x => new AccessWellDto { Id = x.Id, Name = x.WellNumber, LeaseName = x.LeaseName }).ToList());
+    }
+
+    /// <summary>The wells named in someone's access, for showing: with a name where the reader can see the well themselves.</summary>
+    private async Task<List<AccessWellDto>> NamedWellsAsync(IReadOnlyCollection<Guid> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return new List<AccessWellDto>();
+        }
+
+        var idList = ids.ToList();
+        var seen = await WellsAsync((await VisibleWellsAsync()).Where(x => idList.Contains(x.Id)), int.MaxValue);
+        var known = seen.Select(x => x.Id).ToHashSet();
+        return seen.Concat(idList.Where(x => !known.Contains(x)).OrderBy(x => x).Select(x => new AccessWellDto { Id = x })).ToList();
+    }
+
+    /// <summary>The wells the caller can see themselves.</summary>
+    private async Task<IQueryable<Well>> VisibleWellsAsync()
+    {
+        var wells = await _wells.GetQueryableAsync();
+        var visible = await _scope.VisibleWellIdsAsync();
+        return visible == null ? wells : wells.Where(x => visible.Contains(x.Id));
+    }
+
+    /// <summary>Wells with their lease's name, by lease and then number.</summary>
+    private async Task<List<AccessWellDto>> WellsAsync(IQueryable<Well> wells, int atMost)
+    {
+        var leases = await _leases.GetQueryableAsync();
+        var query = wells.Join(leases, w => w.LeaseId, l => l.Id, (w, l) => new AccessWellDto { Id = w.Id, Name = w.WellNumber, LeaseName = l.Name })
+            .OrderBy(x => x.LeaseName).ThenBy(x => x.Name).Take(atMost);
+        return await AsyncExecuter.ToListAsync(query);
     }
 
     private async Task CheckUserAsync(Guid id)
@@ -195,6 +264,11 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
         Add(AccessKind.Battery, input.BatteryIds);
         Add(AccessKind.Foreman, input.ForemanIds);
         Add(AccessKind.Superintendent, input.SuperintendentIds);
+        Add(AccessKind.AreaOffice, input.AreaOfficeIds);
+        Add(AccessKind.Engineer, input.EngineerIds);
+        Add(AccessKind.WellGroup, input.WellGroupIds);
+        Add(AccessKind.Status, input.StatusIds);
+        Add(AccessKind.Well, input.WellIds);
         return pairs;
     }
 
@@ -216,7 +290,13 @@ public class UserAccessAppService : WellStrapAppService, IUserAccessAppService
                 AccessKind.Battery => await _batteries.CountAsync(x => ids.Contains(x.Id)),
                 AccessKind.Route => await _items.CountAsync(x => ids.Contains(x.Id) && x.Kind == ListKind.Route),
                 AccessKind.Foreman => await _items.CountAsync(x => ids.Contains(x.Id) && x.Kind == ListKind.Foreman),
-                _ => await _items.CountAsync(x => ids.Contains(x.Id) && x.Kind == ListKind.Superintendent)
+                AccessKind.Superintendent => await _items.CountAsync(x => ids.Contains(x.Id) && x.Kind == ListKind.Superintendent),
+                AccessKind.AreaOffice => await _items.CountAsync(x => ids.Contains(x.Id) && x.Kind == ListKind.AreaOffice),
+                AccessKind.Engineer => await _items.CountAsync(x => ids.Contains(x.Id) && x.Kind == ListKind.Engineer),
+                AccessKind.WellGroup => await _items.CountAsync(x => ids.Contains(x.Id) && x.Kind == ListKind.WellGroup),
+                AccessKind.Status => await _statuses.CountAsync(x => ids.Contains(x.Id)),
+                AccessKind.Well => await _wells.CountAsync(x => ids.Contains(x.Id)),
+                _ => 0
             };
             if (found != ids.Count)
             {
