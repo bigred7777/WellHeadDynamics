@@ -154,6 +154,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **23 Reports on a large tenant** | No change in what anyone sees. A report finds a well's completions by lookup, and a user limited to a large share of a large tenant has the tenant's wells read once and theirs kept. | Detailed in `2026-12-13-wellstrap-stage-23-report-speed-design.md` |
 | **24 Starting with Aspire** | No change in what anyone sees. A second way to start the product for development: one command starts the API host and the React watcher under Aspire's dashboard, with the migrator one click away. The first way is unchanged. | Detailed in `2026-12-13-wellstrap-stage-24-aspire-design.md` |
 | **25 Reports read without tracking** | No change in what anyone sees. A report's reading is not kept under watch for changes, so the end of the request no longer looks through every record it read. | Detailed in `2026-12-13-wellstrap-stage-25-report-untracked-design.md` |
+| **26 More ways to limit a user** | A user can also be limited by area office, engineer, well group, status and wells named one by one, added to the six ways there already. | Detailed in `2026-12-14-wellstrap-stage-26-more-access-kinds-design.md`; mockups in `docs/mockups/stage-26/` |
 
 ## 7. Stage 1A requirements
 
@@ -246,16 +247,17 @@ provides.
   way; injection volumes are stored and rebuilt per meter, and a well test
   stores its own rates.
 - Stage 3B is built. Well tests carry a "use for allocation" mark that
-  stage 4 reads; run time (down time) was left out of 3B and belongs with
-  stage 4's production views.
+  stage 4 reads; run time (down time) was left out of 3B and was built
+  in stage 9.
 - Stage 4 is built: each gauged day's battery production is shared among
   the battery's wells by their tests in use, stored per well per day, and
   redone by the save that changes a figure, a test, an assignment or a
   status flag. Closed days are redone only when their battery figure
   changes or when someone who may close periods asks for it.
-- Run time (down time) was not built in stage 4 either: a well that is down
-  is shown by its status, and a status change is how a day is taken out of
-  a well's share. Hours down within a day remain an open item.
+- Run time (down time) was not built in stage 4: a well that was down was
+  shown only by its status. Stage 9 built it since: a well is marked down
+  and back on, and allocation gives a well down for part of a day a
+  smaller share. This is no longer open.
 - The default Shut-in and Temporarily abandoned statuses take part in
   allocation for new tenants. A tenant created earlier keeps its flags and
   ticks them in Setup (guide step 14).
@@ -281,8 +283,7 @@ provides.
   well list. The well list report took 133 s, which became stage 23.
 - Stage 23 is built: on the owner's SQL Server the well list report for
   a user limited to nearly every well of 30,000 went from 133 s to 15 s.
-  Stage 25 found the rest: on the test database 14 s became 3.4 s; its
-  figure on SQL Server waits on the owner's next run. Still open: a user with more than 2,000 wells that are less
+  Stage 25 found the rest: on the owner's SQL Server 15 s became 3.0 s. Still open: a user with more than 2,000 wells that are less
   than a quarter of a very large tenant is still read by the id list; and
   two scans of the history's primary index during the scope are
   unexplained.

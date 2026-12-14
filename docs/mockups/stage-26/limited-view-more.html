@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: What a user limited the new ways sees</title><link rel="stylesheet" href="../mockup.css">
+<style>.chips{display:flex;flex-wrap:wrap;gap:6px;border:1px solid #cbd5e1;border-radius:6px;padding:5px;min-height:34px;background:#fff}.chip{background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px}.chip b{margin-left:6px;font-weight:400;cursor:pointer}.chips span.ph{color:#94a3b8;font-size:13px;padding:2px 4px}.radio{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:13px}.radio input{width:auto;margin-top:3px}.limit{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;color:#334155;margin:12px 0}.amber{color:#b45309;font-weight:600}.sect{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin:14px 0 6px;border-top:1px solid #e2e8f0;padding-top:10px}.new{background:#dcfce7;color:#166534;border-radius:4px;font-size:10px;padding:0 5px;margin-left:6px;text-transform:none;letter-spacing:0}.results{border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;background:#fff;font-size:13px}.results div{padding:5px 8px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between}.results div.hi{background:#eef2ff}.results div:last-child{border-bottom:0}.picked{font-size:13px;margin-top:6px}.picked div{display:flex;justify-content:space-between;padding:3px 2px;border-bottom:1px dotted #e2e8f0}.picked a{color:#b91c1c;font-size:12px}</style></head>
+<body>
+<div class="note">Mockup for stage 26, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Events</a> <a href="#">Reports</a></nav>
+  <span class="who">Caprock Ridge Energy · crew@highplains-plugging.example</span></header>
+<main>
+
+  <div class="bar"><h1>Wells</h1><span class="muted" style="margin-left:auto">14 wells</span></div>
+  <div class="limit">Your access is limited to: <b>To be plugged</b> (status); <b>Juniper Flat # 1</b>, <b>Mesa Verde Unit # 12</b>, <b>Cottonwood Draw # 4</b> (wells). Wells elsewhere are not shown.</div>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Well</th><th>Lease</th><th>Status</th><th>Battery</th><th>Route</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#"><b>Sandhill State # 2</b></a></td><td>Sandhill State</td><td>To be plugged</td><td>Sandhill Central</td><td>East Loop</td></tr>
+      <tr><td><a href="#"><b>Sandhill State # 5</b></a></td><td>Sandhill State</td><td>To be plugged</td><td>Sandhill Central</td><td>East Loop</td></tr>
+      <tr><td><a href="#"><b>Juniper Flat # 1</b></a></td><td>Juniper Flat</td><td>Shut-in</td><td>Juniper Flat Battery</td><td>North Loop</td></tr>
+      <tr><td><a href="#"><b>Cottonwood Draw # 4</b></a></td><td>Cottonwood Draw</td><td>Shut-in</td><td>Cottonwood North</td><td>South Loop</td></tr>
+      <tr><td colspan="5" class="muted">… 10 more</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="caption">Eleven wells are here for their status and three because they were named. When Sandhill State # 2 is plugged and its status changes, it leaves this list the same day; the three named wells stay whatever their status.</p>
+
+  <h2 style="margin-top:28px">The same note for other limits</h2>
+  <div class="limit">Your access is limited to: <b>E. Okafor</b> (engineer); <b>Waterflood pilot</b> (well group). Wells elsewhere are not shown.</div>
+  <div class="limit">Your access is limited to: <b>Midland</b> (area office). Wells elsewhere are not shown.</div>
+  <div class="limit">Your access is limited to: <b>North Loop</b> (route); <b>Midland</b> (area office); <b>Juniper Flat # 1</b> and 11 more (wells). Wells elsewhere are not shown.</div>
+  <p class="caption">Each kind is named after what is assigned. More than three wells are counted, not listed.</p>
+
+  <div class="dialogs" style="margin-top:24px">
+    <div>
+      <div class="dialog">
+        <h3>The well will leave your access</h3>
+        <p class="desc">After this change Sandhill State # 5 has the status Plugged, which is not assigned to you. You will no longer see it. Save anyway?</p>
+        <div class="actions"><button class="btn">Go back</button><button class="btn primary">Save and leave</button></div>
+      </div>
+      <p class="caption">The warning there already for routes and the rest, now also when a change of status, engineer or area office would take the well out of the user's own access.</p>
+    </div>
+  </div>
+</main>
+</body></html>

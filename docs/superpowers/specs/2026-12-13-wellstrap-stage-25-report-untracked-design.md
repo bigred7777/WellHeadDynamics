@@ -97,6 +97,14 @@ On the test database, 30,000 wells, the user limited to nearly every well:
 | of which building rows | 0.5 s | 0.2 s |
 
 Reading is quicker too, because records that are not watched cost less to
-read. **Not known:** the figure on SQL Server, where it was 14.9 s; the
-owner's run of the check gives it.
+read.
+
+On the owner's SQL Server 2019, 30,000 wells, the same user: the report
+went from 14.9 s to 3.0 s (reading 2.3 s, building rows 0.25 s), so
+nothing is left unaccounted for. In that run the route-of-40 user's first
+three lines were slower than in the run before (scope 0.72 to 1.27 s,
+first page 0.59 to 1.32 s, report 1.16 to 1.65 s). They are the first
+questions of a run and each is timed once, so whether that is a change or
+the run's own variation is not known; this stage did not touch the scope
+or the well list.
 

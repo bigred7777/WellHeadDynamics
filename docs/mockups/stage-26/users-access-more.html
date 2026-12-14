@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: More ways to limit a user</title><link rel="stylesheet" href="../mockup.css">
+<style>.chips{display:flex;flex-wrap:wrap;gap:6px;border:1px solid #cbd5e1;border-radius:6px;padding:5px;min-height:34px;background:#fff}.chip{background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px}.chip b{margin-left:6px;font-weight:400;cursor:pointer}.chips span.ph{color:#94a3b8;font-size:13px;padding:2px 4px}.radio{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:13px}.radio input{width:auto;margin-top:3px}.limit{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;color:#334155;margin:12px 0}.amber{color:#b45309;font-weight:600}.sect{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin:14px 0 6px;border-top:1px solid #e2e8f0;padding-top:10px}.new{background:#dcfce7;color:#166534;border-radius:4px;font-size:10px;padding:0 5px;margin-left:6px;text-transform:none;letter-spacing:0}.results{border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;background:#fff;font-size:13px}.results div{padding:5px 8px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between}.results div.hi{background:#eef2ff}.results div:last-child{border-bottom:0}.picked{font-size:13px;margin-top:6px}.picked div{display:flex;justify-content:space-between;padding:3px 2px;border-bottom:1px dotted #e2e8f0}.picked a{color:#b91c1c;font-size:12px}</style></head>
+<body>
+<div class="note">Mockup for stage 26, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a> <a class="on" href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <div class="bar"><h1>Users</h1><input style="width:260px;margin-left:auto" placeholder="Search users"><button class="btn primary">New user</button></div>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>User name</th><th>Email</th><th>State</th><th>Access</th><th class="r">Actions</th></tr></thead>
+    <tbody>
+      <tr><td><b>admin</b> <span class="muted">(you)</span></td><td>admin@caprock.example</td><td><span class="badge done">active</span></td><td>Everything</td><td class="r"><button class="btn small">Edit</button></td></tr>
+      <tr><td><b>pumper.north</b></td><td>pumper.north@caprock.example</td><td><span class="badge done">active</span></td><td>Limited: 2 routes</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+      <tr><td><b>e.okafor</b></td><td>emeka@caprock.example</td><td><span class="badge done">active</span></td><td>Limited: 1 engineer, 1 well group</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+      <tr><td><b>plugging.crew</b></td><td>crew@highplains-plugging.example</td><td><span class="badge done">active</span></td><td>Limited: 1 status, 3 wells</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+      <tr><td><b>midland.office</b></td><td>midland@caprock.example</td><td><span class="badge done">active</span></td><td>Limited: 1 area office</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">The Access column counts the new kinds the same way as the old.</p>
+
+  <div class="dialogs" style="margin-top:20px">
+    <div>
+      <div class="dialog">
+        <h3>Access for plugging.crew</h3>
+        <p class="desc">What this user can see and change. Permissions still decide what they may do there.</p>
+        <label class="radio"><input type="radio" name="a"> <span><b>Everything in this tenant</b></span></label>
+        <label class="radio"><input type="radio" name="a" checked> <span><b>Only what is assigned</b><br><span class="muted">Wells and batteries reached by any of the assignments below.</span></span></label>
+        <div class="field"><label>Routes</label><div class="chips"><span class="ph">Add a route…</span></div></div>
+        <div class="row2"><div class="field"><label>Foremen</label><div class="chips"><span class="ph">Add a foreman…</span></div></div><div class="field"><label>Superintendents</label><div class="chips"><span class="ph">Add a superintendent…</span></div></div></div>
+        <div class="row2"><div class="field"><label>Batteries</label><div class="chips"><span class="ph">Add a battery…</span></div></div><div class="field"><label>Leases</label><div class="chips"><span class="ph">Add a lease…</span></div></div></div>
+        <div class="field"><label>Operators</label><div class="chips"><span class="ph">Add an operator…</span></div><div class=hint>An operator gives every well on its leases and every battery it operates.</div></div>
+        <div class="sect">More ways <span class="new">new</span></div>
+        <div class="row2"><div class="field"><label>Area offices</label><div class="chips"><span class="ph">Add an area office…</span></div></div><div class="field"><label>Engineers</label><div class="chips"><span class="ph">Add an engineer…</span></div></div></div>
+        <div class="row2"><div class="field"><label>Well groups</label><div class="chips"><span class="ph">Add a well group…</span></div></div><div class="field"><label>Statuses</label><div class="chips"><span class="chip">To be plugged <b>×</b></span><span class="ph">Add a status…</span></div><div class=hint>Wells come and go as their status changes.</div></div></div>
+        <div class="field"><label>Single wells</label><input value="juni" placeholder="Search by well name or number…">
+          <div class="results"><div class="hi"><span><b>Juniper Flat # 3</b> · Juniper Flat</span><span class="muted">Add</span></div><div><span><b>Juniper Flat # 7</b> · Juniper Flat</span><span class="muted">Add</span></div><div><span class="muted">Juniper Flat # 1 · already added</span><span></span></div></div>
+          <div class="picked"><div><span>Juniper Flat # 1 · Juniper Flat</span><a href="#">Remove</a></div><div><span>Mesa Verde Unit # 12 · Mesa Verde Unit</span><a href="#">Remove</a></div><div><span>Cottonwood Draw # 4 · Cottonwood Draw</span><a href="#">Remove</a></div></div>
+          <div class="hint">For the odd well that no other assignment reaches. Type at least two letters.</div></div>
+        <div class="info">This reaches <b>14 wells</b> and <b>5 batteries</b>.</div>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">A contract plugging crew: every well whose status today is "To be plugged", and three wells named one by one. The five new kinds sit under the six there already and add to them; none narrows another.</p>
+    </div>
+    <div>
+      <div class="dialog">
+        <h3>Access for e.okafor</h3>
+        <p class="desc">What this user can see and change. Permissions still decide what they may do there.</p>
+        <label class="radio"><input type="radio" name="b"> <span><b>Everything in this tenant</b></span></label>
+        <label class="radio"><input type="radio" name="b" checked> <span><b>Only what is assigned</b><br><span class="muted">Wells and batteries reached by any of the assignments below.</span></span></label>
+        <p class="muted" style="font-size:13px">Routes, foremen, superintendents, batteries, leases, operators: none.</p>
+        <div class="sect">More ways <span class="new">new</span></div>
+        <div class="row2"><div class="field"><label>Area offices</label><div class="chips"><span class="ph">Add an area office…</span></div></div><div class="field"><label>Engineers</label><div class="chips"><span class="chip">E. Okafor <b>×</b></span><span class="ph">Add an engineer…</span></div></div></div>
+        <div class="row2"><div class="field"><label>Well groups</label><div class="chips"><span class="chip">Waterflood pilot <b>×</b></span><span class="ph">Add a well group…</span></div></div><div class="field"><label>Statuses</label><div class="chips"><span class="ph">Add a status…</span></div></div></div>
+        <div class="field"><label>Single wells</label><input placeholder="Search by well name or number…"></div>
+        <div class="info">This reaches <b>126 wells</b> and <b>9 batteries</b>.</div>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">An engineer limited to the wells assigned to them today, and to one well group. Area office, engineer and status are read from each completion's record in force today; the well group is the well's own. A battery is seen when a well the user sees flows to it today.</p>
+      <p class="caption" style="margin-top:16px">Nothing new is asked when something assigned is deleted. As with the kinds there already, the assignment goes with it and the user stays limited: losing an assignment never widens what someone sees. A deleted well leaves the same way.</p>
+    </div>
+  </div>
+</main>
+</body></html>
