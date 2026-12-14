@@ -77,6 +77,17 @@
   <Target Name="BuildReactApp" BeforeTargets="BeforeBuild" Condition="'$(_IsPublishing)' == 'true'">
     <Exec Command="npm ci" WorkingDirectory="..\..\react" />
     <Exec Command="npm run build" WorkingDirectory="..\..\react" />
+    <!--
+      The web app's files carry a hash in their names, so a build replaces them. The project listed
+      this folder before the build ran, so the list holds files that are now gone, and publishing
+      would stop on the first of them. They are taken out by name (a wildcard would be matched
+      against the disk, where they no longer are) and the folder is listed again.
+    -->
+    <ItemGroup>
+      <_StaleWebAppFile Include="@(Content)" Condition="$([System.String]::Copy('%(Identity)').Replace('\', '/').StartsWith('wwwroot/app/'))" />
+      <Content Remove="@(_StaleWebAppFile)" />
+      <Content Include="wwwroot\app\**" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
   </Target>
 
 </Project>

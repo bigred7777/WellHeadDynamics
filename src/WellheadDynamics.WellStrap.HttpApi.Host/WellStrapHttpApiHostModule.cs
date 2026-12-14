@@ -15,6 +15,7 @@ using OpenIddict.Validation.AspNetCore;
 using OpenIddict.Server.AspNetCore;
 using WellheadDynamics.WellStrap.EntityFrameworkCore;
 using WellheadDynamics.WellStrap.MultiTenancy;
+using WellheadDynamics.WellStrap.Security;
 using WellheadDynamics.WellStrap.HealthChecks;
 using Microsoft.OpenApi;
 using Volo.Abp;
@@ -99,7 +100,10 @@ public class WellStrapHttpApiHostModule : AbpModule
 
             PreConfigure<OpenIddictServerBuilder>(serverBuilder =>
             {
-                serverBuilder.AddProductionEncryptionAndSigningCertificate("openiddict.pfx", configuration["AuthServer:CertificatePassPhrase"]!);
+                // Supplied from outside: by thumbprint from the certificate store, or a file. See SignInCertificate.
+                var certificate = SignInCertificate.Load(configuration, hostingEnvironment.ContentRootPath, DateTimeOffset.UtcNow);
+                serverBuilder.AddSigningCertificate(certificate);
+                serverBuilder.AddEncryptionCertificate(certificate);
                 serverBuilder.SetIssuer(new Uri(configuration["AuthServer:Authority"]!));
             });
         }
@@ -110,7 +114,7 @@ public class WellStrapHttpApiHostModule : AbpModule
         var configuration = context.Services.GetConfiguration();
         var hostingEnvironment = context.Services.GetHostingEnvironment();
 
-        if (!configuration.GetValue<bool>("App:DisablePII"))
+        if (ProductionSwitches.ShowsPersonalDetails(configuration, hostingEnvironment.EnvironmentName))
         {
             Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
             Microsoft.IdentityModel.Logging.IdentityModelEventSource.LogCompleteSecurityArtifact = true;
@@ -146,7 +150,10 @@ public class WellStrapHttpApiHostModule : AbpModule
         ConfigureBundles(hostingEnvironment);
         ConfigureConventionalControllers();
         ConfigureHealthChecks(context);
-        ConfigureSwagger(context, configuration);
+        if (ProductionSwitches.SwaggerIsOn(configuration, hostingEnvironment.EnvironmentName))
+        {
+            ConfigureSwagger(context, configuration);
+        }
         ConfigureVirtualFileSystem(context);
         ConfigureCors(context, configuration);
     }
@@ -358,14 +365,18 @@ public class WellStrapHttpApiHostModule : AbpModule
         app.UseDynamicClaims();
         app.UseAuthorization();
 
-        app.UseSwagger();
-        app.UseAbpSwaggerUI(options =>
+        if (ProductionSwitches.SwaggerIsOn(context.GetConfiguration(), env.EnvironmentName))
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "WellStrap API");
+            app.UseSwagger();
+            app.UseAbpSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "WellStrap API");
 
-            var configuration = context.ServiceProvider.GetRequiredService<IConfiguration>();
-            options.OAuthClientId(configuration["AuthServer:SwaggerClientId"]);
-        });
+                var configuration = context.ServiceProvider.GetRequiredService<IConfiguration>();
+                options.OAuthClientId(configuration["AuthServer:SwaggerClientId"]);
+            });
+        }
+
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
         app.UseConfiguredEndpoints(endpoints => endpoints.MapWellStrapSpa());

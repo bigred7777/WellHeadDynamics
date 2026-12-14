@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
 using WellheadDynamics.WellStrap.ServiceDefaults;
+using WellheadDynamics.WellStrap.Settings;
 
 namespace WellheadDynamics.WellStrap;
 
@@ -14,7 +15,8 @@ public class Program
     public async static Task<int> Main(string[] args)
     {
         Log.Logger = new LoggerConfiguration()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
+            // A file for each day, a fortnight kept: the same as the settings file asks for once it is read.
+            .WriteTo.Async(c => c.File("Logs/logs-.txt", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14))
             .WriteTo.Async(c => c.Console())
             .CreateBootstrapLogger();
 
@@ -23,11 +25,26 @@ public class Program
             Log.Information("Starting WellheadDynamics.WellStrap.HttpApi.Host.");
             var builder = WebApplication.CreateBuilder(args);
 
+            // Outside development the secrets must come from outside, and not be the ones in the
+            // public repository. Refused here, before anything is started on them.
+            builder.Host.AddAppSettingsSecretsJson();
+            var problems = ProductionSettings.Problems(builder.Configuration, builder.Environment.EnvironmentName, SettingsFor.Site);
+            if (problems.Count > 0)
+            {
+                Log.Fatal("The site will not start outside development with these settings:");
+                foreach (var problem in problems)
+                {
+                    Log.Fatal(" - {Problem}", problem);
+                }
+
+                Log.Fatal("Each setting and how to supply it is in {Guide}.", ProductionSettings.Guide);
+                return 1;
+            }
+
             // Only when the host was started with an address to send telemetry to, as Aspire does.
             // Otherwise this adds nothing, and logging is exactly as it was.
             var telemetry = builder.AddWellStrapTelemetry();
             builder.Host
-                .AddAppSettingsSecretsJson()
                 .UseAutofac()
                 .UseSerilog((context, services, loggerConfiguration) =>
                 {
