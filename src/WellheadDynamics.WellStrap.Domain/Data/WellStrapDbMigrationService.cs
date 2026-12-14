@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Volo.Abp.Data;
@@ -11,6 +12,7 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Identity;
 using Volo.Abp.MultiTenancy;
 using WellheadDynamics.WellStrap.MultiTenancy;
+using WellheadDynamics.WellStrap.Settings;
 using Volo.Abp.TenantManagement;
 using WellheadDynamics.WellStrap.Tenants;
 
@@ -20,6 +22,7 @@ public class WellStrapDbMigrationService : ITransientDependency
 {
     public ILogger<WellStrapDbMigrationService> Logger { get; set; }
 
+    private readonly IConfiguration _configuration;
     private readonly IDataSeeder _dataSeeder;
     private readonly IEnumerable<IWellStrapDbSchemaMigrator> _dbSchemaMigrators;
     private readonly ITenantRepository _tenantRepository;
@@ -29,8 +32,10 @@ public class WellStrapDbMigrationService : ITransientDependency
         IDataSeeder dataSeeder,
         ITenantRepository tenantRepository,
         ICurrentTenant currentTenant,
-        IEnumerable<IWellStrapDbSchemaMigrator> dbSchemaMigrators)
+        IEnumerable<IWellStrapDbSchemaMigrator> dbSchemaMigrators,
+        IConfiguration configuration)
     {
+        _configuration = configuration;
         _dataSeeder = dataSeeder;
         _tenantRepository = tenantRepository;
         _currentTenant = currentTenant;
@@ -165,7 +170,7 @@ public class WellStrapDbMigrationService : ITransientDependency
             .WithProperty(IdentityDataSeedContributor.AdminEmailPropertyName,
                 WellStrapConsts.AdminEmailDefaultValue)
             .WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName,
-                WellStrapConsts.AdminPasswordDefaultValue)
+                AdminPassword.For(_configuration))
         );
     }
 

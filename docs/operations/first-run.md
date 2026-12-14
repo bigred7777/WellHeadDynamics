@@ -1626,7 +1626,8 @@ connects to nothing, which is how it behaves in a normal `dotnet test`.
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
-`src/WellheadDynamics.WellStrap.HttpApi.Host/Logs/logs.txt`.
+a file for each day in
+`src/WellheadDynamics.WellStrap.HttpApi.Host/Logs/`, named `logs-YYYYMMDD.txt`.
 
 ## Before anyone else uses it: secrets
 
@@ -1640,6 +1641,10 @@ known to everyone, and never use them in production.
 | `AuthServer:CertificatePassPhrase` and `openiddict.pfx` | The signing of sign-in tokens |
 | `ConnectionStrings:Default` | The central database |
 | The seeded `admin` password | The host administrator |
+
+Since stage 27 the site and the upgrade command refuse to start outside
+development on any of these values; `production-settings.md` lists every
+setting and how to supply it.
 
 In production, supply each one from outside the code: environment variables,
 or your hosting platform's secret store. ASP.NET Core reads an environment

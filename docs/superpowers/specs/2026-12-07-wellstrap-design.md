@@ -155,6 +155,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **24 Starting with Aspire** | No change in what anyone sees. A second way to start the product for development: one command starts the API host and the React watcher under Aspire's dashboard, with the migrator one click away. The first way is unchanged. | Detailed in `2026-12-13-wellstrap-stage-24-aspire-design.md` |
 | **25 Reports read without tracking** | No change in what anyone sees. A report's reading is not kept under watch for changes, so the end of the request no longer looks through every record it read. | Detailed in `2026-12-13-wellstrap-stage-25-report-untracked-design.md` |
 | **26 More ways to limit a user** | A user can also be limited by area office, engineer, well group, status and wells named one by one, added to the six ways there already. | Detailed in `2026-12-14-wellstrap-stage-26-more-access-kinds-design.md`; mockups in `docs/mockups/stage-26/` |
+| **27 Settings for running in production** | No change in what anyone sees. Outside development the site and the upgrade command take their secrets from outside and refuse to start on a missing one or one from the repository; the sign-in certificate is supplied by thumbprint or file. Follows `docs/operations/readiness-review.md`. | Detailed in `2026-12-14-wellstrap-stage-27-production-settings-design.md` |
 
 ## 7. Stage 1A requirements
 

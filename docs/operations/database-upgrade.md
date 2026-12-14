@@ -7,6 +7,10 @@ Run it after deploying a new version of WellStrap, before starting the site.
 dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
 ```
 
+Outside development the command must be given its secrets from outside and
+refuses to start without them, or on the ones in the repository. See
+`production-settings.md`.
+
 ## Where it connects
 
 The central database's connection string is `ConnectionStrings:Default` in
@@ -42,7 +46,7 @@ FAIL ded2: Cannot open database "WellStrap_ded2" requested by the login.
 - `Host` is the central database. Every other name is a tenant.
 - `OK` means the database is at the current schema.
 - `FAIL` is followed by the reason. The full error is in
-  `Logs/logs.txt` beside the command. Passwords are masked in the output.
+  the day's file under `Logs/` beside the command. Passwords are masked in the output.
 
 ## Exit code
 
