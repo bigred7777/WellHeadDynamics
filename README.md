@@ -20,6 +20,7 @@ The solution comes with a default configuration that works out of the box. Howev
 
 * Run `abp install-libs` command on your solution folder to install client-side package dependencies. This step is automatically done when you create a new solution, if you didn't especially disabled it. However, you should run it yourself if you have first cloned this solution from your source control, or added a new client-side package dependency to your solution.
 * Run `WellheadDynamics.WellStrap.DbMigrator` to create the initial database. This step is also automatically done when you create a new solution, if you didn't especially disabled it. This should be done in the first run. It is also needed if a new database migration is added to the solution later.
+* For development, `dotnet run --project src/WellheadDynamics.WellStrap.AppHost` starts the API host and the React watcher together under an Aspire dashboard. It is optional; see "Starting with Aspire" in `docs/operations/first-run.md`.
 
 #### Generating a Signing Certificate
 

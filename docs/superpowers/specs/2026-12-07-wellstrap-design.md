@@ -152,6 +152,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **21 Two small speed fixes** | No change in what anyone sees. A request reads the tenant's profile row once, and a limited user's scope asks the completion history one column at a time, so its indexes are used. | Detailed in `2026-12-12-wellstrap-stage-21-small-speed-fixes-design.md` |
 | **22 A SQL Server check the owner can run** | No change in what anyone sees. One test project that, told where a SQL Server is, makes its own database, proves the upgrade to dated interests on data, measures a limited user on 30,000 wells, writes a short result and drops the database. | Detailed in `2026-12-13-wellstrap-stage-22-sql-server-check-design.md` |
 | **23 Reports on a large tenant** | No change in what anyone sees. A report finds a well's completions by lookup, and a user limited to a large share of a large tenant has the tenant's wells read once and theirs kept. | Detailed in `2026-12-13-wellstrap-stage-23-report-speed-design.md` |
+| **24 Starting with Aspire** | No change in what anyone sees. A second way to start the product for development: one command starts the API host and the React watcher under Aspire's dashboard, with the migrator one click away. The first way is unchanged. | Detailed in `2026-12-13-wellstrap-stage-24-aspire-design.md` |
 
 ## 7. Stage 1A requirements
 
