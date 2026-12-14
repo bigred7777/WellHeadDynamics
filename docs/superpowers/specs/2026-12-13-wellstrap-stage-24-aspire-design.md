@@ -115,3 +115,51 @@ profile are not changed. No health address is added.
 
 The dashboard is Aspire's own and nothing in the product changes, so this
 stage has no mockups.
+
+## 9. As built
+
+Aspire 17.0.1; OpenTelemetry 1.21.0.
+
+Found while building, and what was done:
+
+- **Aspire puts itself in front of a project by default.** It took the
+  host's address and moved the host to a port of its own choosing. The
+  `api` resource is set not to be fronted, so the host listens on
+  `https://localhost:44355` itself, as it does without Aspire.
+- **Aspire 17's dashboard sends Microsoft figures on how the dashboard is
+  used, by default, wherever it runs.** That is against section 2. The
+  AppHost switches it off before anything starts, unless the person
+  starting it has set the choice themselves. In runs here before the
+  switch a connection to a usage-collection address was attempted; in the
+  run after, none was.
+- **Aspire adds helpers of its own:** one build step, a rebuilder per
+  project, and an installer for the React packages. The API waits for its
+  build and for nothing else.
+- With telemetry on, the host's other log providers are removed so the
+  console is not written twice; Serilog goes on writing the console and
+  the file.
+
+Not changed by this stage and not Aspire's: the ABP framework's own host
+tries to reach an ABP address when it starts. That was so before.
+Aspire's tooling also looks up package versions on the package source.
+
+What was run here (there is no SQL Server on the build side):
+
+- The AppHost started; the dashboard answered; the API started on 44355
+  with the telemetry address Aspire gave it and answered its health
+  address with an error, as expected with no database; the React watcher
+  ran; the migrator was never started; Ctrl+C stopped everything.
+- The API host by itself with a telemetry address: traces, logs and
+  metrics were posted to a listener; each console line appeared once.
+  Without an address: started and logged as before.
+
+What was not run:
+
+- The dashboard's pages were not seen: the headless browser here showed
+  them blank. What the guide says they show is from Aspire's behaviour,
+  not from looking.
+- The migrator's start button.
+- The `react` resource with its packages missing.
+- Anything against SQL Server. The owner's first run of the guide section
+  is the first.
+

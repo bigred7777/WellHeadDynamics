@@ -1501,6 +1501,51 @@ table and drops the three old columns.
     interests. Expected: one entry, dated the completion's first record,
     with the interests it had; its net figures are what they were.
 
+## Starting with Aspire (stage 24)
+
+Aspire is a second way to start the product for development. The first
+way — the steps at the top of this guide — still works exactly as before
+and needs nothing from this section.
+
+1. In PowerShell, from the repository folder:
+
+       dotnet run --project src/WellheadDynamics.WellStrap.AppHost
+
+   Expected: it prints a "Login to the dashboard at ..." line and opens
+   the Aspire dashboard in the browser.
+2. On the dashboard's Resources page, expected:
+   - `api` — Running, then Healthy once it can reach the database. It is
+     on its usual address, https://localhost:44355, so sign in there as
+     always.
+   - `react` — Running. It rebuilds the app into the API host whenever a
+     file under `react/` changes. `react-installer` beside it installs the
+     packages first if they are missing.
+   - `migrator` — **not started**. See step 4.
+   - a few helpers Aspire adds itself (a build step and a "rebuilder" for
+     each project).
+3. Use the product at https://localhost:44355, then look at the
+   dashboard's Structured logs, Traces and Metrics pages. Expected: the
+   API's log lines, one trace per request with its database commands
+   inside, and request and runtime figures.
+4. The migrator changes the database, so Aspire never starts it for you.
+   When a new migration has arrived: **take a backup first where this
+   guide calls for one** (step 28 does), then press the start button on
+   the `migrator` row. Expected: it runs once, its log shows the
+   migrations applied, and it stops. Restart `api` from its row after.
+5. Press Ctrl+C in the PowerShell window. Expected: the API and the
+   watcher both stop.
+
+What leaves the machine: nothing from the product. Its logs, traces and
+metrics go only to the dashboard on this machine, and only when Aspire
+started it; started the ordinary way it sends none. Aspire's dashboard
+would by default send Microsoft figures on how the dashboard itself is
+used; started from this project that is switched off. To allow it, set
+`$env:ASPIRE_DASHBOARD_TELEMETRY_OPTOUT = "false"` before step 1.
+
+Aspire needs no Docker here and starts no database: the API and the
+migrator use the connection string in their own settings files, as
+always.
+
 ## Checking on SQL Server (stage 22)
 
 The tests run on a file database. This check is for the things only SQL
