@@ -74,3 +74,29 @@ are untouched.
 ## 7. No screens
 
 Nothing anyone sees changes, so this stage has no mockups.
+
+## 8. As built
+
+- `ReportWorld` reads through read-only repositories.
+- **More than the design said.** The first run of the new test named two
+  reports that still left records under watch: the bit record and the
+  regulatory dispositions report. They read through readers shared with
+  the screens, not through `ReportWorld`. So the report runner also turns
+  watching off around the whole of a report's run (ABP's own switch for
+  this), which covers whatever a report calls. The readers themselves are
+  unchanged and still watch what they read when a screen uses them.
+- After each of the fifty reports, for an unlimited and a limited user,
+  nothing more is under watch than before it ran.
+
+On the test database, 30,000 wells, the user limited to nearly every well:
+
+| Asked | Stage 23 | Now |
+|---|---|---|
+| The well list report | 14.1 s | 3.4 s |
+| of which reading | 5.9 s | 3.0 s |
+| of which building rows | 0.5 s | 0.2 s |
+
+Reading is quicker too, because records that are not watched cost less to
+read. **Not known:** the figure on SQL Server, where it was 14.9 s; the
+owner's run of the check gives it.
+

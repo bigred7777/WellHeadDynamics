@@ -153,6 +153,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **22 A SQL Server check the owner can run** | No change in what anyone sees. One test project that, told where a SQL Server is, makes its own database, proves the upgrade to dated interests on data, measures a limited user on 30,000 wells, writes a short result and drops the database. | Detailed in `2026-12-13-wellstrap-stage-22-sql-server-check-design.md` |
 | **23 Reports on a large tenant** | No change in what anyone sees. A report finds a well's completions by lookup, and a user limited to a large share of a large tenant has the tenant's wells read once and theirs kept. | Detailed in `2026-12-13-wellstrap-stage-23-report-speed-design.md` |
 | **24 Starting with Aspire** | No change in what anyone sees. A second way to start the product for development: one command starts the API host and the React watcher under Aspire's dashboard, with the migrator one click away. The first way is unchanged. | Detailed in `2026-12-13-wellstrap-stage-24-aspire-design.md` |
+| **25 Reports read without tracking** | No change in what anyone sees. A report's reading is not kept under watch for changes, so the end of the request no longer looks through every record it read. | Detailed in `2026-12-13-wellstrap-stage-25-report-untracked-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -278,9 +279,10 @@ provides.
   and the well list's first page took 0.76 s for a user limited to nearly
   every well, so reworking how queries are limited is not needed for the
   well list. The well list report took 133 s, which became stage 23.
-- Stage 23 is built: on the test database that report went from 225 s to
-  14 s. Its time on SQL Server is not known until the owner runs the
-  check again. Still open: a user with more than 2,000 wells that are less
+- Stage 23 is built: on the owner's SQL Server the well list report for
+  a user limited to nearly every well of 30,000 went from 133 s to 15 s.
+  Stage 25 found the rest: on the test database 14 s became 3.4 s; its
+  figure on SQL Server waits on the owner's next run. Still open: a user with more than 2,000 wells that are less
   than a quarter of a very large tenant is still read by the id list; and
   two scans of the history's primary index during the scope are
   unexplained.

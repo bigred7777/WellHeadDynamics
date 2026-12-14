@@ -63,10 +63,13 @@ public class ReportWorld : ITransientDependency
     public IReadOnlyList<ListItem> ListItems { get; private set; } = Array.Empty<ListItem>();
 
     /// <summary>Rows of any stored thing. Reports narrow by the ids this world holds.</summary>
+    // Everything a report reads is read through read-only repositories, which do not keep what they
+    // read under watch for changes. A report changes nothing, and on a large tenant having every
+    // record it read looked through for changes when the request ended cost more than the report.
     public Task<List<T>> ListAsync<T>(Expression<Func<T, bool>> where, bool includeDetails = false) where T : class, IEntity<Guid> =>
-        _services.LazyGetRequiredService<IRepository<T, Guid>>().GetListAsync(where, includeDetails);
+        _services.LazyGetRequiredService<IReadOnlyRepository<T, Guid>>().GetListAsync(where, includeDetails);
 
-    public Task<List<T>> AllAsync<T>() where T : class, IEntity<Guid> => _services.LazyGetRequiredService<IRepository<T, Guid>>().GetListAsync();
+    public Task<List<T>> AllAsync<T>() where T : class, IEntity<Guid> => _services.LazyGetRequiredService<IReadOnlyRepository<T, Guid>>().GetListAsync();
 
     /// <summary>The name of a list item, status, class, lift type, battery, lease or operator; null for none or unknown.</summary>
     public string? Name(Guid? id) => id != null && _names.TryGetValue(id.Value, out var name) ? name : null;
@@ -92,7 +95,7 @@ public class ReportWorld : ITransientDependency
 
         // With their wellbores: depths and locations are on the wellbore.
         var wells = readWhole
-            ? await _services.LazyGetRequiredService<IRepository<Well, Guid>>().GetListAsync(includeDetails: true)
+            ? await _services.LazyGetRequiredService<IReadOnlyRepository<Well, Guid>>().GetListAsync(includeDetails: true)
             : await ListAsync<Well>(x => visibleWells!.Contains(x.Id), includeDetails: true);
         Wells = wells.Where(x => visibleWells == null || visibleWells.Contains(x.Id))
             .Where(x => Leases.ContainsKey(x.LeaseId))
@@ -100,7 +103,7 @@ public class ReportWorld : ITransientDependency
             .ToDictionary(x => x.Id);
 
         var completions = (readWhole
-                ? await _services.LazyGetRequiredService<IRepository<Completion, Guid>>().GetListAsync(includeDetails: true)
+                ? await _services.LazyGetRequiredService<IReadOnlyRepository<Completion, Guid>>().GetListAsync(includeDetails: true)
                 : await ListAsync<Completion>(x => visibleWells!.Contains(x.WellId), includeDetails: true))
             .Where(x => visibleWells == null || visibleWells.Contains(x.WellId))
             .ToList();
@@ -139,7 +142,7 @@ public class ReportWorld : ITransientDependency
             return false;
         }
 
-        var all = await _services.LazyGetRequiredService<IRepository<Well, Guid>>().GetCountAsync();
+        var all = await _services.LazyGetRequiredService<IReadOnlyRepository<Well, Guid>>().GetCountAsync();
         return visible >= all * options.WholeFromShare;
     }
 }

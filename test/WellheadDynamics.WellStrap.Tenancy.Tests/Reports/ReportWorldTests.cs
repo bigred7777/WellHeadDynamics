@@ -74,4 +74,27 @@ public class ReportWorldTests : LargeTenantTestBase
             clock.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(1));
         });
     }
+
+    [Fact]
+    public async Task The_well_list_report_through_the_service_does_not_pay_to_have_its_reading_watched()
+    {
+        using var asTenant = CurrentTenant.Change(Guid.NewGuid());
+        var facts = await BuildLargeTenantAsync(10_000);
+        var user = Guid.NewGuid();
+        await WithUnitOfWorkAsync(() => LimitAsync(user, (WellheadDynamics.WellStrap.Access.AccessKind.Lease, facts.LeaseOfMostId)));
+        var reports = GetRequiredService<IReportsAppService>();
+
+        // Once to warm up, then the one that is timed.
+        await WithUnitOfWorkAsync(() => AsUserAsync(user, () => reports.RunAsync(new RunReportDto { Key = "well-list" })));
+        await WithUnitOfWorkAsync(() => AsUserAsync(user, async () =>
+        {
+            var clock = Stopwatch.StartNew();
+            var result = await reports.RunAsync(new RunReportDto { Key = "well-list" });
+            clock.Stop();
+
+            result.RowCount.ShouldBe(facts.OnLeaseOfMost);
+            // With every record it read looked through for changes this took four to five seconds here.
+            clock.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(2.5));
+        }));
+    }
 }
