@@ -1501,6 +1501,40 @@ table and drops the three old columns.
     interests. Expected: one entry, dated the completion's first record,
     with the interests it had; its net figures are what they were.
 
+## 29. More ways to limit a user (stage 26)
+
+Step 15 limited a user by route, foreman, battery, lease or operator. A
+user can now also be limited by area office, engineer, well group, status,
+and by wells named one by one. No migration comes with this stage.
+
+1. As the tenant's administrator, open Setup → Lists and add a status
+   "To be plugged". Open two wells and change the status of each to it.
+2. Open Users, make a user `crew` with the Foreman role (it may change a well's
+   status), and press Access
+   on their row.
+   Expected: under the six pickers there is a heading "More ways" with
+   Area offices, Engineers, Well groups, Statuses and Single wells.
+3. Choose "Only what is assigned". Under Statuses add "To be plugged".
+   In Single wells type two letters of another well's lease name.
+   Expected: up to twenty matches drop down; pick one and it is listed
+   underneath with Remove beside it. Typing the same letters again shows
+   it as "already added". The line above the buttons says "This reaches
+   3 wells" and however many batteries those wells feed.
+4. Save. Expected: the Users list shows "Limited: 1 status, 1 well".
+5. Sign in as `crew`. Expected: the note at the top of Wells reads "Your
+   access is limited to: To be plugged (status); <lease> # <number>
+   (well)", and the list holds exactly the three wells. Opening any other
+   well by its address answers "not found".
+6. Still as `crew`, open one of the two wells, press Change status and
+   choose another status.
+   Expected: a question, "The well will leave your access". Go back
+   changes nothing. Save and leave saves it and returns to the list, which
+   now holds two wells. The named well would stay whatever its status.
+7. As the administrator, delete the status "To be plugged" (first move the
+   remaining well off it). Expected: `crew` is still limited, now to the
+   one named well; deleting what is assigned never widens what a user
+   sees.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first

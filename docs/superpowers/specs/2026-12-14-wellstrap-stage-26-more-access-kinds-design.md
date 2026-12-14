@@ -136,3 +136,36 @@ by kind; more than three wells are counted, not listed.
   small one of its own, so long as it is limited to this tenant and returns
   no more than twenty.
 - Guide step wording.
+
+## 8. As built
+
+- **No migration.** Section 3 said the well group had no index and section
+  5 called for one. That was wrong: the wells table has had an index on the
+  well group since it was made, because the group is a link to the lists.
+  The index test now names it. Nothing in the database changes in this
+  stage.
+- **The status-only change now asks.** Until this stage a change of status
+  could not take a well out of anyone's access, so stage 19's "Change
+  status" did not ask the leaving question. A user limited by status can
+  now do exactly that, so the call takes the same confirmation as the
+  other changes and its dialog shows the same question.
+- **The well search** is `GET /api/app/user-access/wells?filter=`. It uses
+  the well list's own search, so it finds what the Wells page finds, and
+  only among wells the administrator can see themselves.
+- **A limited administrator** reading someone's access is given the names
+  only of the wells they can see themselves. The others are listed as "A
+  well outside your own access" and can be removed but not identified.
+- Lease, well group and named wells are asked of the wells table in one
+  united question, as the kinds on the history are.
+- The every-service guard walks the product as a user limited to nothing
+  and is the same whatever the kinds, so it was not repeated per kind. One
+  test follows a user limited by a status and a named well through the
+  well list, a well opened by its id, a report, and a change of status.
+- On screen the search's matches drop down over what is below, like the
+  other pickers; the mockup drew them in the page's flow.
+
+Measured on the test database, 30,000 wells: an engineer with forty wells,
+a status forty wells have, and a well group of forty each read 400 rows or
+fewer; twenty-five wells named read 250 or fewer. Not measured on SQL
+Server; the owner's check does not cover the new kinds.
+

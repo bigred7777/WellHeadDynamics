@@ -288,7 +288,9 @@ provides.
   two scans of the history's primary index during the scope are
   unexplained.
 - Area office, engineer, well group, status and single-well assignments were
-  left out of stage 5.
+  left out of stage 5 and built in stage 26. Still left out: a way to
+  narrow one kind by another, limits that follow history, and different
+  limits for seeing and for changing.
 - Stage 6 is built. A wellbore has directional surveys, one of them
   definitive; positions are worked out by minimum curvature on every read
   and nothing calculated is stored. True vertical depth appears beside
