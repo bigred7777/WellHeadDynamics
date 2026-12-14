@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api/client'
  *   GET  /api/app/user-access/{id}       one user's switch and assignments
  *   PUT  /api/app/user-access/{id}       replace them (not one's own)
  *   POST /api/app/user-access/preview    what a selection reaches
+ *   GET  /api/app/user-access/wells      wells to name one by one, searched for by text
  */
 const base = '/api/app/user-access'
 
@@ -20,6 +21,20 @@ export interface UserAccess {
   batteryIds: string[]
   foremanIds: string[]
   superintendentIds: string[]
+  areaOfficeIds: string[]
+  engineerIds: string[]
+  wellGroupIds: string[]
+  statusIds: string[]
+  wellIds: string[]
+  /** The wells named, for showing. Read from the server; what is saved is `wellIds`. */
+  wells: AccessWell[]
+}
+
+/** A well as the Access dialog shows it. One the reader cannot see themselves comes without a name. */
+export interface AccessWell {
+  id: string
+  name: string | null
+  leaseName: string | null
 }
 
 export interface AccessSummary {
@@ -31,6 +46,11 @@ export interface AccessSummary {
   batteries: number
   foremen: number
   superintendents: number
+  areaOffices: number
+  engineers: number
+  wellGroups: number
+  statuses: number
+  wells: number
 }
 
 export interface AccessPreview {
@@ -64,6 +84,16 @@ export function useAccessPreview(selection: UserAccess | null) {
     enabled: selection !== null,
     placeholderData: keepPreviousData,
     queryFn: () => apiFetch<AccessPreview>(`${base}/preview`, { method: 'POST', body: selection }),
+  })
+}
+
+/** Wells to name one by one: up to twenty the server finds for the text, asked for from two letters on. */
+export function useWellSearch(text: string) {
+  return useQuery({
+    queryKey: [...key, 'wells', text],
+    enabled: text.length >= 2,
+    placeholderData: keepPreviousData,
+    queryFn: async () => (await apiFetch<{ items: AccessWell[] }>(`${base}/wells?filter=${encodeURIComponent(text)}`)).items,
   })
 }
 
