@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "WellheadDynamics.WellStrap.DbMigrator": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

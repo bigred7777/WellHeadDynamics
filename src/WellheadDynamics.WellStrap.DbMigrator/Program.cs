@@ -21,7 +21,7 @@ class Program
                 .MinimumLevel.Override("WellheadDynamics.WellStrap", LogEventLevel.Information)
 #endif
                 .Enrich.FromLogContext()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
+            .WriteTo.Async(c => c.File("Logs/logs-.txt", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14))
             .WriteTo.Async(c => c.Console())
             .CreateLogger();
 
