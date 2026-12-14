@@ -89,6 +89,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/production/{id}/well-month", "GET /api/app/production/{id}/well-history", "POST /api/app/production/{id}/recalculate",
             "GET /api/app/user-access", "GET /api/app/user-access/{id}", "PUT /api/app/user-access/{id}",
             "POST /api/app/user-access/preview", "GET /api/app/user-access/mine",
+            "GET /api/app/user-access/wells",
             "GET /api/app/job-cost-lists/expense-items", "POST /api/app/job-cost-lists/expense-item", "PUT /api/app/job-cost-lists/{id}/expense-item",
             "DELETE /api/app/job-cost-lists/{id}/expense-item",
             "GET /api/app/job-cost-lists/service-companies", "POST /api/app/job-cost-lists/service-company", "PUT /api/app/job-cost-lists/{id}/service-company",

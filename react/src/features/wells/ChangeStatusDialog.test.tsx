@@ -111,4 +111,36 @@ describe('ChangeStatusDialog', () => {
     expect(await within(dialog).findByText('There is already an entry with this effective date.')).toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
   })
+
+  it('asks before a change of status that takes the well out of the user\'s own access, and sends it again saying so', async () => {
+    const sent = answer()
+    let refused = 0
+    server.use(
+      http.post('*/api/app/wells/well-1/change-status/:completionId', async ({ request }) => {
+        const body = (await request.json()) as { confirmLeavesAccess?: boolean }
+        sent.push({ url: new URL(request.url).pathname, body })
+        if (body.confirmLeavesAccess) {
+          return HttpResponse.json(overview())
+        }
+
+        refused++
+        return HttpResponse.json(
+          { error: { code: 'WellStrap:Access:WouldLeaveYourAccess', message: 'After this change the well will no longer be in your access.' } },
+          { status: 403 },
+        )
+      }),
+    )
+    renderWithProviders(<ChangeStatusDialog wellId="well-1" wellName="Arroyo State # 14H" completion={theCompletion} onClose={() => {}} />, statusOnly)
+    const dialog = await screen.findByRole('dialog', { name: 'Change status · Arroyo State # 14H' })
+    await within(dialog).findByRole('option', { name: 'Shut-in' })
+    await userEvent.selectOptions(within(dialog).getByLabelText('Status'), 'Shut-in')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Change status' }))
+
+    const ask = await screen.findByRole('dialog', { name: 'The well will leave your access' })
+    expect(ask).toHaveTextContent('After this change Arroyo State # 14H will no longer be in your access.')
+    expect(refused).toBe(1)
+    await userEvent.click(within(ask).getByRole('button', { name: 'Save and leave' }))
+    await waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent[1].body).toMatchObject({ statusId: 'st-si', confirmLeavesAccess: true })
+  })
 })

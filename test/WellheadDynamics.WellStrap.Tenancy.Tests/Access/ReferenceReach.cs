@@ -13,7 +13,8 @@ namespace WellheadDynamics.WellStrap.Tenancy.Access;
 /// <summary>
 /// What a selection reaches, worked out the plain way: every completion and every history row is read
 /// and sorted out in memory. This is how the product did it through stage 17, kept here word for word
-/// as the answer the faster method must give.
+/// as the answer the faster method must give. The five kinds stage 26 added are worked out the same
+/// plain way: from the row in force, from the well's own group, and from the wells named.
 /// </summary>
 internal static class ReferenceReach
 {
@@ -38,13 +39,15 @@ internal static class ReferenceReach
         }
 
         wells.UnionWith(allWells.Where(x => leases.Contains(x.LeaseId)).Select(x => x.Id));
+        wells.UnionWith(allWells.Where(x => x.WellGroupId != null && selection.Of(AccessKind.WellGroup).Contains(x.WellGroupId.Value)).Select(x => x.Id));
+        wells.UnionWith(allWells.Where(x => selection.Of(AccessKind.Well).Contains(x.Id)).Select(x => x.Id));
 
         var current = allHistory.Where(x => x.EffectiveDate <= today)
             .GroupBy(x => x.CompletionId).ToDictionary(x => x.Key, x => x.OrderByDescending(a => a.EffectiveDate).First());
         var wellOf = allCompletions.ToDictionary(x => x.Id, x => x.WellId);
         foreach (var (completionId, now) in current)
         {
-            if (Names(selection, now.RouteId, now.BatteryId, now.ForemanId, now.SuperintendentId) && wellOf.TryGetValue(completionId, out var wellId))
+            if ((Names(selection, now.RouteId, now.BatteryId, now.ForemanId, now.SuperintendentId) || NamesMore(selection, now)) && wellOf.TryGetValue(completionId, out var wellId))
             {
                 wells.Add(wellId);
             }
@@ -69,4 +72,9 @@ internal static class ReferenceReach
         || (batteryId != null && selection.Of(AccessKind.Battery).Contains(batteryId.Value))
         || (foremanId != null && selection.Of(AccessKind.Foreman).Contains(foremanId.Value))
         || (superintendentId != null && selection.Of(AccessKind.Superintendent).Contains(superintendentId.Value));
+
+    private static bool NamesMore(AccessSelection selection, CompletionAssignment now) =>
+        (now.AreaOfficeId != null && selection.Of(AccessKind.AreaOffice).Contains(now.AreaOfficeId.Value))
+        || (now.EngineerId != null && selection.Of(AccessKind.Engineer).Contains(now.EngineerId.Value))
+        || selection.Of(AccessKind.Status).Contains(now.StatusId);
 }

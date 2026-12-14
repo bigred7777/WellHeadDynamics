@@ -85,6 +85,9 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
             ListKind.Route => AccessKind.Route,
             ListKind.Foreman => AccessKind.Foreman,
             ListKind.Superintendent => AccessKind.Superintendent,
+            ListKind.AreaOffice => AccessKind.AreaOffice,
+            ListKind.Engineer => AccessKind.Engineer,
+            ListKind.WellGroup => AccessKind.WellGroup,
             _ => null
         };
         if (kind != null)
@@ -165,6 +168,7 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
     {
         ThrowIfInUse(await _usage.IsStatusInUseAsync(id));
         await _statuses.DeleteAsync(id);
+        await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(AccessKind.Status, id);
     }
 
     // Classes

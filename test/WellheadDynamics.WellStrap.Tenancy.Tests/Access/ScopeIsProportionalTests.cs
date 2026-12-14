@@ -24,7 +24,7 @@ public class ScopeIsProportionalTests : AccessTestBase
     private const int OnLease = 25;
     private const int WellKind = 1, BoreKind = 2, CompletionKind = 3, FirstRowKind = 4, SecondRowKind = 5;
 
-    private sealed record Big(Basics B, Guid OtherRouteId);
+    private sealed record Big(Basics B, Guid OtherRouteId, Guid EngineerId, Guid GroupId);
 
     /// <summary>
     /// Wells 1 to 40 are on route A today, having come from the other route. Wells 41 to 80 were on
@@ -34,6 +34,9 @@ public class ScopeIsProportionalTests : AccessTestBase
     private async Task<Big> GrowAsync()
     {
         var b = await SeedBasicsAsync();
+        var lists = GetRequiredService<WellheadDynamics.WellStrap.Lists.IListsAppService>();
+        var engineer = (await lists.CreateItemAsync(new WellheadDynamics.WellStrap.Lists.SaveListItemDto { Kind = WellheadDynamics.WellStrap.Lists.ListKind.Engineer, Name = "Ada Brandt" })).Id;
+        var group = (await lists.CreateItemAsync(new WellheadDynamics.WellStrap.Lists.SaveListItemDto { Kind = WellheadDynamics.WellStrap.Lists.ListKind.WellGroup, Name = "Pilot" })).Id;
         var elsewhere = new AssignmentValues(b.Active, b.Oil, b.Rod, b.Battery2Id, ForemanId: b.Foreman2Id, RouteId: b.Route2Id);
         var (well, completion) = await AddWellAsync(b, "T", elsewhere, leaseId: b.Lease2Id, effective: new DateOnly(2022, 1, 1));
         var row = completion.Assignments.Single();
@@ -45,7 +48,9 @@ public class ScopeIsProportionalTests : AccessTestBase
         {
             ["Id"] = BigTenant.IdSql(WellKind),
             ["WellNumber"] = "'G' || n.i",
-            ["LeaseId"] = $"CASE WHEN n.i > {Wells - OnLease} THEN {Q(b.LeaseId)} ELSE {Q(b.Lease2Id)} END"
+            ["LeaseId"] = $"CASE WHEN n.i > {Wells - OnLease} THEN {Q(b.LeaseId)} ELSE {Q(b.Lease2Id)} END",
+            // Wells 161 to 200 are in the well group.
+            ["WellGroupId"] = $"CASE WHEN n.i > 160 AND n.i <= 200 THEN {Q(group)} ELSE NULL END"
         });
         await BigTenant.CopyAsync(db, "WsWellbores", well.Wellbores.Single().Id, 1, Wells, new Dictionary<string, string>
         {
@@ -62,7 +67,10 @@ public class ScopeIsProportionalTests : AccessTestBase
             ["Id"] = BigTenant.IdSql(FirstRowKind + 2),
             ["CompletionId"] = BigTenant.IdSql(CompletionKind),
             ["RouteId"] = $"CASE WHEN n.i <= {OnRoute} THEN {Q(b.RouteId)} ELSE {Q(b.Route2Id)} END",
-            ["BatteryId"] = $"CASE WHEN n.i <= {OnRoute} THEN {Q(b.BatteryId)} ELSE {Q(b.Battery2Id)} END"
+            ["BatteryId"] = $"CASE WHEN n.i <= {OnRoute} THEN {Q(b.BatteryId)} ELSE {Q(b.Battery2Id)} END",
+            // Today wells 81 to 120 are the engineer's, and wells 121 to 160 are shut in.
+            ["EngineerId"] = $"CASE WHEN n.i > 80 AND n.i <= 120 THEN {Q(engineer)} ELSE NULL END",
+            ["StatusId"] = $"CASE WHEN n.i > 120 AND n.i <= 160 THEN {Q(b.ShutIn)} ELSE {Q(b.Active)} END"
         });
         // Two older rows each; wells 41 to 80 were on route A in the oldest.
         await BigTenant.CopyAsync(db, "WsCompletionAssignments", row.Id, 1, Wells, new Dictionary<string, string>
@@ -78,7 +86,7 @@ public class ScopeIsProportionalTests : AccessTestBase
         });
 
         (await GetRequiredService<IRepository<CompletionAssignment, Guid>>().CountAsync()).ShouldBe((3 * Wells) + 1);
-        return new Big(b, b.Route2Id);
+        return new Big(b, b.Route2Id, engineer, group);
     }
 
     private static Guid[] WellIds(int from, int to) => Enumerable.Range(from, to - from + 1).Select(x => BigTenant.Id(WellKind, x)).OrderBy(x => x).ToArray();
@@ -114,6 +122,25 @@ public class ScopeIsProportionalTests : AccessTestBase
             wells!.OrderBy(x => x).ShouldBe(WellIds(Wells - OnLease + 1, Wells));
             batteries!.ShouldBe(new[] { b.Battery2Id });
             read.ShouldBeLessThanOrEqualTo(250, "a lease of twenty-five wells");
+
+            // The ways added in stage 26, forty wells each, and twenty-five wells named one by one.
+            async Task ShouldReadAsync(string what, AccessSelection selection, Guid[] expected, long atMost)
+            {
+                var count = await RowsRead.Count(async () =>
+                {
+                    wells = await Scope.VisibleWellIdsAsync(selection);
+                    batteries = await Scope.VisibleBatteryIdsAsync(selection);
+                });
+                wells!.OrderBy(x => x).ToArray().ShouldBe(expected, customMessage: what);
+                batteries!.ToArray().ShouldBe(new[] { b.Battery2Id }, customMessage: what);
+                count.ShouldBeLessThanOrEqualTo(atMost, what);
+            }
+
+            await ShouldReadAsync("an engineer with forty wells", Limited((AccessKind.Engineer, big.EngineerId)), WellIds(81, 120), 400);
+            await ShouldReadAsync("a status forty wells have", Limited((AccessKind.Status, b.ShutIn)), WellIds(121, 160), 400);
+            await ShouldReadAsync("a well group of forty wells", Limited((AccessKind.WellGroup, big.GroupId)), WellIds(161, 200), 400);
+            await ShouldReadAsync(
+                "twenty-five wells named", Limited(WellIds(201, 225).Select(x => (AccessKind.Well, x)).ToArray()), WellIds(201, 225), 250);
 
             // Nothing assigned reads nothing.
             (await RowsRead.Count(async () => (await Scope.VisibleWellIdsAsync(Limited()))!.ShouldBeEmpty())).ShouldBe(0);

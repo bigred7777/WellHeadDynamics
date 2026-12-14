@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { listKinds, useBatteries, useLeases, useListItems, useOperators } from '@/features/setup/api'
+import { listKinds, useBatteries, useLeases, useListItems, useOperators, useStatuses } from '@/features/setup/api'
 import { useAccessPreview, useSaveUserAccess, useUserAccess, type UserAccess } from './accessApi'
 import { previewText } from './accessText'
 import { MultiPicker, type PickerOption } from './MultiPicker'
+import { WellPicker } from './WellPicker'
 
 interface Props {
   user: { id: string; userName: string }
@@ -31,7 +32,17 @@ export function AccessDialog({ user, onClose }: Props) {
   )
 }
 
-type Field = 'routeIds' | 'foremanIds' | 'superintendentIds' | 'batteryIds' | 'leaseIds' | 'operatorIds'
+type Field =
+  | 'routeIds'
+  | 'foremanIds'
+  | 'superintendentIds'
+  | 'batteryIds'
+  | 'leaseIds'
+  | 'operatorIds'
+  | 'areaOfficeIds'
+  | 'engineerIds'
+  | 'wellGroupIds'
+  | 'statusIds'
 
 function AccessForm({ user, saved, onClose }: Props & { saved: UserAccess }) {
   const [access, setAccess] = useState(saved)
@@ -46,10 +57,15 @@ function AccessForm({ user, saved, onClose }: Props & { saved: UserAccess }) {
   const batteries = useBatteries()
   const leases = useLeases()
   const operators = useOperators()
+  const areaOffices = useListItems(listKinds.areaOffice, limited)
+  const engineers = useListItems(listKinds.engineer, limited)
+  const wellGroups = useListItems(listKinds.wellGroup, limited)
+  const statuses = useStatuses(limited)
 
-  const nothing = [access.routeIds, access.foremanIds, access.superintendentIds, access.batteryIds, access.leaseIds, access.operatorIds].every(
-    (x) => x.length === 0,
-  )
+  const nothing = [
+    access.routeIds, access.foremanIds, access.superintendentIds, access.batteryIds, access.leaseIds, access.operatorIds,
+    access.areaOfficeIds, access.engineerIds, access.wellGroupIds, access.statusIds, access.wellIds,
+  ].every((x) => x.length === 0)
 
   function send() {
     save.mutate(access, { onSuccess: onClose, onSettled: () => setAsking(false) })
@@ -105,6 +121,17 @@ function AccessForm({ user, saved, onClose }: Props & { saved: UserAccess }) {
             {picker('Operators', 'Add an operator', 'operatorIds', operators.data)}
             <p className="mt-1 text-xs text-slate-500">An operator gives every well on its leases and every battery it operates.</p>
           </div>
+          <h3 className="border-t border-slate-200 pt-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">More ways</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {picker('Area offices', 'Add an area office', 'areaOfficeIds', areaOffices.data)}
+            {picker('Engineers', 'Add an engineer', 'engineerIds', engineers.data)}
+            {picker('Well groups', 'Add a well group', 'wellGroupIds', wellGroups.data)}
+            <div>
+              {picker('Statuses', 'Add a status', 'statusIds', statuses.data)}
+              <p className="mt-1 text-xs text-slate-500">Wells come and go as their status changes.</p>
+            </div>
+          </div>
+          <WellPicker value={access.wells} onChange={(wells) => setAccess({ ...access, wells, wellIds: wells.map((x) => x.id) })} />
           <p role="status" className="rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
             {preview.data ? previewText(preview.data) : 'Working out what this reaches…'}
           </p>

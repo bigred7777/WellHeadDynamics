@@ -2,7 +2,19 @@ import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/client'
 
 /** The kinds of thing a limited user can be assigned, as the server numbers them. */
-export const accessKinds = { operator: 1, lease: 2, route: 3, battery: 4, foreman: 5, superintendent: 6 } as const
+export const accessKinds = {
+  operator: 1,
+  lease: 2,
+  route: 3,
+  battery: 4,
+  foreman: 5,
+  superintendent: 6,
+  areaOffice: 7,
+  engineer: 8,
+  wellGroup: 9,
+  status: 10,
+  well: 11,
+} as const
 
 export type AccessKind = (typeof accessKinds)[keyof typeof accessKinds]
 

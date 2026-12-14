@@ -8,6 +8,7 @@ import { useStatuses } from '@/features/setup/api'
 import { usePermission } from '@/lib/permissions'
 import { useChangeStatus, type Completion } from './api'
 import { todayIso } from './format'
+import { LeaveAccessDialog } from './LeaveAccessDialog'
 
 /**
  * A new status for a completion, for someone who may change a well's status and not edit the well.
@@ -70,7 +71,7 @@ export function ChangeStatusDialog({
               onChange={(e) => setComments(e.target.value)}
             />
           </div>
-          <ErrorMessage error={change.error} />
+          {!change.leavesAccess && <ErrorMessage error={change.error} />}
           <DialogFooter>
             <Button variant="outline" onClick={onClose}>
               Cancel
@@ -80,6 +81,7 @@ export function ChangeStatusDialog({
             </Button>
           </DialogFooter>
         </form>
+        <LeaveAccessDialog mutation={change} wellName={wellName} />
       </DialogContent>
     </Dialog>
   )

@@ -7,6 +7,11 @@ const kinds: [keyof AccessSummary, string, string][] = [
   ['batteries', 'battery', 'batteries'],
   ['foremen', 'foreman', 'foremen'],
   ['superintendents', 'superintendent', 'superintendents'],
+  ['areaOffices', 'area office', 'area offices'],
+  ['engineers', 'engineer', 'engineers'],
+  ['wellGroups', 'well group', 'well groups'],
+  ['statuses', 'status', 'statuses'],
+  ['wells', 'well', 'wells'],
 ]
 
 export const nothingAssigned = 'Limited: nothing assigned'

@@ -376,8 +376,12 @@ export interface ChangeStatusInput {
 }
 
 export function useChangeStatus(wellId: string, completionId: string) {
-  return useWellMutation((input: ChangeStatusInput) =>
-    apiFetch<WellOverview>(`${base}/${wellId}/change-status/${completionId}`, { method: 'POST', body: input }),
+  // A user limited by status can change a well out of their own access this way, so it asks like the rest.
+  return useWellMutation((input: ChangeStatusInput, confirm) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/change-status/${completionId}`, {
+      method: 'POST',
+      body: confirm ? { ...input, confirmLeavesAccess: true } : input,
+    }),
   )
 }
 

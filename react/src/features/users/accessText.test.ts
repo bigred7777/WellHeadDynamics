@@ -15,6 +15,14 @@ describe('accessSummaryText', () => {
     expect(accessSummaryText(accessSummary('a', { batteries: 4, superintendents: 2 }))).toBe('Limited: 4 batteries, 2 superintendents')
   })
 
+  it('counts the further kinds after the first six', () => {
+    expect(accessSummaryText(accessSummary('a', { statuses: 1, wells: 3 }))).toBe('Limited: 1 status, 3 wells')
+    expect(accessSummaryText(accessSummary('a', { engineers: 1, wellGroups: 1 }))).toBe('Limited: 1 engineer, 1 well group')
+    expect(accessSummaryText(accessSummary('a', { routes: 2, areaOffices: 2, engineers: 2, wellGroups: 2, statuses: 2, wells: 1 }))).toBe(
+      'Limited: 2 routes, 2 area offices, 2 engineers, 2 well groups, 2 statuses, 1 well',
+    )
+  })
+
   it('says so when a limited user has nothing assigned', () => {
     expect(accessSummaryText(accessSummary('a'))).toBe('Limited: nothing assigned')
   })
