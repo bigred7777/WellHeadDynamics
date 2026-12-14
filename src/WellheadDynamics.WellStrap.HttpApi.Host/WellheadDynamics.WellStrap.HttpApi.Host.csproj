@@ -40,6 +40,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\WellheadDynamics.WellStrap.ServiceDefaults\WellheadDynamics.WellStrap.ServiceDefaults.csproj" />
     <ProjectReference Include="..\WellheadDynamics.WellStrap.Application\WellheadDynamics.WellStrap.Application.csproj" />
     <ProjectReference Include="..\WellheadDynamics.WellStrap.HttpApi\WellheadDynamics.WellStrap.HttpApi.csproj" />
     <ProjectReference Include="..\WellheadDynamics.WellStrap.EntityFrameworkCore\WellheadDynamics.WellStrap.EntityFrameworkCore.csproj" />

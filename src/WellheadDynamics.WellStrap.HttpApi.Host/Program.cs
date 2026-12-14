@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
+using WellheadDynamics.WellStrap.ServiceDefaults;
 
 namespace WellheadDynamics.WellStrap;
 
@@ -21,6 +22,10 @@ public class Program
         {
             Log.Information("Starting WellheadDynamics.WellStrap.HttpApi.Host.");
             var builder = WebApplication.CreateBuilder(args);
+
+            // Only when the host was started with an address to send telemetry to, as Aspire does.
+            // Otherwise this adds nothing, and logging is exactly as it was.
+            var telemetry = builder.AddWellStrapTelemetry();
             builder.Host
                 .AddAppSettingsSecretsJson()
                 .UseAutofac()
@@ -30,7 +35,7 @@ public class Program
                         .ReadFrom.Configuration(context.Configuration)
                         .ReadFrom.Services(services)
                         .WriteTo.Async(c => c.AbpStudio(services));
-                });
+                }, writeToProviders: telemetry);
             await builder.AddApplicationAsync<WellStrapHttpApiHostModule>();
             var app = builder.Build();
             await app.InitializeApplicationAsync();
