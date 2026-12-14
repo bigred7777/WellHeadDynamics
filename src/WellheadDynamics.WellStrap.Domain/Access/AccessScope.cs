@@ -26,8 +26,9 @@ public record AccessSelection(bool IsLimited, IReadOnlyDictionary<AccessKind, IR
 /// <summary>
 /// What the current user can see. A user is not limited unless an administrator made them so; with no
 /// current user (seeding, background work) nothing is limited. A limited user sees a well when its lease
-/// or its lease's operator is assigned to them, or when the assignment in force today of any of its
-/// completions names an assigned route, battery, foreman or superintendent. They see a battery when it,
+/// or its lease's operator is assigned to them, when its well group or the well itself is, or when the
+/// assignment in force today of any of its completions names an assigned route, battery, foreman,
+/// superintendent, area office, engineer or status. They see a battery when it,
 /// its route or its operator is assigned, or when a well they can see flows to it today.
 /// Application services ask this before opening a well or a battery; outside the scope is "not found",
 /// the same as an id that does not exist. Calculations in the domain do not ask.
@@ -217,7 +218,9 @@ public class AccessScope : DomainService
             return true;
         }
 
-        if (selection.Of(AccessKind.Lease).Contains(well.LeaseId))
+        if (selection.Of(AccessKind.Lease).Contains(well.LeaseId)
+            || selection.Of(AccessKind.Well).Contains(well.Id)
+            || (well.WellGroupId != null && selection.Of(AccessKind.WellGroup).Contains(well.WellGroupId.Value)))
         {
             return true;
         }
@@ -231,7 +234,7 @@ public class AccessScope : DomainService
         var today = Today;
         return completions
             .Select(x => x.Assignments.Where(a => a.EffectiveDate <= today).OrderByDescending(a => a.EffectiveDate).FirstOrDefault())
-            .Any(x => x != null && Names(selection, x.RouteId, x.BatteryId, x.ForemanId, x.SuperintendentId));
+            .Any(x => x != null && (Names(selection, x.RouteId, x.BatteryId, x.ForemanId, x.SuperintendentId) || NamesMore(selection, x)));
     }
 
     private static bool Names(AccessSelection selection, Guid? routeId, Guid? batteryId, Guid? foremanId, Guid? superintendentId) =>
@@ -239,6 +242,11 @@ public class AccessScope : DomainService
         || (batteryId != null && selection.Of(AccessKind.Battery).Contains(batteryId.Value))
         || (foremanId != null && selection.Of(AccessKind.Foreman).Contains(foremanId.Value))
         || (superintendentId != null && selection.Of(AccessKind.Superintendent).Contains(superintendentId.Value));
+
+    private static bool NamesMore(AccessSelection selection, CompletionAssignment row) =>
+        (row.AreaOfficeId != null && selection.Of(AccessKind.AreaOffice).Contains(row.AreaOfficeId.Value))
+        || (row.EngineerId != null && selection.Of(AccessKind.Engineer).Contains(row.EngineerId.Value))
+        || selection.Of(AccessKind.Status).Contains(row.StatusId);
 
     /// <summary>
     /// The history rows in force on the day: for each completion, its row dated that day or earlier with
@@ -266,6 +274,9 @@ public class AccessScope : DomainService
         var assignedBatteries = selection.Of(AccessKind.Battery);
         var foremen = selection.Of(AccessKind.Foreman);
         var superintendents = selection.Of(AccessKind.Superintendent);
+        var offices = selection.Of(AccessKind.AreaOffice);
+        var engineers = selection.Of(AccessKind.Engineer);
+        var statuses = selection.Of(AccessKind.Status);
         var completions = await _completions.GetQueryableAsync();
         var inForce = InForce(await _history.GetQueryableAsync(), Today);
 
@@ -276,16 +287,38 @@ public class AccessScope : DomainService
             leases.UnionWith((await _leases.GetListAsync(x => operators.Contains(x.OperatorId))).Select(x => x.Id));
         }
 
-        IQueryable<Guid>? throughLease = null;
+        // Through the well itself: its lease, its well group, or the well named outright. Each is asked for
+        // by itself and the answers united, like the kinds below. A named id that is no well of this
+        // tenant finds nothing.
+        var groups = selection.Of(AccessKind.WellGroup).ToList();
+        var named = selection.Of(AccessKind.Well).ToList();
+        var allWells = await _wells.GetQueryableAsync();
+        var byWell = new List<IQueryable<Guid>>();
         if (leases.Count > 0)
         {
             var leaseIds = leases.ToList();
-            throughLease = (await _wells.GetQueryableAsync()).Where(x => leaseIds.Contains(x.LeaseId)).Select(x => x.Id);
-            wells.UnionWith(await AsyncExecuter.ToListAsync(throughLease));
+            byWell.Add(allWells.Where(x => leaseIds.Contains(x.LeaseId)).Select(x => x.Id));
         }
 
-        // Through where a completion stands today: its row in force names an assigned route, battery, foreman or
-        // superintendent. Each kind is asked for by itself, so that each can be answered from the index on its own
+        if (groups.Count > 0)
+        {
+            byWell.Add(allWells.Where(x => x.WellGroupId != null && groups.Contains(x.WellGroupId.Value)).Select(x => x.Id));
+        }
+
+        if (named.Count > 0)
+        {
+            byWell.Add(allWells.Where(x => named.Contains(x.Id)).Select(x => x.Id));
+        }
+
+        IQueryable<Guid>? throughWell = null;
+        if (byWell.Count > 0)
+        {
+            throughWell = byWell.Aggregate((united, next) => united.Union(next));
+            wells.UnionWith(await AsyncExecuter.ToListAsync(throughWell));
+        }
+
+        // Through where a completion stands today: its row in force names an assigned route, battery, foreman,
+        // superintendent, area office, engineer or status. Each kind is asked for by itself, so that each can be answered from the index on its own
         // column, and the answers are united; a kind the user has nothing assigned for is not asked about.
         var byKind = new List<IQueryable<CompletionAssignment>>();
         if (routes.Count > 0)
@@ -308,6 +341,21 @@ public class AccessScope : DomainService
             byKind.Add(inForce.Where(h => h.SuperintendentId != null && superintendents.Contains(h.SuperintendentId.Value)));
         }
 
+        if (offices.Count > 0)
+        {
+            byKind.Add(inForce.Where(h => h.AreaOfficeId != null && offices.Contains(h.AreaOfficeId.Value)));
+        }
+
+        if (engineers.Count > 0)
+        {
+            byKind.Add(inForce.Where(h => h.EngineerId != null && engineers.Contains(h.EngineerId.Value)));
+        }
+
+        if (statuses.Count > 0)
+        {
+            byKind.Add(inForce.Where(h => statuses.Contains(h.StatusId)));
+        }
+
         IQueryable<Guid>? throughAssignment = null;
         if (byKind.Count > 0)
         {
@@ -328,10 +376,10 @@ public class AccessScope : DomainService
         // Fed today: the battery of the row in force of any completion of a seen well, that well's other completions included.
         var flowing = inForce.Where(h => h.BatteryId != null)
             .Join(completions, h => h.CompletionId, c => c.Id, (h, c) => new { c.WellId, BatteryId = h.BatteryId!.Value });
-        var fed = (throughLease, throughAssignment) switch
+        var fed = (throughWell, throughAssignment) switch
         {
-            (not null, not null) => flowing.Where(x => throughLease.Contains(x.WellId) || throughAssignment.Contains(x.WellId)),
-            (not null, null) => flowing.Where(x => throughLease.Contains(x.WellId)),
+            (not null, not null) => flowing.Where(x => throughWell.Contains(x.WellId) || throughAssignment.Contains(x.WellId)),
+            (not null, null) => flowing.Where(x => throughWell.Contains(x.WellId)),
             (null, not null) => flowing.Where(x => throughAssignment.Contains(x.WellId)),
             _ => null
         };

@@ -19,7 +19,8 @@ namespace WellheadDynamics.WellStrap.Tenancy.Access;
 /// </summary>
 public class ScopeMatchesReferenceTests : AccessTestBase
 {
-    private sealed record Field(Basics B, Guid Operator2Id, Guid Lease3Id, Guid Battery3Id, Guid SuperId, Well One, Completion OneC, Completion TwoC, Well Bare);
+    private sealed record Field(Basics B, Guid Operator2Id, Guid Lease3Id, Guid Battery3Id, Guid SuperId, Well One, Completion OneC, Completion TwoC, Well Bare,
+        Guid OfficeId, Guid EngineerId, Guid GroupId, Guid FourId);
 
     /// <summary>
     /// Wells 1 to 3 as in the scope's own tests; well 4 has two completions on different batteries and routes;
@@ -38,9 +39,14 @@ public class ScopeMatchesReferenceTests : AccessTestBase
         battery1.RouteId = b.RouteId;
         await batteries.UpdateAsync(battery1, autoSave: true);
 
-        var (one, oneC) = await AddWellAsync(b, "1", b.ActiveValues with { SuperintendentId = super });
-        var (_, twoC) = await AddWellAsync(b, "2", new AssignmentValues(b.Active, b.Oil, b.Rod, b.Battery2Id, ForemanId: b.Foreman2Id, RouteId: b.Route2Id));
-        await AddWellAsync(b, "3", new AssignmentValues(b.Active, b.Oil, b.Rod, b.Battery2Id, ForemanId: b.ForemanId, RouteId: b.Route2Id), leaseId: b.Lease2Id);
+        var office = (await lists.CreateItemAsync(new SaveListItemDto { Kind = ListKind.AreaOffice, Name = "North Office" })).Id;
+        var engineer = (await lists.CreateItemAsync(new SaveListItemDto { Kind = ListKind.Engineer, Name = "Ada Brandt" })).Id;
+        var group = (await lists.CreateItemAsync(new SaveListItemDto { Kind = ListKind.WellGroup, Name = "Pilot" })).Id;
+
+        // Well 1 is under the office and the engineer; well 2 under the engineer only; well 3 is shut in.
+        var (one, oneC) = await AddWellAsync(b, "1", b.ActiveValues with { SuperintendentId = super, AreaOfficeId = office, EngineerId = engineer });
+        var (_, twoC) = await AddWellAsync(b, "2", new AssignmentValues(b.Active, b.Oil, b.Rod, b.Battery2Id, ForemanId: b.Foreman2Id, RouteId: b.Route2Id, EngineerId: engineer));
+        await AddWellAsync(b, "3", new AssignmentValues(b.ShutIn, b.Oil, b.Rod, b.Battery2Id, ForemanId: b.ForemanId, RouteId: b.Route2Id), leaseId: b.Lease2Id);
         await AddWellAsync(b, "9", new AssignmentValues(b.Active, b.Oil, b.Rod, battery3.Id), leaseId: lease3.Id);
 
         // Two completions in one well: the first on route A and battery 1, the second on no route and the far battery.
@@ -49,9 +55,13 @@ public class ScopeMatchesReferenceTests : AccessTestBase
             four, four.Wellbores.First().Id, null, new DateOnly(2024, 1, 1), new AssignmentValues(b.Active, b.Oil, b.Rod, battery3.Id));
         await GetRequiredService<IRepository<Completion, Guid>>().InsertAsync(second, autoSave: true);
 
+        // Wells 4 and 5 are in the well group; 5 has no completion, so only its group or its name can reach it.
+        four.WellGroupId = group;
+        await GetRequiredService<IRepository<Well, Guid>>().UpdateAsync(four, autoSave: true);
         var bare = await GetRequiredService<WellManager>().CreateAsync(b.LeaseId, "5", null);
+        bare.WellGroupId = group;
         await GetRequiredService<IRepository<Well, Guid>>().InsertAsync(bare, autoSave: true);
-        return new Field(b, op2.Id, lease3.Id, battery3.Id, super, one, oneC, twoC, bare);
+        return new Field(b, op2.Id, lease3.Id, battery3.Id, super, one, oneC, twoC, bare, office, engineer, group, four.Id);
     }
 
     private static IEnumerable<(string Name, AccessSelection Selection)> Selections(Field f)
@@ -71,12 +81,25 @@ public class ScopeMatchesReferenceTests : AccessTestBase
         yield return ("foreman 1", Limited((AccessKind.Foreman, b.ForemanId)));
         yield return ("foreman 2", Limited((AccessKind.Foreman, b.Foreman2Id)));
         yield return ("superintendent", Limited((AccessKind.Superintendent, f.SuperId)));
+        yield return ("area office", Limited((AccessKind.AreaOffice, f.OfficeId)));
+        yield return ("engineer", Limited((AccessKind.Engineer, f.EngineerId)));
+        yield return ("well group", Limited((AccessKind.WellGroup, f.GroupId)));
+        yield return ("status active", Limited((AccessKind.Status, b.Active)));
+        yield return ("status shut in", Limited((AccessKind.Status, b.ShutIn)));
+        yield return ("one well", Limited((AccessKind.Well, f.One.Id)));
+        yield return ("a well with no completion, and one that is no well", Limited((AccessKind.Well, f.Bare.Id), (AccessKind.Well, Guid.NewGuid())));
+        yield return ("engineer and a named well", Limited((AccessKind.Engineer, f.EngineerId), (AccessKind.Well, f.FourId)));
+        yield return ("status and route", Limited((AccessKind.Status, b.ShutIn), (AccessKind.Route, b.RouteId)));
         yield return ("someone unknown", Limited((AccessKind.Foreman, Guid.NewGuid()), (AccessKind.Route, Guid.NewGuid())));
         yield return ("lease and route", Limited((AccessKind.Lease, b.Lease2Id), (AccessKind.Route, b.RouteId)));
         yield return ("operator and battery", Limited((AccessKind.Operator, f.Operator2Id), (AccessKind.Battery, b.Battery2Id)));
         yield return ("everything", Limited(
             (AccessKind.Operator, b.OperatorId), (AccessKind.Lease, f.Lease3Id), (AccessKind.Route, b.Route2Id), (AccessKind.Battery, b.BatteryId),
             (AccessKind.Foreman, b.Foreman2Id), (AccessKind.Superintendent, f.SuperId)));
+        yield return ("every kind there is", Limited(
+            (AccessKind.Operator, f.Operator2Id), (AccessKind.Lease, b.Lease2Id), (AccessKind.Route, b.RouteId), (AccessKind.Battery, b.Battery2Id),
+            (AccessKind.Foreman, b.ForemanId), (AccessKind.Superintendent, f.SuperId), (AccessKind.AreaOffice, f.OfficeId),
+            (AccessKind.Engineer, f.EngineerId), (AccessKind.WellGroup, f.GroupId), (AccessKind.Status, b.ShutIn), (AccessKind.Well, f.Bare.Id)));
     }
 
     private async Task AllMatchAsync(Field f, string when)

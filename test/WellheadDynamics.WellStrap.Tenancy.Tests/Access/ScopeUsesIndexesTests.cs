@@ -134,4 +134,48 @@ public class ScopeUsesIndexesTests : AccessTestBase
             byLease.ShouldAllBe(x => !x.Text.Contains("\"RouteId\"") && !x.Text.Contains("\"ForemanId\"") && !x.Text.Contains("\"SuperintendentId\""));
         });
     }
+
+    /// <summary>
+    /// The ways added in stage 26. Area office, engineer and status are on the history and each has had
+    /// an index since the table was made; the well group is on the well, indexed with its link to the list.
+    /// </summary>
+    [Fact]
+    public async Task The_further_kinds_are_answered_from_indexes_too()
+    {
+        var tenant = await NewTenantAsync("scope-index-more");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var lists = GetRequiredService<IListsAppService>();
+            var office = (await lists.CreateItemAsync(new SaveListItemDto { Kind = ListKind.AreaOffice, Name = "North Office" })).Id;
+            var engineer = (await lists.CreateItemAsync(new SaveListItemDto { Kind = ListKind.Engineer, Name = "Ada Brandt" })).Id;
+            var group = (await lists.CreateItemAsync(new SaveListItemDto { Kind = ListKind.WellGroup, Name = "Pilot" })).Id;
+            var (one, _) = await AddWellAsync(b, "1", b.ActiveValues with { AreaOfficeId = office, EngineerId = engineer });
+            var (two, _) = await AddWellAsync(b, "2", new AssignmentValues(b.ShutIn, b.Oil, b.Rod, b.Battery2Id));
+            two.WellGroupId = group;
+            await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<Well, Guid>>().UpdateAsync(two, autoSave: true);
+
+            var all = Limited(
+                (AccessKind.AreaOffice, office), (AccessKind.Engineer, engineer), (AccessKind.Status, b.ShutIn),
+                (AccessKind.WellGroup, group), (AccessKind.Well, one.Id));
+            HashSet<Guid>? wells = null;
+            var commands = await RowsRead.Commands(async () => wells = await Scope.VisibleWellIdsAsync(all));
+            wells!.OrderBy(x => x).ShouldBe(new[] { one.Id, two.Id }.OrderBy(x => x));
+
+            var history = await PlanAsync(OfHistory(commands).First());
+            foreach (var column in new[] { "AreaOfficeId", "EngineerId", "StatusId" })
+            {
+                history.ShouldContain(step => step.Contains(IndexOn(column), StringComparison.Ordinal), $"{column}: {string.Join(" | ", history)}");
+            }
+
+            var ofWells = commands.Where(x => x.Text.Contains("FROM \"WsWells\"", StringComparison.Ordinal) && !x.Text.Contains("WsCompletionAssignments", StringComparison.Ordinal)).ToList();
+            ofWells.ShouldNotBeEmpty();
+            var plan = await PlanAsync(ofWells.First());
+            plan.ShouldContain(step => step.Contains("IX_WsWells_WellGroupId", StringComparison.Ordinal), string.Join(" | ", plan));
+            foreach (var steps in new[] { history, plan })
+            {
+                steps.ShouldNotContain(step => step.StartsWith("SCAN ", StringComparison.Ordinal), string.Join(" | ", steps));
+            }
+        });
+    }
 }
