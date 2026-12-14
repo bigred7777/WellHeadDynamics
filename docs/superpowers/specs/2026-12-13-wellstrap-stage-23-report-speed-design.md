@@ -167,3 +167,14 @@ list's first page (8.5 s here, 0.76 s on SQL Server) was not touched.
 **Not known:** the figure on SQL Server. The owner's run of the check
 gives it, with the report's two parts timed apart.
 
+### The owner's run on SQL Server 2019, 30,000 wells
+
+| Nearly every well | Before stage 23 | After |
+|---|---|---|
+| The well list report | 133.4 s | 14.9 s |
+| of which reading | not timed | 5.9 s |
+| of which building rows | not timed | 0.3 s |
+| The well list, first page | 0.76 s | 0.71 s |
+
+About 8.6 s of the 14.9 s was in neither part. Stage 25 found it.
+

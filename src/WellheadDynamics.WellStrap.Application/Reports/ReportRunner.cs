@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.DependencyInjection;
@@ -37,14 +38,17 @@ public class ReportRunner : ITransientDependency
     private readonly AccessScope _scope;
     private readonly ReportWorld _world;
     private readonly TenantClock _tenantClock;
+    private readonly IEntityChangeTrackingProvider _tracking;
 
-    public ReportRunner(IEnumerable<Report> reports, IPermissionChecker permissions, AccessScope scope, ReportWorld world, TenantClock tenantClock)
+    public ReportRunner(IEnumerable<Report> reports, IPermissionChecker permissions, AccessScope scope, ReportWorld world, TenantClock tenantClock,
+        IEntityChangeTrackingProvider tracking)
     {
         _reports = reports;
         _permissions = permissions;
         _scope = scope;
         _world = world;
         _tenantClock = tenantClock;
+        _tracking = tracking;
     }
 
     public static ReportInfoDto Describe(Report report) => new()
@@ -163,7 +167,15 @@ public class ReportRunner : ITransientDependency
         }
 
         var context = new ReportContext(_world, filters, from, to, today, option);
-        var rows = await report.RunAsync(context);
+
+        // A report changes nothing, so nothing it reads is put under watch for changes: not what it
+        // reads itself, and not what the readers it calls read for it.
+        IReadOnlyList<ReportRow> rows;
+        using (_tracking.Change(false))
+        {
+            rows = await report.RunAsync(context);
+        }
+
         return new Run(report, rows, Words(report, filters, dates, from, to, option, context.About), dates, from, to, context.Sheet, context.GroupLabel, context.Notes);
     }
 

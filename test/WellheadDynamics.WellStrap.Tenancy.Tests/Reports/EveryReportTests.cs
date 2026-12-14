@@ -168,6 +168,53 @@ public class EveryReportTests : ReportTestBase
         });
     }
 
+    /// <summary>
+    /// Records read in the ordinary way are kept under watch in case they are changed, and when the
+    /// request ends every one of them is looked through for changes to save and to audit. A report
+    /// changes nothing, so on a large tenant that look cost more than the report. A report's reading
+    /// is therefore not put under watch at all.
+    /// </summary>
+    [Fact]
+    public async Task Running_a_report_leaves_nothing_it_read_under_watch()
+    {
+        var tenant = await NewTenantAsync("every-report-untracked");
+        World? world = null;
+        var routeOne = Guid.NewGuid();
+        await InTenantAsync(tenant, async () =>
+        {
+            world = await SeedEverythingAsync();
+            await LimitAsync(routeOne, (AccessKind.Route, world.Basics.RouteId));
+        });
+
+        var problems = new List<string>();
+        foreach (var user in new Guid?[] { null, routeOne })
+        {
+            // A unit of work of its own, so nothing the seeding saved is still under watch.
+            await InTenantAsync(tenant, async () =>
+            {
+                async Task RunAllAsync()
+                {
+                    var db = await GetRequiredService<Volo.Abp.EntityFrameworkCore.IDbContextProvider<WellheadDynamics.WellStrap.EntityFrameworkCore.WellStrapDbContext>>().GetDbContextAsync();
+                    await GetRequiredService<AccessScope>().VisibleWellIdsAsync();
+                    foreach (var report in All.OrderBy(x => x.Key))
+                    {
+                        var before = db.ChangeTracker.Entries().Count();
+                        var rows = (await RowsAsync(report, world!)).Rows;
+                        var added = db.ChangeTracker.Entries().Count() - before;
+                        if (added != 0)
+                        {
+                            problems.Add($"{report.Key} ({(user == null ? "unlimited" : "limited")}): {added} records left under watch for {rows.Count} rows");
+                        }
+                    }
+                }
+
+                await (user == null ? RunAllAsync() : AsUserAsync(user.Value, RunAllAsync));
+            });
+        }
+
+        problems.ShouldBeEmpty(string.Join(Environment.NewLine, problems));
+    }
+
     [Fact]
     public void Report_keys_are_unique_and_plainly_written()
     {
