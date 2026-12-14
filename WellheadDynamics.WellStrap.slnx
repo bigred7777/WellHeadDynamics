@@ -13,6 +13,7 @@
         <Project Path="src/WellheadDynamics.WellStrap.HttpApi.Host/WellheadDynamics.WellStrap.HttpApi.Host.csproj" />
         <Project Path="src/WellheadDynamics.WellStrap.DbMigrator/WellheadDynamics.WellStrap.DbMigrator.csproj" />
         <Project Path="src/WellheadDynamics.WellStrap.ServiceDefaults/WellheadDynamics.WellStrap.ServiceDefaults.csproj" />
+        <Project Path="src/WellheadDynamics.WellStrap.AppHost/WellheadDynamics.WellStrap.AppHost.csproj" />
     </Folder>
     <Folder Name="/test/">
         <Project Path="test/WellheadDynamics.WellStrap.Application.Tests/WellheadDynamics.WellStrap.Application.Tests.csproj" />
@@ -22,6 +23,7 @@
         <Project Path="test/WellheadDynamics.WellStrap.Tenancy.Tests/WellheadDynamics.WellStrap.Tenancy.Tests.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.HttpApi.Host.Tests/WellheadDynamics.WellStrap.HttpApi.Host.Tests.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.SqlServer.Check/WellheadDynamics.WellStrap.SqlServer.Check.csproj" />
+        <Project Path="test/WellheadDynamics.WellStrap.AppHost.Tests/WellheadDynamics.WellStrap.AppHost.Tests.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp.csproj" />
     </Folder>
 </Solution>
