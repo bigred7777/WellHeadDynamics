@@ -78,6 +78,21 @@ that is not served to anyone, and set `AuthServer__CertificatePath` and
 
 When the certificate is renewed, everyone signs in again.
 
+**If the file "could not be opened".** The message repeats what the system
+said, and there are two different causes:
+
+- *About a password:* the passphrase in the settings is not the one the
+  file was made with. In a JSON settings file a backslash or a double
+  quote inside the passphrase must be written with a backslash before it.
+  To check the file and passphrase on your own machine, run
+  `Get-PfxCertificate -FilePath signin.pfx` and type the passphrase.
+- *About a file not found, or access denied,* when the file is plainly
+  there: Windows has nowhere to keep the certificate's private key for
+  the site. This happens on shared hosting, where a site often runs with
+  no user profile. The site tries three ways of opening the file, the
+  first two of which need no profile; if all three fail, ask the host to
+  turn on "Load User Profile" for the site's application pool.
+
 ## What a refusal looks like
 
     The site will not start outside development with these settings:

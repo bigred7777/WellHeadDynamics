@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -29,14 +30,15 @@ public static class SignInCertificate
         Load(configuration, contentRoot, DateTimeOffset.UtcNow);
 
     public static X509Certificate2 Load(
-        IConfiguration configuration, string contentRoot, DateTimeOffset now, Func<string, X509Certificate2?>? fromStore = null)
+        IConfiguration configuration, string contentRoot, DateTimeOffset now, Func<string, X509Certificate2?>? fromStore = null,
+        Func<string, string?, X509KeyStorageFlags, X509Certificate2>? open = null)
     {
         var thumbprint = Clean(configuration[ProductionSettings.CertificateThumbprint]);
         var certificate = thumbprint.Length > 0
             ? (fromStore ?? FromCurrentUserStore)(thumbprint) ?? throw new InvalidOperationException(
                 $"No certificate with the thumbprint in {ProductionSettings.CertificateThumbprint} is in the current user's certificate store. "
                 + "On Azure App Service, upload the certificate to the app and set the application setting WEBSITE_LOAD_CERTIFICATES to its thumbprint.")
-            : FromFile(configuration, contentRoot);
+            : FromFile(configuration, contentRoot, open ?? ((file, passPhrase, way) => X509CertificateLoader.LoadPkcs12FromFile(file, passPhrase, way)));
 
         var from = $"The sign-in certificate ({(thumbprint.Length > 0 ? ProductionSettings.CertificateThumbprint : ProductionSettings.CertificatePath)})";
         if (!certificate.HasPrivateKey)
@@ -68,7 +70,19 @@ public static class SignInCertificate
         return store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint, validOnly: false).FirstOrDefault();
     }
 
-    private static X509Certificate2 FromFile(IConfiguration configuration, string contentRoot)
+    /// <summary>
+    /// The ways of opening the file, in the order tried. Windows has to put the private key somewhere
+    /// while the certificate is in use. Its usual place is the user's profile, and a site on shared
+    /// hosting often has none, which fails with an error that reads like a missing file. So the key
+    /// is first kept in memory only, then in the machine's store, and the usual way comes last.
+    /// </summary>
+    private static readonly X509KeyStorageFlags[] WaysToOpen =
+    {
+        X509KeyStorageFlags.EphemeralKeySet, X509KeyStorageFlags.MachineKeySet, X509KeyStorageFlags.DefaultKeySet
+    };
+
+    private static X509Certificate2 FromFile(
+        IConfiguration configuration, string contentRoot, Func<string, string?, X509KeyStorageFlags, X509Certificate2> open)
     {
         var given = configuration[ProductionSettings.CertificatePath];
         var path = Path.GetFullPath(string.IsNullOrWhiteSpace(given) ? DefaultFile : given.Trim(), contentRoot);
@@ -78,14 +92,33 @@ public static class SignInCertificate
                 $"The sign-in certificate file was not found: {path}. Set {ProductionSettings.CertificateThumbprint}, or {ProductionSettings.CertificatePath} to where the file is.");
         }
 
-        try
+        var passPhrase = configuration[ProductionSettings.CertificatePassPhrase];
+        var reasons = new List<string>();
+        foreach (var way in WaysToOpen)
         {
-            return X509CertificateLoader.LoadPkcs12FromFile(path, configuration[ProductionSettings.CertificatePassPhrase]);
+            try
+            {
+                return open(path, passPhrase, way);
+            }
+            catch (Exception refused) when (refused is CryptographicException or PlatformNotSupportedException)
+            {
+                // Not every system offers every way (one has no in-memory keys at all); the next is tried.
+                // What the system said, which tells a wrong passphrase from a host that cannot hold
+                // the key. It is the system's own sentence and never holds the passphrase; one that
+                // somehow did is not repeated.
+                var said = refused.Message.Trim();
+                if (said.Length > 0 && !reasons.Contains(said) && (string.IsNullOrEmpty(passPhrase) || !said.Contains(passPhrase)))
+                {
+                    reasons.Add(said);
+                }
+            }
         }
-        catch (CryptographicException)
-        {
-            throw new InvalidOperationException(
-                $"The sign-in certificate file {path} could not be opened. Check that {ProductionSettings.CertificatePassPhrase} is the passphrase it was made with.");
-        }
+
+        throw new InvalidOperationException(
+            $"The sign-in certificate file {path} could not be opened. The system said: {string.Join(" / ", reasons)} "
+            + $"If that is about a password, check that {ProductionSettings.CertificatePassPhrase} is the passphrase the file was made with "
+            + "(in a JSON settings file a backslash or a double quote in it must be written with a backslash before it). "
+            + "If it is about a file not found or access denied, the host cannot hold the certificate's private key for this site: "
+            + "ask the host to turn on Load User Profile for the site's application pool.");
     }
 }
