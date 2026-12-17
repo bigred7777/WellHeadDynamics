@@ -40,11 +40,10 @@ About the administrator's password:
   when the administrator already exists. Supply it each time.
 - It may not be the password printed in the first-run guide.
 
-Other settings that will need changing on a real site, not checked at
-start-up: `App:TenantDomainFormat` (for example `{0}.app.your-domain`),
-and the sign-in client's address, `OpenIddict:Applications:WellStrap_React:RootUrl`,
-which the upgrade command writes into the database. The deployment guide
-covers them.
+One other setting will need changing on a real site and is not checked at
+start-up: `App:TenantDomainFormat` (for example `{0}.app.your-domain`).
+The web app's sign-in address needs no setting of its own; see "The web
+app's sign-in address" below.
 
 ## The sign-in certificate
 
@@ -118,6 +117,20 @@ store", "has no private key", "expired on …", "could not be opened".
 The site and the upgrade command each write a file a day,
 `Logs/logs-YYYYMMDD.txt`, and keep fourteen. Both also write to the
 console, which is what App Service's log stream shows.
+
+## The web app's sign-in address
+
+The database keeps the address the web app may sign in from. Each time
+the site starts it compares that with its own address (`App:SelfUrl`) and
+corrects the database when they differ, writing a warning to the log when
+it does. So a database first made on another machine needs no extra step,
+and moving the site to a new address needs only the new `App:SelfUrl`.
+
+The site only corrects an entry that exists. Making it is still the
+upgrade command's work, the first time a database is set up.
+
+Tenant addresses are not listed in the database; they are matched by
+`App:TenantDomainFormat`, for example `{0}.app.example.com`.
 
 ## Plain http visitors
 
