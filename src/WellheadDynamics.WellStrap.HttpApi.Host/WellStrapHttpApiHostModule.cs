@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
@@ -326,6 +327,13 @@ public class WellStrapHttpApiHostModule : AbpModule
         context.Services.AddWellStrapHealthChecks();
     }
 
+
+    /// <summary>After every module has started, so the database is there when this looks at it.</summary>
+    public override async Task OnPostApplicationInitializationAsync(ApplicationInitializationContext context)
+    {
+        await base.OnPostApplicationInitializationAsync(context);
+        await SignInAddressAtStartup.RunAsync(context.ServiceProvider);
+    }
 
     public override void OnApplicationInitialization(ApplicationInitializationContext context)
     {
