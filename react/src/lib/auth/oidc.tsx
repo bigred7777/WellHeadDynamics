@@ -1,5 +1,5 @@
 import { WebStorageStateStore } from 'oidc-client-ts'
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AuthProvider, useAuth, type AuthProviderProps } from 'react-oidc-context'
 import { setAccessTokenSource } from '@/lib/api/client'
 import { SessionContext, type Session } from './session'
@@ -31,6 +31,7 @@ export const oidcConfig: AuthProviderProps = {
 function SessionBridge({ children }: { children: ReactNode }) {
   const auth = useAuth()
   const accessToken = auth.user?.access_token
+  const [signInFailed, setSignInFailed] = useState(false)
 
   useEffect(() => {
     setAccessTokenSource(() => accessToken)
@@ -44,10 +45,15 @@ function SessionBridge({ children }: { children: ReactNode }) {
     () => ({
       isLoading: auth.isLoading || auth.activeNavigator !== undefined,
       isAuthenticated: auth.isAuthenticated,
-      signIn: () => void auth.signinRedirect(),
+      signInFailed,
+      signIn: () =>
+        void auth.signinRedirect().then(
+          () => setSignInFailed(false),
+          () => setSignInFailed(true),
+        ),
       signOut: () => void auth.signoutRedirect(),
     }),
-    [auth],
+    [auth, signInFailed],
   )
 
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>

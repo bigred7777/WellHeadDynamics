@@ -5,6 +5,8 @@ export interface Session {
   /** True while a previous sign-in is being restored or a sign-in is completing. */
   isLoading: boolean
   isAuthenticated: boolean
+  /** True when the last try to reach the sign-in page failed, so nothing keeps trying on its own. */
+  signInFailed: boolean
   /** Sends the browser to the sign-in page. */
   signIn: () => void
   signOut: () => void
