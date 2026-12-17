@@ -115,6 +115,13 @@ public class WellStrapHttpApiHostModule : AbpModule
         var configuration = context.Services.GetConfiguration();
         var hostingEnvironment = context.Services.GetHostingEnvironment();
 
+        var keysFolder = CookieKeys.FolderFor(configuration, hostingEnvironment.EnvironmentName, hostingEnvironment.ContentRootPath);
+        if (keysFolder != null)
+        {
+            using var said = new Serilog.Extensions.Logging.SerilogLoggerFactory(Serilog.Log.Logger);
+            CookieKeys.Keep(context.Services, keysFolder, said.CreateLogger(typeof(CookieKeys).FullName!));
+        }
+
         if (ProductionSwitches.ShowsPersonalDetails(configuration, hostingEnvironment.EnvironmentName))
         {
             Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;

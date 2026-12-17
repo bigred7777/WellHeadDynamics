@@ -287,3 +287,5 @@ tempkey.jwk
 react/node_modules/
 .superpowers/
 /src/WellheadDynamics.WellStrap.HttpApi.Host/appsettings.Production.json
+# The keys that seal sign-in cookies, when a site is run from the source folder outside development.
+/src/WellheadDynamics.WellStrap.HttpApi.Host/keys/

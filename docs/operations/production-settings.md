@@ -136,6 +136,24 @@ example, the one address covers both. When they hang from another, as on
 a developer's machine (`localhost` for the site, `{0}.dev.localhost` for
 tenants), the site lists that parent address too.
 
+## The keys for sign-in cookies
+
+The site seals sign-in cookies and form tokens with keys it makes itself.
+Outside development it keeps them in a folder named `keys` beside the
+site's files, so a restart does not sign everyone out or refuse a form
+already on someone's screen. `App:KeysFolder` moves the folder; a path
+that is not given in full is taken from the site's folder.
+
+- The site must be able to write to the folder. If it cannot, it says so
+  in the log at start-up and carries on with keys that last only until
+  the next restart.
+- The key files are not encrypted. Anyone who can read the site's
+  settings file can read them, and no one else should be able to. The
+  folder is outside what the site serves to browsers.
+- Deleting the folder, or deploying in a way that removes files not in
+  the new build, signs everyone out once. Nothing else is lost.
+- More than one server running the same site must share the folder.
+
 ## Plain http visitors
 
 When `App:SelfUrl` begins with `https://`, the site sends anyone who
