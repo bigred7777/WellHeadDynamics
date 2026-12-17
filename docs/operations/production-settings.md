@@ -129,8 +129,12 @@ and moving the site to a new address needs only the new `App:SelfUrl`.
 The site only corrects an entry that exists. Making it is still the
 upgrade command's work, the first time a database is set up.
 
-Tenant addresses are not listed in the database; they are matched by
-`App:TenantDomainFormat`, for example `{0}.app.example.com`.
+A tenant's address is accepted when it fits `App:TenantDomainFormat`
+(for example `{0}.app.example.com`) and is a subdomain of an address the
+database lists. When tenants hang from the site's own address, as in that
+example, the one address covers both. When they hang from another, as on
+a developer's machine (`localhost` for the site, `{0}.dev.localhost` for
+tenants), the site lists that parent address too.
 
 ## Plain http visitors
 

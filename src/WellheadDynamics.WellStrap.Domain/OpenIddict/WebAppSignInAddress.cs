@@ -56,15 +56,16 @@ public class WebAppSignInAddress : ITransientDependency
     }
 
     /// <summary>
-    /// Makes the web app's addresses those of the site at <paramref name="siteUrl"/>. Says whether
+    /// Makes the web app's addresses those of the site at <paramref name="siteUrl"/>, and of the
+    /// tenants' parent address when that is another (see <see cref="Roots"/>). Says whether
     /// anything was changed. A database with no entry for the web app is left alone: making the
     /// entry is the upgrade command's work.
     /// </summary>
-    public virtual async Task<bool> CorrectAsync(string siteUrl, string clientId = ClientId)
+    public virtual async Task<bool> CorrectAsync(string siteUrl, string? tenantDomainFormat = null, string clientId = ClientId)
     {
-        var root = siteUrl.Trim().TrimEnd('/');
-        var callback = $"{root}/app/auth/callback";
-        var home = $"{root}/app/";
+        var roots = Roots(siteUrl, tenantDomainFormat);
+        var callbacks = roots.Select(root => $"{root}/app/auth/callback").ToList();
+        var homes = roots.Select(root => $"{root}/app/").ToList();
 
         using (_currentTenant.Change(null))
         using (var work = _unitOfWork.Begin(requiresNew: true))
@@ -77,18 +78,18 @@ public class WebAppSignInAddress : ITransientDependency
 
             var held = new AbpApplicationDescriptor();
             await _applications.PopulateAsync(held, application);
-            if (held.RedirectUris.Select(Text).SequenceEqual(new[] { callback })
-                && held.PostLogoutRedirectUris.Select(Text).SequenceEqual(new[] { home })
-                && held.ClientUri == home)
+            if (held.RedirectUris.Select(Text).SequenceEqual(callbacks)
+                && held.PostLogoutRedirectUris.Select(Text).SequenceEqual(homes)
+                && held.ClientUri == homes[0])
             {
                 return false;
             }
 
             held.RedirectUris.Clear();
-            held.RedirectUris.Add(new Uri(callback));
+            held.RedirectUris.UnionWith(callbacks.Select(address => new Uri(address)));
             held.PostLogoutRedirectUris.Clear();
-            held.PostLogoutRedirectUris.Add(new Uri(home));
-            held.ClientUri = home;
+            held.PostLogoutRedirectUris.UnionWith(homes.Select(address => new Uri(address)));
+            held.ClientUri = homes[0];
             await _applications.UpdateAsync(application, held);
             await work.CompleteAsync();
             return true;
@@ -96,4 +97,24 @@ public class WebAppSignInAddress : ITransientDependency
     }
 
     private static string Text(Uri address) => address.OriginalString;
+
+    /// <summary>
+    /// The addresses to list: the site's own, and the address tenants' addresses hang from when
+    /// that is another one. The sign-in server accepts a tenant's address only as a subdomain of an
+    /// address listed here, so a site at localhost with tenants at name.dev.localhost lists both.
+    /// </summary>
+    public static IReadOnlyList<string> Roots(string siteUrl, string? tenantDomainFormat)
+    {
+        var roots = new List<string> { siteUrl.Trim().TrimEnd('/') };
+        var format = tenantDomainFormat?.Trim();
+        if (!string.IsNullOrEmpty(format) && format.Contains("{0}.")
+            && Uri.TryCreate("https://" + format.Replace("{0}.", ""), UriKind.Absolute, out var parent)
+            && Uri.TryCreate(roots[0], UriKind.Absolute, out var site)
+            && Uri.Compare(parent, site, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) != 0)
+        {
+            roots.Add(parent.GetLeftPart(UriPartial.Authority));
+        }
+
+        return roots;
+    }
 }

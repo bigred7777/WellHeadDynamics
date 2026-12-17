@@ -85,4 +85,17 @@ public class WebAppSignInAddressTests : WellStrapHostTestBase
         await SignInAddressAtStartup.RunAsync(Factory.Services, settings);
         (await StartSignInFromAsync(TestSettings.ProductDomain)).ShouldBe(HttpStatusCode.Redirect);
     }
+
+    [Theory]
+    [InlineData("https://app.example.test", "{0}.app.example.test", "https://app.example.test")]
+    [InlineData("https://app.example.test/", " {0}.app.example.test ", "https://app.example.test")]
+    [InlineData("https://app.example.test", null, "https://app.example.test")]
+    [InlineData("https://app.example.test", "", "https://app.example.test")]
+    [InlineData("https://app.example.test", "no placeholder here", "https://app.example.test")]
+    [InlineData("https://localhost:44355", "{0}.dev.localhost:44355", "https://localhost:44355|https://dev.localhost:44355")]
+    [InlineData("https://example.test", "{0}.tenants.example.test", "https://example.test|https://tenants.example.test")]
+    public void The_addresses_listed_are_the_sites_own_and_the_tenants_parent_when_that_is_another(string site, string? format, string roots)
+    {
+        WebAppSignInAddress.Roots(site, format).ShouldBe(roots.Split('|'));
+    }
 }

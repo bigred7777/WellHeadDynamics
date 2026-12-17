@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using OpenIddict.Abstractions;
@@ -97,7 +98,13 @@ public class OpenIddictDataSeedContributor : OpenIddictDataSeedContributorBase, 
         var reactClientId = configurationSection["WellStrap_React:ClientId"];
         if (!reactClientId.IsNullOrWhiteSpace())
         {
-            var reactRootUrl = configurationSection["WellStrap_React:RootUrl"]?.TrimEnd('/');
+            // Inside the site (making a tenant runs this too) the address is the site's own, so this
+            // writes what the site wrote when it started. The upgrade command has no address of its
+            // own and writes the one it is given; the site corrects that when it next starts.
+            var siteUrl = Configuration["App:SelfUrl"];
+            var reactRoots = WebAppSignInAddress.Roots(
+                !siteUrl.IsNullOrWhiteSpace() ? siteUrl! : configurationSection["WellStrap_React:RootUrl"] ?? "",
+                Configuration["App:TenantDomainFormat"]);
 
             await CreateOrUpdateApplicationAsync(
                 applicationType: OpenIddictConstants.ApplicationTypes.Web,
@@ -112,9 +119,9 @@ public class OpenIddictDataSeedContributor : OpenIddictDataSeedContributorBase, 
                     OpenIddictConstants.GrantTypes.RefreshToken
                 },
                 scopes: commonScopes,
-                redirectUris: new List<string> { $"{reactRootUrl}/app/auth/callback" },
-                postLogoutRedirectUris: new List<string> { $"{reactRootUrl}/app/" },
-                clientUri: $"{reactRootUrl}/app/"
+                redirectUris: reactRoots.Select(root => $"{root}/app/auth/callback").ToList(),
+                postLogoutRedirectUris: reactRoots.Select(root => $"{root}/app/").ToList(),
+                clientUri: $"{reactRoots[0]}/app/"
             );
         }
 

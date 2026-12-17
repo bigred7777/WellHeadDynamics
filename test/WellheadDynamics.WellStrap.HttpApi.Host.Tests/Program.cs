@@ -16,6 +16,10 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 });
 builder.Host.UseAutofac();
 builder.Configuration.AddInMemoryCollection(TestSettings.Values);
+if (TestSettings.Override.Value is { } laidOver)
+{
+    builder.Configuration.AddInMemoryCollection(laidOver);
+}
 await builder.AddApplicationAsync<WellStrapHostTestModule>();
 var app = builder.Build();
 await app.InitializeApplicationAsync();
