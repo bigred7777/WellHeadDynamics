@@ -2,7 +2,7 @@
 # yarn lockfile v1
 
 
-"@abp/aspnetcore.mvc.ui.theme.basic@~11.0.0":
+"@abp/aspnetcore.mvc.ui.theme.basic@~11.0.1":
   version "11.0.1"
   resolved "https://registry.yarnpkg.com/@abp/aspnetcore.mvc.ui.theme.basic/-/aspnetcore.mvc.ui.theme.basic-11.0.1.tgz#70aae52befaaada216d55966e87be771182a1a13"
   integrity sha512-WtZvGUCrzMxB1igdl/zKqcP9PUwysNM7wmyktbqmgRDfU2/9iVAAT4tMhHz4BkfSf0cxU3B5EFQGfTHX43t/2w==
