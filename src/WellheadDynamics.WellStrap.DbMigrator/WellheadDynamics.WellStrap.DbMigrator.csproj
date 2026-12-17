@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.Autofac" Version="11.0.0" />
+    <PackageReference Include="Volo.Abp.Autofac" Version="11.0.1" />
     <ProjectReference Include="..\WellheadDynamics.WellStrap.EntityFrameworkCore\WellheadDynamics.WellStrap.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\WellheadDynamics.WellStrap.Application.Contracts\WellheadDynamics.WellStrap.Application.Contracts.csproj" />
   </ItemGroup>
