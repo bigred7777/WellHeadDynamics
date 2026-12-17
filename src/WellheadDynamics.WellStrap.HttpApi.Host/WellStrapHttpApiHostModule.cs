@@ -334,6 +334,26 @@ public class WellStrapHttpApiHostModule : AbpModule
 
         app.UseForwardedHeaders();
 
+        var configuration = context.GetConfiguration();
+        if (HttpsOnly.IsOn(configuration, env.EnvironmentName))
+        {
+            var selfUrl = configuration["App:SelfUrl"]!;
+            app.Use(async (http, next) =>
+            {
+                var request = http.Request;
+                var to = HttpsOnly.RedirectFor(
+                    request.IsHttps, request.Host.Host, request.PathBase + request.Path, request.QueryString.Value ?? "", selfUrl);
+                if (to == null)
+                {
+                    await next();
+                    return;
+                }
+
+                // 307 keeps the method and body, and is not remembered by browsers if the setting changes.
+                http.Response.Redirect(to, permanent: false, preserveMethod: true);
+            });
+        }
+
         if (env.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();

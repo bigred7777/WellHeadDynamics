@@ -20,7 +20,7 @@ export interface TestOptions {
   /** The current tenant. Default: the host side (no tenant). */
   tenant?: { name: string; isAvailable: boolean }
   /** The sign-in state. Default: signed in. */
-  auth?: { isAuthenticated: boolean; isLoading?: boolean; signIn?: () => void; signOut?: () => void }
+  auth?: { isAuthenticated: boolean; isLoading?: boolean; signInFailed?: boolean; signIn?: () => void; signOut?: () => void }
   /** The address the app starts at. Default: "/". */
   route?: string
   /** The tenant's time zone, as the server names it. Default: none, so today is the device's. */
@@ -42,6 +42,7 @@ function buildSession(options: TestOptions): Session {
   return {
     isLoading: options.auth?.isLoading ?? false,
     isAuthenticated: options.auth?.isAuthenticated ?? true,
+    signInFailed: options.auth?.signInFailed ?? false,
     signIn: options.auth?.signIn ?? vi.fn(),
     signOut: options.auth?.signOut ?? vi.fn(),
   }

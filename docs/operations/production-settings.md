@@ -119,6 +119,18 @@ The site and the upgrade command each write a file a day,
 `Logs/logs-YYYYMMDD.txt`, and keep fourteen. Both also write to the
 console, which is what App Service's log stream shows.
 
+## Plain http visitors
+
+When `App:SelfUrl` begins with `https://`, the site sends anyone who
+arrives over plain http to the same address over https. Sign-in only
+answers over https, so the web app opened over http could never sign
+anyone in. The site's own health question (`/health-status`) is let
+through, because the site asks it of itself over http.
+
+Set `App:RedirectHttpToHttps` to `false` only when something in front of
+the site already does this and passes requests on as http; otherwise the
+two would send a visitor round in a circle.
+
 ## Running the upgrade command in production
 
 Publish it and run the published program, with the settings above in its
