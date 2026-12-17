@@ -286,3 +286,4 @@ tempkey.jwk
 **/wwwroot/app/
 react/node_modules/
 .superpowers/
+/src/WellheadDynamics.WellStrap.HttpApi.Host/appsettings.Production.json
