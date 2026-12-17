@@ -9,7 +9,7 @@ namespace WellheadDynamics.WellStrap.Security;
 
 /// <summary>
 /// When the site starts it makes sure the database lets the web app sign in from the site's own
-/// address (App:SelfUrl). Without this, a site put on a server with a database made elsewhere
+/// address (App:SelfUrl), and from tenants' addresses (App:TenantDomainFormat). Without this, a site put on a server with a database made elsewhere
 /// refuses its own web app until someone runs the upgrade command with the right address.
 /// </summary>
 public static class SignInAddressAtStartup
@@ -18,7 +18,8 @@ public static class SignInAddressAtStartup
     {
         using var scope = services.CreateScope();
         var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(SignInAddressAtStartup));
-        var selfUrl = (configuration ?? scope.ServiceProvider.GetRequiredService<IConfiguration>())["App:SelfUrl"];
+        var settings = configuration ?? scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        var selfUrl = settings["App:SelfUrl"];
         if (!Uri.TryCreate(selfUrl?.Trim(), UriKind.Absolute, out var site) || (site.Scheme != Uri.UriSchemeHttps && site.Scheme != Uri.UriSchemeHttp))
         {
             return;
@@ -26,7 +27,7 @@ public static class SignInAddressAtStartup
 
         try
         {
-            if (await scope.ServiceProvider.GetRequiredService<WebAppSignInAddress>().CorrectAsync(selfUrl!))
+            if (await scope.ServiceProvider.GetRequiredService<WebAppSignInAddress>().CorrectAsync(selfUrl!, settings["App:TenantDomainFormat"]))
             {
                 log.LogWarning(
                     "The database listed another address for the web app's sign-in. It now lists this site's own, {SelfUrl}.", selfUrl!.Trim());
