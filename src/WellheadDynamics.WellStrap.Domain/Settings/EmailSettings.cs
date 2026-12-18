@@ -14,7 +14,10 @@ public enum EmailProvider
     SendGrid,
 
     /// <summary>Any mail server.</summary>
-    Smtp
+    Smtp,
+
+    /// <summary>Nothing is sent: the message is written to the site's log. For a developer's machine only.</summary>
+    Log
 }
 
 public enum EmailSecurity
@@ -37,7 +40,8 @@ public sealed record SmtpSettings(string? Host, int Port, EmailSecurity Security
 }
 
 /// <summary>
-/// How the site sends mail, read from its settings. Mail is set up when a provider is named; the
+/// How the site sends mail, read from its settings. Mail is set up when a provider is named (on a
+/// developer's machine that is Log, which sends nothing and writes the message to the log); the
 /// from line is the site's whichever provider that is. No provider at all is not a fault: the site
 /// then sends nothing and says so. A provider half given is one, and stops the site starting
 /// outside development (see <see cref="ProductionSettings"/>).
@@ -91,6 +95,13 @@ public sealed record EmailSettings(EmailProvider Provider, string? FromAddress, 
         if (!TryProvider(named, out var provider))
         {
             problems.Add($"{ProviderSetting} must be SendGrid (the mail service's web API) or Smtp (a mail server). Leave it out to send no mail.");
+            return problems;
+        }
+
+        if (provider == EmailProvider.Log)
+        {
+            // These are the problems that stop a site outside development, and this is one.
+            problems.Add($"{ProviderSetting} is Log, which writes each message and its link to the site's log and is for development only. Use SendGrid or Smtp, or leave it out to send no mail.");
             return problems;
         }
 
@@ -166,6 +177,12 @@ public sealed record EmailSettings(EmailProvider Provider, string? FromAddress, 
         if (string.Equals(word, nameof(EmailProvider.Smtp), StringComparison.OrdinalIgnoreCase))
         {
             provider = EmailProvider.Smtp;
+            return true;
+        }
+
+        if (string.Equals(word, nameof(EmailProvider.Log), StringComparison.OrdinalIgnoreCase))
+        {
+            provider = EmailProvider.Log;
             return true;
         }
 

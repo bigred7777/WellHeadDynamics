@@ -30,7 +30,7 @@ public class EmailAppServiceTests : WellStrapTenancyTestBase
 
     private sealed class Stage : MailProviders
     {
-        public Stage() : base(new ConfigurationBuilder().Build())
+        public Stage() : base(new ConfigurationBuilder().Build(), Microsoft.Extensions.Logging.Abstractions.NullLogger<MailProviders>.Instance)
         {
         }
 
@@ -109,6 +109,19 @@ public class EmailAppServiceTests : WellStrapTenancyTestBase
         status.From.ShouldBe("Caprock mail <no-reply@example.com>");
         status.SendsPasswordInTheClear.ShouldBeFalse();
         JsonSerializer.Serialize(status).ShouldNotContain(Password);
+    }
+
+    [Fact]
+    public async Task Shows_when_mail_only_goes_to_the_log()
+    {
+        Mail.Given = Nothing with { Provider = EmailProvider.Log };
+
+        var status = await Service.GetAsync();
+
+        status.IsSetUp.ShouldBeTrue();
+        status.Provider.ShouldBe("Log");
+        status.From.ShouldBeNull();
+        status.Server.ShouldBeNull();
     }
 
     [Fact]

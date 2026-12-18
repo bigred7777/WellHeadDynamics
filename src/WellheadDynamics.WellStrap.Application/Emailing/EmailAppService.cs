@@ -36,6 +36,11 @@ public class EmailAppService : WellStrapAppService, IEmailAppService
         }
 
         status.Provider = settings.Provider.ToString();
+        if (settings.Provider == EmailProvider.Log)
+        {
+            return Task.FromResult(status);
+        }
+
         status.From = $"{settings.FromName} <{settings.FromAddress}>";
         if (settings.Provider == EmailProvider.SendGrid)
         {

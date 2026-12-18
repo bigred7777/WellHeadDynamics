@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -7,26 +6,23 @@ using System.Net.Mime;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Volo.Abp;
 using Volo.Abp.Emailing;
 
 namespace WellheadDynamics.WellStrap.Emailing;
 
 /// <summary>
-/// The site's mail sender. With a provider set it sends through that. With none it sends nothing:
-/// in development the message is written to the log so a developer can follow a link in it;
-/// anywhere else only the fact is written, with no part of the message.
+/// The site's mail sender. With a provider set it sends through that. With none it sends nothing
+/// and writes only that fact to the log, with no part of the message. (A developer who wants to
+/// read a message sets the provider that writes it to the log.)
 /// </summary>
 public class WellStrapEmailSender : IEmailSender
 {
     private readonly MailProviders _providers;
-    private readonly IAbpHostEnvironment _environment;
     private readonly ILogger<WellStrapEmailSender> _log;
 
-    public WellStrapEmailSender(MailProviders providers, IAbpHostEnvironment environment, ILogger<WellStrapEmailSender> log)
+    public WellStrapEmailSender(MailProviders providers, ILogger<WellStrapEmailSender> log)
     {
         _providers = providers;
-        _environment = environment;
         _log = log;
     }
 
@@ -72,16 +68,7 @@ public class WellStrapEmailSender : IEmailSender
             return;
         }
 
-        if (string.Equals(_environment.EnvironmentName, "Development", StringComparison.OrdinalIgnoreCase))
-        {
-            _log.LogWarning(
-                "No way of sending mail is set up, so this message was not sent. To {To}, subject {Subject}:{NewLine}{Text}",
-                mail.To, mail.Subject, Environment.NewLine, mail.Text);
-        }
-        else
-        {
-            _log.LogWarning("A message for {To} was not sent: no way of sending mail is set up (Email:Provider).", mail.To);
-        }
+        _log.LogWarning("A message for {To} was not sent: no way of sending mail is set up (Email:Provider).", mail.To);
     }
 
     /// <summary>A plain form of an HTML body, for a caller that gave only the one.</summary>

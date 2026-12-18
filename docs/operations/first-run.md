@@ -1535,6 +1535,36 @@ and by wells named one by one. No migration comes with this stage.
    one named well; deleting what is assigned never widens what a user
    sees.
 
+## 30. A forgotten password (stage 29)
+
+On a developer's machine the site sends no mail. Its development
+settings name the provider `Log`, which writes each message to the
+site's log, so the link in it can be followed from there.
+
+1. Sign out. On a tenant's sign-in page press **Forgot password?**, give
+   the tenant administrator's address, and press **Send the link**. You
+   land on **Check your mail**.
+2. In the site's log (the console, or `Logs/logs-<date>.txt`) find the
+   line beginning "Mail is written here and not sent". Under it is the
+   message. Its link is at the tenant's own address.
+3. Open the link. Choose a new password. Sign in with it; the old one no
+   longer works.
+4. Open the same link again. It says the link no longer works and offers
+   to send a new one.
+5. Ask again, for an address nobody has. The page is the same as in
+   step 1, and the log holds no message.
+6. On the host side, signed in as the host administrator, open
+   **Email**. It says mail goes to the site's log. **Send a test
+   message** writes the test message there too.
+7. To see the site with no mail at all, take the `Email` block out of
+   `appsettings.Development.json` and restart. The sign-in page has no "Forgot
+   password?" link, `/Account/ForgotPassword` says the site cannot send
+   mail and shows no form, and **Email** says nothing is set up. Put the
+   block back afterwards.
+
+Sending for real needs a mail service or a mail server; see "Mail" in
+`production-settings.md`.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first

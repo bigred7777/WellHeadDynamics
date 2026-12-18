@@ -83,6 +83,25 @@ public class EmailSettingsTests
         Problems(Smtp(("Email:FromAddress", from))).Single().ShouldContain("Email:FromAddress");
     }
 
+    /// <summary>
+    /// On a developer's machine the message is written to the site's log, so its link can be
+    /// followed with no mail service at all. It is a provider like the others, and one the site
+    /// will not start with anywhere else: a log is no place for a password link.
+    /// </summary>
+    [Theory]
+    [InlineData("Log")]
+    [InlineData("log")]
+    public void Writing_to_the_log_is_a_provider_for_development_only(string word)
+    {
+        var settings = EmailSettings.From(Of(("Email:Provider", word)));
+        settings.Provider.ShouldBe(EmailProvider.Log);
+        settings.IsSetUp.ShouldBeTrue();
+
+        var said = Problems(("Email:Provider", word)).Single();
+        said.ShouldContain("Email:Provider");
+        said.ShouldContain("development");
+    }
+
     [Fact]
     public void SendGrid_needs_a_key()
     {

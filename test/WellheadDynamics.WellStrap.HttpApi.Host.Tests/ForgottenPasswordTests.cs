@@ -212,6 +212,34 @@ public class ForgottenPasswordTests : AccountFlowTestBase
         }
     }
 
+    /// <summary>
+    /// The framework also offers this over its API, which the page is not the only way to reach.
+    /// It must not tell a stranger there what the page does not.
+    /// </summary>
+    [Fact]
+    public async Task Asked_over_the_api_an_unknown_address_a_known_one_and_a_failed_send_answer_the_same()
+    {
+        await CreateAsync("overapi", TenantTier.Shared);
+
+        async Task<(HttpStatusCode Status, string Body)> AnswerAsync(string email)
+        {
+            var answer = await ClientFor($"overapi.{Domain}").PostAsync("/api/account/send-password-reset-code",
+                new StringContent(System.Text.Json.JsonSerializer.Serialize(new { email, appName = "MVC" }), System.Text.Encoding.UTF8, "application/json"));
+            return (answer.StatusCode, await answer.Content.ReadAsStringAsync());
+        }
+
+        var known = await AnswerAsync("admin@overapi.test");
+        Mail.Sent.ShouldHaveSingleItem().To.ShouldBe("admin@overapi.test");
+        var unknown = await AnswerAsync("nobody@overapi.test");
+        Mail.Throws = new MailNotSentException(MailFaultKind.CouldNotReach, "no route");
+        var failed = await AnswerAsync("admin@overapi.test");
+
+        ((int)known.Status).ShouldBeInRange(200, 299);
+        unknown.ShouldBe(known);
+        failed.ShouldBe(known);
+        Mail.Sent.Count.ShouldBe(1);
+    }
+
     [Fact]
     public async Task The_sign_in_page_offers_the_link()
     {
@@ -252,6 +280,16 @@ public class NoMailTests : AccountFlowTestBase
         page.ShouldContain("This site cannot send mail");
         page.ShouldNotContain("name=\"Email\"");
         page.ShouldNotContain("<form");
+    }
+
+    [Fact]
+    public async Task Asking_over_the_api_sends_nothing_and_answers_as_it_would_with_mail()
+    {
+        var answer = await ClientFor(Domain).PostAsync("/api/account/send-password-reset-code",
+            new StringContent(System.Text.Json.JsonSerializer.Serialize(new { email = WellStrapConsts.AdminEmailDefaultValue, appName = "MVC" }), System.Text.Encoding.UTF8, "application/json"));
+
+        ((int)answer.StatusCode).ShouldBeInRange(200, 299);
+        Mail.Sent.ShouldBeEmpty();
     }
 
     [Fact]

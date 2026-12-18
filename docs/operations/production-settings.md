@@ -154,6 +154,77 @@ that is not given in full is taken from the site's folder.
   the new build, signs everyone out once. Nothing else is lost.
 - More than one server running the same site must share the folder.
 
+## Mail
+
+The site sends one kind of message: the link for a forgotten password.
+Mail is not needed to run. With none of these settings the site sends
+nothing, hides the "Forgot password?" link, and says so on the host
+side's **Email** page.
+
+| Setting | What it is |
+|---|---|
+| `Email:Provider` | `SendGrid` (Twilio's mail service, over its web API) or `Smtp` (any mail server). Mail is set up when this is given. |
+| `Email:FromAddress` | The address messages come from. Required when mail is set up. |
+| `Email:FromName` | The name shown beside it. "WellStrap" when not given. |
+| `Email:SendGrid:ApiKey` | The mail service's API key. Required for `SendGrid`. |
+| `Email:SendGrid:Endpoint` | The service's address. `https://api.sendgrid.com` when not given; the service gives another to accounts held in the EU. |
+| `Email:Smtp:Host` | The mail server's name. Required for `Smtp`. |
+| `Email:Smtp:Port` | Its port. 587 when not given. |
+| `Email:Smtp:Security` | `Auto` (the usual choice for the port), `StartTls`, `SslOnConnect` or `None`. |
+| `Email:Smtp:UserName` | What to sign in to the server as. Leave out for a server that asks for none. |
+| `Email:Smtp:Password` | Its password. |
+
+In a settings file:
+
+    "Email": {
+      "Provider": "SendGrid",
+      "FromAddress": "no-reply@your-domain",
+      "FromName": "WellStrap",
+      "SendGrid": { "ApiKey": "<the key the mail service gave you>" }
+    }
+
+As environment variables the same names are written with two
+underscores: `Email__SendGrid__ApiKey`.
+
+**A way half given stops the site.** When `Email:Provider` is given, the
+site refuses to start outside development if the provider is not one of
+the two words, the from address is missing or is not an address, the
+mail service has no key or an endpoint that is not https, or the mail
+server has no host, a user name with no password, or a port or security
+word it cannot read. Each refusal names its setting.
+
+**With the mail service.** Make an API key that may send mail, and
+verify the from address (or its whole domain) with the service: it will
+not send for an address it has not verified. Every request the site
+makes turns click and open tracking off, so the link in the message
+arrives as written.
+
+**With a mail server.** The mailbox's own server, port, user name and
+password. `Security: None` with a user name sends the password
+unprotected; the **Email** page warns when that is so.
+
+**Proving it.** On the host side, signed in as the host administrator,
+open **Email** and press **Send a test message**. It goes to your own
+address and says either that the message was taken, or what the service
+or server answered and what that usually means. This is the only proof
+there is: sending through the real mail service was not tested when
+this was built.
+
+**On a developer's machine** the provider is `Log`: nothing is sent and
+each message is written to the site's log, link and all, so it can be
+followed. The site refuses to start with `Log` outside development.
+
+**Another provider.** One class that implements `IMailProvider`, its
+settings beside these, and one line in `MailProviders`. Nothing else
+names a provider.
+
+A forgotten-password link works for 2 hours and once. A message that
+could not be sent is written to the log with the address it was for and
+what was answered; the message and its link are never logged outside
+development. Asking for a link answers the same whatever happened, on
+the page and over the API alike, so neither tells a stranger who has an
+account.
+
 ## Plain http visitors
 
 When `App:SelfUrl` begins with `https://`, the site sends anyone who
@@ -185,5 +256,5 @@ the folder.
 ## Not covered here
 
 Putting the site on a server is in `deploying-to-shared-hosting.md`.
-Email and backups are not covered yet; see `readiness-review.md` for what
-is still to do.
+Backups are not covered yet; see `readiness-review.md` for what is still
+to do.

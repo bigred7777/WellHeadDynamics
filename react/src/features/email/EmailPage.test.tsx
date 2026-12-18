@@ -59,6 +59,16 @@ describe('EmailPage', () => {
     expect(screen.queryByText('API key')).not.toBeInTheDocument()
   })
 
+  it('says when mail only goes to the log, as on a developer\'s machine', async () => {
+    statusIs({ ...notSetUp, isSetUp: true, provider: 'Log' })
+    renderWithProviders(<EmailPage />, host)
+
+    expect(await screen.findByText("The site's log: nothing is sent (development only)")).toBeInTheDocument()
+    expect(screen.queryByText('Messages come from')).not.toBeInTheDocument()
+    expect(screen.queryByText('API key')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send a test message/ })).toBeEnabled()
+  })
+
   it('says how a mail server is secured, and when it signs in with nothing', async () => {
     statusIs({ ...mailServer, security: 'SslOnConnect', port: 465, userName: null, hasPassword: false })
     renderWithProviders(<EmailPage />, host)

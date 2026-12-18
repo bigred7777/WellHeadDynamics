@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shouldly;
-using Volo.Abp;
 using WellheadDynamics.WellStrap.Settings;
 using Xunit;
 
@@ -24,21 +23,46 @@ public class MailProvidersTests
     public void The_setting_picks_the_provider()
     {
         using var http = new HttpClient();
-        MailProviders.For(With(EmailProvider.SendGrid), http).ShouldBeOfType<SendGridMail>().Name.ShouldBe("SendGrid");
-        MailProviders.For(With(EmailProvider.Smtp), http).ShouldBeOfType<SmtpMail>().Name.ShouldBe("Smtp");
-        MailProviders.For(With(EmailProvider.None), http).ShouldBeNull();
+        var log = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
+        MailProviders.For(With(EmailProvider.SendGrid), http, log).ShouldBeOfType<SendGridMail>().Name.ShouldBe("SendGrid");
+        MailProviders.For(With(EmailProvider.Smtp), http, log).ShouldBeOfType<SmtpMail>().Name.ShouldBe("Smtp");
+        MailProviders.For(With(EmailProvider.Log), http, log).ShouldBeOfType<LogMail>().Name.ShouldBe("Log");
+        MailProviders.For(With(EmailProvider.None), http, log).ShouldBeNull();
     }
 
     [Fact]
     public void It_is_read_from_the_sites_settings()
     {
+        var log = Microsoft.Extensions.Logging.Abstractions.NullLogger<MailProviders>.Instance;
         var providers = new MailProviders(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Email:Provider"] = "smtp", ["Email:FromAddress"] = "no-reply@example.com", ["Email:Smtp:Host"] = "smtp.example.com"
-        }).Build());
+        }).Build(), log);
 
         providers.Current.ShouldBeOfType<SmtpMail>();
-        new MailProviders(new ConfigurationBuilder().Build()).Current.ShouldBeNull();
+        new MailProviders(new ConfigurationBuilder().Build(), log).Current.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task The_development_provider_writes_the_whole_message_to_the_log()
+    {
+        var written = new List<string>();
+        var provider = new LogMail(new Collecting(written));
+
+        await provider.SendAsync(new OutgoingMail("r.castillo@caprock.example", "Choose a new password", "<p>html</p>", "Open this: https://caprock.dev.localhost/x?token=1"));
+
+        var line = written.ShouldHaveSingleItem();
+        line.ShouldContain("r.castillo@caprock.example");
+        line.ShouldContain("Choose a new password");
+        line.ShouldContain("https://caprock.dev.localhost/x?token=1");
+    }
+
+    private sealed class Collecting(List<string> written) : ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            written.Add(formatter(state, exception));
     }
 }
 
@@ -66,14 +90,10 @@ public class WellStrapEmailSenderTests
         }
     }
 
-    private sealed class Providers(IMailProvider? current) : MailProviders(new ConfigurationBuilder().Build())
+    private sealed class Providers(IMailProvider? current)
+        : MailProviders(new ConfigurationBuilder().Build(), Microsoft.Extensions.Logging.Abstractions.NullLogger<MailProviders>.Instance)
     {
         public override IMailProvider? Current => current;
-    }
-
-    private sealed class Environment(string name) : IAbpHostEnvironment
-    {
-        public string? EnvironmentName { get; set; } = name;
     }
 
     private sealed class Lines : ILogger<WellStrapEmailSender>
@@ -99,7 +119,7 @@ public class WellStrapEmailSenderTests
     public async Task A_message_reaches_the_provider_in_both_its_forms()
     {
         var provider = new Recording();
-        await new WellStrapEmailSender(new Providers(provider), new Environment("Production"), new Lines()).SendAsync(TwoForms());
+        await new WellStrapEmailSender(new Providers(provider), new Lines()).SendAsync(TwoForms());
 
         var sent = provider.Sent.ShouldHaveSingleItem();
         sent.To.ShouldBe("r.castillo@caprock.example");
@@ -112,7 +132,7 @@ public class WellStrapEmailSenderTests
     public async Task A_message_given_only_as_html_gets_a_plain_form_made_from_it()
     {
         var provider = new Recording();
-        var sender = new WellStrapEmailSender(new Providers(provider), new Environment("Production"), new Lines());
+        var sender = new WellStrapEmailSender(new Providers(provider), new Lines());
 
         await sender.SendAsync("a@example.com", "Hello", "<p>One &amp; two</p><p>Three<br>four</p>");
         await sender.SendAsync("a@example.com", "Hello", "Plain <text>", isBodyHtml: false);
@@ -123,25 +143,10 @@ public class WellStrapEmailSenderTests
     }
 
     [Fact]
-    public async Task With_no_provider_a_developer_finds_the_message_in_the_log()
+    public async Task With_no_provider_nothing_is_sent_and_the_log_holds_no_part_of_the_message()
     {
         var log = new Lines();
-        await new WellStrapEmailSender(new Providers(null), new Environment("Development"), log).SendAsync(TwoForms());
-
-        var line = log.Written.ShouldHaveSingleItem();
-        line.ShouldContain("r.castillo@caprock.example");
-        line.ShouldContain("Choose a new password");
-        line.ShouldContain(Link);
-    }
-
-    [Theory]
-    [InlineData("Production")]
-    [InlineData("Staging")]
-    [InlineData(null)]
-    public async Task With_no_provider_anywhere_else_the_log_holds_no_part_of_the_message(string? environment)
-    {
-        var log = new Lines();
-        await new WellStrapEmailSender(new Providers(null), new Environment(environment!), log).SendAsync(TwoForms());
+        await new WellStrapEmailSender(new Providers(null), log).SendAsync(TwoForms());
 
         var line = log.Written.ShouldHaveSingleItem();
         line.ShouldContain("r.castillo@caprock.example");
@@ -155,7 +160,7 @@ public class WellStrapEmailSenderTests
     public async Task What_the_provider_said_passes_through_unchanged()
     {
         var refused = new MailNotSentException(MailFaultKind.KeyOrSignInRefused, "401 no");
-        var sender = new WellStrapEmailSender(new Providers(new Recording { Throws = refused }), new Environment("Production"), new Lines());
+        var sender = new WellStrapEmailSender(new Providers(new Recording { Throws = refused }), new Lines());
 
         (await Should.ThrowAsync<MailNotSentException>(() => sender.SendAsync(TwoForms()))).ShouldBeSameAs(refused);
     }

@@ -200,11 +200,24 @@ API: `GET /api/app/email` (what the page shows) and
 
 ## 8. When mail is not set up, and in development
 
-One sender is used when `Email:Provider` is absent. It sends nothing. In
-development it writes the message it would have sent to the log, link
-included, so a developer can follow it. Outside development it writes
-one line saying a message was not sent because mail is not set up, with
-no part of the message. This replaces the debug-build switch.
+With no `Email:Provider` the site sends nothing. It writes one line to
+the log saying a message was not sent, with no part of the message.
+
+On a developer's machine the provider is a third one, `Log`, named in
+the development settings file: it sends nothing and writes the whole
+message to the log, link included, so a developer can follow it. The
+site refuses to start with `Log` outside development. (As first written
+this section had the no-provider sender do the logging in development;
+that left a developer with no form to ask from, so it became a provider
+of its own.)
+
+### 8.1 The same answer over the API
+
+The framework offers "send me a reset link" over its HTTP API as well
+as on the page, and there it refuses an unknown address in so many
+words. The rule of section 6 is therefore kept in the account service
+itself, which both the page and the API go through: an unknown address,
+a known one, a failed send and a site with no mail all answer alike.
 
 ## 9. How it is proved
 

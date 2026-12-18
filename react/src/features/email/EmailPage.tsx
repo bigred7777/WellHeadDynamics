@@ -57,7 +57,7 @@ export function EmailPage() {
                 <Row label="Password">{mail.hasPassword ? 'Set (not shown)' : 'None'}</Row>
               </>
             )}
-            <Row label="Messages come from">{mail.from}</Row>
+            {mail.from && <Row label="Messages come from">{mail.from}</Row>}
           </dl>
 
           <p className="my-4 text-sm text-slate-500">These come from the site's settings file and are changed there.</p>

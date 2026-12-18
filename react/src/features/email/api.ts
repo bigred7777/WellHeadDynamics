@@ -11,7 +11,7 @@ const base = '/api/app/email'
 /** What the site was given. A key or password is never sent here: only whether there is one. */
 export interface EmailStatus {
   isSetUp: boolean
-  /** 'SendGrid' (the mail service's web API) or 'Smtp' (a mail server); null when the site sends no mail. */
+  /** 'SendGrid' (the mail service's web API), 'Smtp' (a mail server) or 'Log' (a developer's machine); null when the site sends no mail. */
   provider: string | null
   hasKey: boolean
   server: string | null
@@ -47,6 +47,7 @@ export function useSendTestMessage() {
 export function providerInWords(provider: string | null): string {
   if (provider === 'SendGrid') return 'Twilio SendGrid, over its web API'
   if (provider === 'Smtp') return 'A mail server (SMTP)'
+  if (provider === 'Log') return "The site's log: nothing is sent (development only)"
   return provider ?? ''
 }
 
