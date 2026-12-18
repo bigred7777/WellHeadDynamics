@@ -115,6 +115,10 @@ public class WellStrapHttpApiHostModule : AbpModule
         var configuration = context.Services.GetConfiguration();
         var hostingEnvironment = context.Services.GetHostingEnvironment();
 
+        // A forgotten-password link works for as long as its message says. Nothing else uses these tokens.
+        Configure<Microsoft.AspNetCore.Identity.DataProtectionTokenProviderOptions>(options =>
+            options.TokenLifespan = Emailing.PasswordMessage.ResetTokensLast);
+
         var keysFolder = CookieKeys.FolderFor(configuration, hostingEnvironment.EnvironmentName, hostingEnvironment.ContentRootPath);
         if (keysFolder != null)
         {
