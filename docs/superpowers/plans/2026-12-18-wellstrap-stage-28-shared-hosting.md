@@ -69,7 +69,7 @@
 ### Task 2: The upgrade script and housekeeping
 
 **Files:**
-- Create: `scripts/upgrade-hosted-database.ps1`
+- Create: `etc/scripts/upgrade-hosted-database.ps1`
 - Modify: `src/WellheadDynamics.WellStrap.HttpApi.Host/web.config` (`stdoutLogEnabled="false"`)
 - Delete: `react/yarn.lock`
 - Modify: `.gitignore` if `scripts/` output needs ignoring (it should not: the temporary folder is outside the repository)

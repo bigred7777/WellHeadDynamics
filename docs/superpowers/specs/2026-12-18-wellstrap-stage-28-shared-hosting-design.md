@@ -144,7 +144,7 @@ made. The plan's database limit is the limit on such tenants.
 
 ## 6. The script
 
-`scripts/upgrade-hosted-database.ps1`, PowerShell, run from the
+`etc/scripts/upgrade-hosted-database.ps1`, PowerShell, run from the
 repository folder on the owner's machine.
 
 - Takes `-SettingsFile` (default: the host project's
