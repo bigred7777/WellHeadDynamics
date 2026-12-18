@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using WellheadDynamics.WellStrap.Emailing;
 using WellheadDynamics.WellStrap.Localization;
 using WellheadDynamics.WellStrap.MultiTenancy;
 using System;
@@ -54,8 +55,7 @@ public class WellStrapDomainModule : AbpModule
 
 
 
-#if DEBUG
-        context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());
-#endif
+        // One sender whatever the build: through the provider named in Email:Provider, or nothing.
+        context.Services.Replace(ServiceDescriptor.Transient<IEmailSender, WellStrapEmailSender>());
     }
 }
