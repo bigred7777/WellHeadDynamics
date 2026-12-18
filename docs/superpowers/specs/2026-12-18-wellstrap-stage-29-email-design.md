@@ -11,9 +11,14 @@ purpose; a release build tries a mail server that was never set. A user
 who forgets a password waits for a message that never comes, and nobody
 is told.
 
-After this stage a site given a mail server sends that message, to the
-right address, with a link that opens at the user's own address. A site
-given none says so and does not offer the link.
+After this stage a site given a way to send mail sends that message, to
+the right address, with a link that opens at the user's own address. A
+site given none says so and does not offer the link.
+
+The owner's choice of sender is Twilio's mail service, SendGrid. It is
+built as one provider behind a small interface, with an ordinary mail
+server (SMTP) as a second, so that another can be put in its place by
+settings and one class.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -23,7 +28,7 @@ given none says so and does not offer the link.
   password without an administrator.
 - The host administrator can see whether mail is set up and prove it
   with a test message, and is told what the mail server answered.
-- A site with no mail server behaves honestly: no link, a plain
+- A site with no way to send mail behaves honestly: no link, a plain
   sentence, nothing pretended.
 
 **Non-goals**
@@ -32,7 +37,10 @@ given none says so and does not offer the link.
 - A mail server for each tenant, or mail settings kept in the database
   with a screen to edit them.
 - Queuing and retrying. One try, then the log.
-- Any one mail company's own interface. SMTP only.
+- Text messages. Considered and put aside by the owner for now.
+- A mail company's software library. The one service used is called
+  over plain HTTPS.
+- More than the two providers. A third is one class when it is wanted.
 
 **Anti-goals**
 
@@ -62,43 +70,78 @@ given none says so and does not offer the link.
 ## 4. Approaches
 
 **A. Fill in the framework's mail settings.** Its settings store wants
-the password encrypted with the string-encryption passphrase and offers
-no screen in this product, so the owner would have to encrypt a value
-by hand. It also leaves the link, the wording and the telling answer as
-they are.
+the password encrypted by hand and is SMTP only. It also leaves the
+link, the wording and the telling answer as they are.
 
-**B. WellStrap's own settings and message over the framework's sending
-(chosen).** Mail settings sit with the other production settings and
-are checked the same way. The framework's MailKit sender does the
-talking to the server; WellStrap supplies where to send, what to say and
-where the link points.
+**B. One provider, the owner's, called directly.** The least to build.
+But the owner asked that another could be put in its place, and a single
+implementation with no seam does not show that one can.
 
-**C. Write the sending too.** Nothing gained over MailKit, and a
-protocol to get wrong.
+**C. A provider interface with two providers (chosen).** `IMailProvider`
+sends one message. `SendGridMail` calls the service's web API over
+HTTPS; `SmtpMail` talks to any mail server. A setting picks which. The
+second provider is the proof of the seam, and is useful in itself: it is
+what a developer or another owner with only a mailbox would use. The
+web API is the better fit for shared hosting, where outgoing mail ports
+are often closed.
+
+Nothing outside the two provider classes and the place that picks one
+names a provider.
 
 ## 5. Settings
 
-In the production settings file, or the environment, beside the others:
+In the production settings file, or the environment, beside the others.
 
 | Setting | What it is |
 |---|---|
-| `Email:Host` | The mail server's name. Mail is "set up" when this is given. |
-| `Email:Port` | Its port. 587 when not given. |
-| `Email:Security` | `Auto` (default: the usual choice for the port), `StartTls`, `SslOnConnect`, or `None`. |
-| `Email:UserName` | What to sign in to the server as. May be empty for a server that asks for none. |
-| `Email:Password` | Its password. |
+| `Email:Provider` | `SendGrid` or `Smtp`. Mail is "set up" when this is given. |
 | `Email:FromAddress` | The address messages come from. Required when mail is set up. |
 | `Email:FromName` | The name shown beside it. "WellStrap" when not given. |
+| `Email:SendGrid:ApiKey` | The service's API key. Required for `SendGrid`. |
+| `Email:SendGrid:Endpoint` | The service's address. `https://api.sendgrid.com` when not given; the service has another for accounts held in the EU. |
+| `Email:Smtp:Host` | The mail server's name. Required for `Smtp`. |
+| `Email:Smtp:Port` | Its port. 587 when not given. |
+| `Email:Smtp:Security` | `Auto` (default: the usual choice for the port), `StartTls`, `SslOnConnect`, or `None`. |
+| `Email:Smtp:UserName` | What to sign in to the server as. May be empty. |
+| `Email:Smtp:Password` | Its password. |
 
-Stage 27's check gains three refusals, each only when `Email:Host` is
-given: no `Email:FromAddress`; a `FromAddress` that is not an address; a
-`UserName` with no `Password`. A half-set mail server is a mistake worth
-stopping for. No `Email:Host` at all is not a problem and is not
-mentioned.
+Stage 27's check gains refusals, each only when `Email:Provider` is
+given: a provider that is not one of the two words; no `FromAddress`, or
+one that is not an address; `SendGrid` with no API key, or an endpoint
+that is not an https address; `Smtp` with no host, a user name with no
+password, or a port or security word that cannot be read. A half-set
+sender is a mistake worth stopping for. No `Email:Provider` at all is
+not a problem and is not mentioned.
 
-`Email:Security = None` with a user name sends the password in the
+`Email:Smtp:Security = None` with a user name sends the password in the
 clear. It is allowed, for a server on the same machine, and the Email
 page says so in a warning line.
+
+### 5.1 The seam
+
+    public sealed record OutgoingMail(string To, string Subject, string Html, string Text);
+
+    public interface IMailProvider
+    {
+        string Name { get; }                                   // the word in Email:Provider
+        Task SendAsync(OutgoingMail mail, CancellationToken cancellationToken = default);
+    }
+
+A provider throws `MailNotSentException`, carrying a kind (key or
+sign-in refused, from address refused, recipient refused, could not
+reach it, took too long, other) and what the service or server
+answered, word for word, with no key or password in it. Each provider
+gives up after 20 seconds.
+
+The from line is the site's, not the provider's: providers read it from
+the common settings.
+
+**The service's web API.** One HTTPS request to `/v3/mail/send` with the
+key as a bearer token; plain and HTML bodies in one message; click and
+open tracking turned off in the request, so the link arrives as written
+and nothing reports whether the message was opened. Accepted means
+status 202; any other status is a failure whose first error message is
+what "the service said".
 
 ## 6. The forgotten-password path
 
@@ -135,19 +178,21 @@ administrator sets their password, as now.
 On the host side, a new "Email" item for whoever holds the permission to
 manage tenants. It is not shown inside a tenant.
 
-- **Set up:** the server, port and security in words, the user name, the
-  from line, and "Set (not shown)" or "None" for the password. A line
-  saying these come from the settings file.
+- **Set up:** what mail is sent through, in words; for the web API,
+  "Set (not shown)" for the key; for a mail server, the server, port and
+  security, the user name, and "Set (not shown)" or "None" for the
+  password; the from line. A line saying these come from the settings
+  file.
 - **Send a test message to <my address>.** Sends one message to the
   signed-in administrator's own address and says either that the server
   took it, or "Not sent", what the server said word for word, and what
-  that usually means for the four usual faults: sign-in refused, the
-  from address refused, could not connect, server not found.
+  that usually means for the usual faults: a key or sign-in refused, the
+  from address refused, not being able to reach it.
 - **No address on the administrator's own account:** the button is off
   and a line says to add one under Users.
 - **Not set up:** a plain statement and where the settings are listed.
 
-The page never shows or returns the password. The test message goes
+The page never shows or returns a key or a password. The test message goes
 only to the caller's own address: it cannot be pointed at anyone else.
 
 API: `GET /api/app/email` (what the page shows) and
@@ -155,7 +200,7 @@ API: `GET /api/app/email` (what the page shows) and
 
 ## 8. When mail is not set up, and in development
 
-One sender is used when `Email:Host` is absent. It sends nothing. In
+One sender is used when `Email:Provider` is absent. It sends nothing. In
 development it writes the message it would have sent to the log, link
 included, so a developer can follow it. Outside development it writes
 one line saying a message was not sent because mail is not set up, with
@@ -173,22 +218,33 @@ no part of the message. This replaces the debug-build switch.
   that varies.
 - **Tokens:** a link older than 2 hours is refused (the test clock moved
   on), and a used one.
-- **Real sending:** tests against a small SMTP listener running inside
-  the test: a message arrives as sent; a refused sign-in and a refused
-  from address come back in the server's words; a closed port and an
-  unknown name are told apart.
-- **Settings:** the three refusals, and silence when no host is given.
+- **The web API provider:** tests against a stand-in for the service
+  (the HTTP request is caught inside the test): the request goes to the
+  right address with the key as a bearer token, both bodies, the from
+  line, and tracking off; 202 is success; 401, 403 and 400 come back as
+  the right kind with the service's own words; a service that does not
+  answer is given up on. The stand-in is written from the service's
+  published documentation, not from the service.
+- **The mail server provider:** tests against a small SMTP listener
+  running inside the test: a message arrives as sent; a refused sign-in
+  and a refused from address come back in the server's words; a closed
+  port is told from a server that hangs.
+- **The seam:** the setting picks the provider; everything above it is
+  tested once, against a recording provider.
+- **Settings:** each refusal, and silence when no provider is given.
 - **The page:** React tests for each state in the mockup.
-- **Not proved here:** delivery through a real mail service. That proof
-  is the owner pressing "Send a test message" on the hosted site, and
-  the guides say so.
+- **Not proved here:** anything against the real service. There is no
+  account to test with and no way to reach it from where this is built.
+  That proof is the owner pressing "Send a test message" on the hosted
+  site with their own key, and the guides say so.
 
 ## 10. Guides
 
 `production-settings.md` gains the settings table and the refusals.
-`deploying-to-shared-hosting.md` gains a step (make a mailbox in the
-control panel, put its details in the settings file, press the test
-button) and four rows in "When it goes wrong". The first-run guide says
+`deploying-to-shared-hosting.md` gains a step (get a key from the mail
+service and verify the from address with it, or make a mailbox; put the
+details in the settings file; press the test button) and rows in "When
+it goes wrong". The first-run guide says
 where a developer finds the link in the log. The readiness review marks
 gap 4.
 
@@ -197,9 +253,10 @@ gap 4.
 - The names of the classes, and how the framework's account emailer and
   forgot-password page model are replaced.
 - The SMTP listener used in tests.
-- The exact sentences for the four usual faults.
+- The exact sentences for the usual faults.
+- How the service's error answers are read into "what it said".
 
 ## 12. Open, for the owner
 
-None. Which mailbox to send from is the owner's to choose when setting
-the site up.
+None. The key, and verifying the from address with the service, are the
+owner's to do when setting the site up.

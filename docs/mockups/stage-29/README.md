@@ -18,8 +18,9 @@ What they are meant to settle:
   has an account.
 - The message is short, carries no pictures or tracking, names the
   user's own organization, and says the link lasts 2 hours.
-- The host side can see whether mail is set up and send itself a test,
-  and is told what the mail server answered. The password is never shown.
+- The host side can see whether mail is set up and through what (a mail
+  service's web API, or a mail server), send itself a test, and is told
+  what the service or server answered. A key or password is never shown.
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.

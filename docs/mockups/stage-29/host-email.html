@@ -27,25 +27,30 @@ dl.kv{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;margin:0;font-si
 <main>
 
   <div class="bar"><h1>Email</h1></div>
-  <p class="sec" style="margin-top:0">Set up</p>
+  <p class="sec" style="margin-top:0">Set up, through a mail service</p>
   <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
-<dl class="kv"><dt>Mail server</dt><dd>smtp.example.com, port 587, secured</dd><dt>Signs in as</dt><dd>no-reply@example.com</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd><dt>Password</dt><dd>Set (not shown)</dd></dl>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
 <p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
-  <p class="caption">A new page on the host side, for whoever may manage tenants. It shows what the site was given, never the password, and changes nothing.</p>
+  <p class="caption">A new page on the host side, for whoever may manage tenants. It shows what the site was given, never a key or a password, and changes nothing.</p>
+  <p class="sec">Set up, through a mail server</p>
+  <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
+<dl class="kv"><dt>Sent through</dt><dd>A mail server (SMTP)</dd><dt>Mail server</dt><dd>smtp.example.com, port 587, secured</dd><dt>Signs in as</dt><dd>no-reply@example.com</dd><dt>Password</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
+  <p class="caption">Which one is used is a setting. The page, the message and everything else are the same either way.</p>
   <p class="sec">After a test that worked</p>
   <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
-<dl class="kv"><dt>Mail server</dt><dd>smtp.example.com, port 587, secured</dd><dt>Signs in as</dt><dd>no-reply@example.com</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd><dt>Password</dt><dd>Set (not shown)</dd></dl>
-<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="ok">Sent. The mail server took the message for admin@example.com. Look for it in a minute or two.</div><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="ok">Sent. The mail service took the message for admin@example.com. Look for it in a minute or two.</div><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
   <p class="sec">After a test that failed</p>
   <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
-<dl class="kv"><dt>Mail server</dt><dd>smtp.example.com, port 587, secured</dd><dt>Signs in as</dt><dd>no-reply@example.com</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd><dt>Password</dt><dd>Set (not shown)</dd></dl>
-<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="bad"><b>Not sent.</b> The mail server said: 535 Authentication failed.<br>Check the user name and password in the settings file.</div><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
-  <p class="caption">What the mail server said, word for word, and what that usually means. The usual ones are known: a wrong password, a "from" address the server will not send for, a port that is closed, a server that cannot be found.</p>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="bad"><b>Not sent.</b> The mail service said: 401 The provided authorization grant is invalid, expired, or revoked.<br>Check the API key in the settings file.</div><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
+  <p class="caption">What the service or server answered, word for word, and what that usually means. The usual ones are known: a key or password that is refused, a "from" address it will not send for, and not being able to reach it at all.</p>
   <p class="sec">Not set up</p>
-  <div class="card" style="max-width:640px"><h2>Email</h2><div class="info">No mail server is set up, so the site sends no mail. The "Forgot password?" link is hidden and administrators set new passwords by hand.</div><p class="sub" style="margin:0">To turn mail on, add the <b>Email</b> settings to the site&#39;s settings file and restart it. The settings are listed in the production settings guide.</p></div>
+  <div class="card" style="max-width:640px"><h2>Email</h2><div class="info">No way of sending mail is set up, so the site sends none. The "Forgot password?" link is hidden and administrators set new passwords by hand.</div><p class="sub" style="margin:0">To turn mail on, add the <b>Email</b> settings to the site&#39;s settings file and restart it. The settings are listed in the production settings guide.</p></div>
   <p class="sec">The administrator has no address of their own</p>
   <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
-<dl class="kv"><dt>Mail server</dt><dd>smtp.example.com, port 587, secured</dd><dt>Signs in as</dt><dd>no-reply@example.com</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd><dt>Password</dt><dd>Set (not shown)</dd></dl>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
 <p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="info">Your own account has no email address, so there is nowhere to send a test. Add one under Users.</div><div><button class="btn primary" disabled style="opacity:.5">Send a test message</button></div></div>
 
 </main></body></html>
