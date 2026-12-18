@@ -9,6 +9,8 @@ export const navItems = [
   { label: 'Tenants', to: '/tenants', permission: 'WellStrap.Tenants' },
   { label: 'Users', to: '/users', permission: 'AbpIdentity.Users' },
   { label: 'Roles', to: '/roles', permission: 'AbpIdentity.Roles' },
+  // Host side only: the permission to manage tenants is never held inside a tenant.
+  { label: 'Email', to: '/email', permission: 'WellStrap.Tenants' },
 ] as const
 
 export type NavItem = (typeof navItems)[number]

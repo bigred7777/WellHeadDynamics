@@ -32,6 +32,7 @@ import { OperatorsPage } from '@/features/setup/OperatorsPage'
 import { PartnersPage } from '@/features/setup/PartnersPage'
 import { ServiceCompaniesPage } from '@/features/setup/ServiceCompaniesPage'
 import { SetupLayout } from '@/features/setup/SetupLayout'
+import { EmailPage } from '@/features/email/EmailPage'
 import { TenantsPage } from '@/features/tenants/TenantsPage'
 import { UsersPage } from '@/features/users/UsersPage'
 import { NewWellPage } from '@/features/wells/NewWellPage'
@@ -83,6 +84,12 @@ const tenantsRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/tenants',
   component: TenantsPage,
+})
+
+const emailRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/email',
+  component: EmailPage,
 })
 
 const usersRoute = createRoute({
@@ -240,6 +247,7 @@ const routeTree = rootRoute.addChildren([
   signedInRoute.addChildren([
     homeRoute,
     tenantsRoute,
+    emailRoute,
     usersRoute,
     rolesRoute,
     wellsRoute,
