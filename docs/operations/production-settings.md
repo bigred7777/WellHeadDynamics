@@ -222,8 +222,9 @@ A forgotten-password link works for 2 hours and once. A message that
 could not be sent is written to the log with the address it was for and
 what was answered; the message and its link are never logged outside
 development. Asking for a link answers the same whatever happened, on
-the page and over the API alike, so neither tells a stranger who has an
-account.
+the page and over the API alike, and as quickly: the message is sent
+after the person has been answered. So neither the words nor the wait
+tells a stranger who has an account.
 
 ## Plain http visitors
 

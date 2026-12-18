@@ -31,10 +31,14 @@ public abstract class AccountFlowTestBase : WellStrapHostTestBase
     protected async Task<HttpResponseMessage> AskAsync(HttpClient client, string email)
     {
         var page = await client.GetStringAsync("/Account/ForgotPassword");
-        return await client.PostAsync("/Account/ForgotPassword", new FormUrlEncodedContent(new Dictionary<string, string>
+        var answer = await client.PostAsync("/Account/ForgotPassword", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["Email"] = email, ["__RequestVerificationToken"] = Token(page)
         }));
+
+        // The message is sent after the person is answered. The test waits for it; the person does not.
+        await GetRequiredService<MailOutbox>().IdleAsync();
+        return answer;
     }
 
     protected static string LinkIn(RecordingEmailSender.Kept message) =>
@@ -133,6 +137,32 @@ public class ForgottenPasswordTests : AccountFlowTestBase
         broke.ShouldBe(known);
     }
 
+    /// <summary>
+    /// How long the person waits must not say whether the address has an account: an unknown one
+    /// answers at once, so a known one is answered before its message is sent.
+    /// </summary>
+    [Fact]
+    public async Task The_person_is_answered_before_the_message_is_sent()
+    {
+        await CreateAsync("waiting", TenantTier.Shared);
+        var held = new TaskCompletionSource();
+        Mail.Before = () => held.Task;
+        var client = ClientFor($"waiting.{Domain}");
+        var page = await client.GetStringAsync("/Account/ForgotPassword");
+
+        var answer = await client.PostAsync("/Account/ForgotPassword", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = "admin@waiting.test", ["__RequestVerificationToken"] = Token(page)
+        })).WaitAsync(TimeSpan.FromSeconds(20));
+
+        (await answer.Content.ReadAsStringAsync()).ShouldContain("data-ws-page=\"password-reset-link-sent\"");
+        Mail.Sent.ShouldBeEmpty();
+
+        held.SetResult();
+        await GetRequiredService<MailOutbox>().IdleAsync();
+        Mail.Sent.ShouldHaveSingleItem();
+    }
+
     [Fact]
     public async Task Asking_from_the_wrong_side_sends_nothing()
     {
@@ -225,6 +255,7 @@ public class ForgottenPasswordTests : AccountFlowTestBase
         {
             var answer = await ClientFor($"overapi.{Domain}").PostAsync("/api/account/send-password-reset-code",
                 new StringContent(System.Text.Json.JsonSerializer.Serialize(new { email, appName = "MVC" }), System.Text.Encoding.UTF8, "application/json"));
+            await GetRequiredService<MailOutbox>().IdleAsync();
             return (answer.StatusCode, await answer.Content.ReadAsStringAsync());
         }
 

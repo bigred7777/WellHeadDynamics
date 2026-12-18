@@ -219,6 +219,15 @@ words. The rule of section 6 is therefore kept in the account service
 itself, which both the page and the API go through: an unknown address,
 a known one, a failed send and a site with no mail all answer alike.
 
+### 8.2 The same wait
+
+The words being the same is not enough if the wait differs: an unknown
+address answers at once, and a known one would answer only when its
+message had gone, up to twenty seconds later. So the message is handed
+to a small outbox and sent after the person has been answered. It is
+still one try and then the log (section 2); nothing is kept across a
+restart, and a message not yet sent when the site stops is lost.
+
 ## 9. How it is proved
 
 - **The path:** host tests with a recording sender. A tenant's user and

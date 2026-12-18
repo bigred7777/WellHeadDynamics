@@ -19,8 +19,16 @@ public class RecordingEmailSender : IEmailSender
     /// <summary>Set to make every send fail with this.</summary>
     public Exception? Throws { get; set; }
 
-    public Task SendAsync(MailMessage mail, bool normalize = true)
+    /// <summary>Set to hold every send until this completes, as a slow mail service would.</summary>
+    public Func<Task>? Before { get; set; }
+
+    public async Task SendAsync(MailMessage mail, bool normalize = true)
     {
+        if (Before != null)
+        {
+            await Before();
+        }
+
         if (Throws != null)
         {
             throw Throws;
@@ -38,8 +46,6 @@ public class RecordingEmailSender : IEmailSender
         {
             Sent.Add(new Kept(mail.To.Single().Address, mail.Subject ?? "", mail.Body ?? "", text));
         }
-
-        return Task.CompletedTask;
     }
 
     public Task SendAsync(string to, string? subject, string? body, bool isBodyHtml = true, AdditionalEmailSendingArgs? additionalEmailSendingArgs = null)

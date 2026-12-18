@@ -22,15 +22,17 @@ public class WellStrapAccountEmailer : IAccountEmailer, ITransientDependency
     private readonly IEmailSender _sender;
     private readonly ICurrentTenant _currentTenant;
     private readonly IConfiguration _configuration;
+    private readonly MailOutbox _outbox;
 
-    public WellStrapAccountEmailer(IEmailSender sender, ICurrentTenant currentTenant, IConfiguration configuration)
+    public WellStrapAccountEmailer(IEmailSender sender, ICurrentTenant currentTenant, IConfiguration configuration, MailOutbox outbox)
     {
+        _outbox = outbox;
         _sender = sender;
         _currentTenant = currentTenant;
         _configuration = configuration;
     }
 
-    public virtual async Task SendPasswordResetLinkAsync(
+    public virtual Task SendPasswordResetLinkAsync(
         IdentityUser user, string resetToken, string appName, string? returnUrl = null, string? returnUrlHash = null)
     {
         var tenant = _currentTenant.IsAvailable ? _currentTenant.Name : null;
@@ -38,7 +40,11 @@ public class WellStrapAccountEmailer : IAccountEmailer, ITransientDependency
             _configuration["App:SelfUrl"] ?? "", _configuration["App:TenantDomainFormat"], tenant,
             user.Id, resetToken, returnUrl, returnUrlHash);
 
-        await _sender.SendAsync(AsMail(user.Email, PasswordMessage.Compose(user.UserName, tenant ?? PasswordMessage.HostSide, link)));
+        // Sent after the person has been answered, so that how long they wait says nothing about
+        // whether the address has an account.
+        var mail = AsMail(user.Email, PasswordMessage.Compose(user.UserName, tenant ?? PasswordMessage.HostSide, link));
+        _outbox.Post("A forgotten-password message", user.Email, () => _sender.SendAsync(mail));
+        return Task.CompletedTask;
     }
 
     /// <summary>A message in both forms, as the framework's sender takes one.</summary>
