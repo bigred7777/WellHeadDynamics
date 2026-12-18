@@ -1,0 +1,256 @@
+# Putting the site on shared Windows hosting
+
+This takes a fresh account on a shared Windows host (IIS, a control panel,
+file upload, a SQL Server database) to a host administrator signed in at
+the site's own address.
+
+**How far this is proved.** The site has been put on such a host by its
+owner, by hand, and every fault met on the way is fixed in the product
+and listed under "When it goes wrong" below. These steps were written
+afterwards from that deployment. They have not yet been followed start to
+finish on a fresh account. The script in step 5 has not been run by its
+author; its first run is yours.
+
+The settings themselves, and why the site insists on them, are in
+[`production-settings.md`](production-settings.md). This guide is the
+order to do things in.
+
+Throughout, `app.example.com` stands for the address you give the site.
+
+## 1. What you need
+
+- A hosting plan that runs **.NET 11** sites under IIS.
+- **One SQL Server database** that accepts connections from outside the
+  host, so the upgrade command can reach it from your own machine.
+- **A subdomain for the site** (`app.example.com`) with a certificate, so
+  it is served over https.
+- A way to **upload files** to the site's folder: the host's file
+  manager, FTP, or publishing from Visual Studio.
+- On your own machine: this repository, the .NET 11 SDK, Node.js, the ABP
+  command line (`abp`), and PowerShell.
+
+For tenants, see step 9 before you choose a plan: each tenant needs its
+own address under the site's.
+
+## 2. The database
+
+Create an empty SQL Server database in the control panel. Note its
+connection string. Leave it empty: the upgrade command makes the tables.
+
+## 3. The sign-in certificate
+
+Sign-in tokens are signed with a certificate of your own. It is not the
+certificate for the web address and needs no certificate authority. In
+PowerShell on your own machine:
+
+    $cert = New-SelfSignedCertificate -Subject "CN=WellStrap sign-in" `
+        -KeyAlgorithm RSA -KeyLength 2048 `
+        -KeyUsage DigitalSignature, KeyEncipherment `
+        -NotAfter (Get-Date).AddYears(2) -CertStoreLocation Cert:\CurrentUser\My
+    Export-PfxCertificate -Cert $cert -FilePath signin.pfx `
+        -Password (Read-Host -AsSecureString "A passphrase for the file")
+
+Keep `signin.pfx` and its passphrase. To check the two go together:
+
+    Get-PfxCertificate -FilePath signin.pfx
+
+It asks for the passphrase and prints the certificate if it is right.
+
+## 4. The settings file
+
+Make `appsettings.Production.json` beside the site's project
+(`src/WellheadDynamics.WellStrap.HttpApi.Host/`). Git ignores a file of
+that name there; keep it so, and never commit it.
+
+    {
+      "ConnectionStrings": {
+        "Default": "<the connection string from step 2>"
+      },
+      "App": {
+        "SelfUrl": "https://app.example.com",
+        "TenantDomainFormat": "{0}.app.example.com"
+      },
+      "AuthServer": {
+        "Authority": "https://app.example.com",
+        "CertificatePath": "signin.pfx",
+        "CertificatePassPhrase": "<the passphrase from step 3>"
+      },
+      "StringEncryption": {
+        "DefaultPassPhrase": "<a long passphrase of your own; never change it afterwards>"
+      }
+    }
+
+- In a JSON file a backslash or a double quote inside a value must be
+  written with a backslash before it. A passphrase without either saves
+  trouble.
+- `CertificatePath` is taken from the site's folder, so `signin.pfx`
+  means the file uploaded beside the site's own files.
+- `StringEncryption:DefaultPassPhrase` seals values kept in the database.
+  Change it later and those can no longer be read.
+
+## 5. The upgrade command
+
+This makes the tables and the host administrator. From the repository
+folder, in PowerShell:
+
+    etc/scripts/upgrade-hosted-database.ps1
+
+It builds the upgrade command into a temporary folder, reads the settings
+file from step 4, asks for **the host administrator's password** (choose
+one now; it is not shown as you type), runs, and removes the folder. It
+ends with one of:
+
+- `The hosted database is up to date.`
+- `The upgrade command stopped with an error (see above). Nothing was
+  left behind.` The lines above it say why; see "When it goes wrong".
+
+The password is asked for on every run and never changes one that
+already exists. Give another settings file with `-SettingsFile`.
+
+## 6. Publish and upload
+
+**Browser files first, once.** In `src/WellheadDynamics.WellStrap.HttpApi.Host`
+run `abp install-libs`. Run it again whenever the ABP packages change
+version: the sign-in pages need browser files of the same version as the
+server.
+
+**Build.** Either publish the `HttpApi.Host` project from Visual Studio
+to the host, or build a folder and upload it:
+
+    dotnet publish src/WellheadDynamics.WellStrap.HttpApi.Host -c Release -o out/site
+
+The web app is built into the site as part of this.
+
+**Upload** the published files to the site's folder. Then, once, by
+hand, put these two beside them:
+
+- `appsettings.Production.json` from step 4
+- `signin.pfx` from step 3
+
+**Leave what is already there.** The site keeps two folders beside its
+files: `keys` (the keys for sign-in cookies) and `Logs`. A publish that
+removes files not in the new build deletes them. In Visual Studio leave
+"Remove additional files at destination" unticked. Losing `keys` signs
+everyone out once; nothing else is lost.
+
+Do not put a publish profile in the repository: it carries your hosting
+login.
+
+## 7. First start
+
+Open `https://app.example.com/`. The first request after a start takes
+several seconds.
+
+The day's log is `Logs/logs-<date>.txt` in the site's folder. A good
+start reads:
+
+    Starting WellheadDynamics.WellStrap.HttpApi.Host.
+    Initialized all ABP modules.
+
+Expect these, once, on the very first start, and neither is a fault:
+
+- `The database listed another address for the web app's sign-in. It now
+  lists this site's own, https://app.example.com.` The site correcting
+  the address the upgrade command wrote.
+- `No XML encryptor configured.` The cookie keys in `keys` are not
+  encrypted; see `production-settings.md`.
+
+If the address shows an error page with no detail, or nothing at all,
+the site did not start: go to "When it goes wrong".
+
+## 8. Sign in
+
+At `https://app.example.com/` sign in as `admin` with the password you
+gave in step 5. This is the host side: it makes and manages tenants.
+
+If the database was first made another way, with a password you did not
+choose, change it now.
+
+## 9. A tenant
+
+A tenant is reached at its own address under the site's:
+`https://<tenant>.app.example.com`. The host must send that address to
+the site and hold a certificate for it. There are two ways, and which
+your host offers is the host's to say.
+
+- **One at a time.** For each tenant, add the subdomain
+  `<tenant>.app.example.com` to the site in the control panel and give
+  it a certificate.
+- **A wildcard.** One wildcard subdomain `*.app.example.com` pointing at
+  the site, and one wildcard certificate for `*.app.example.com`, cover
+  every tenant. A wildcard certificate covers one level only: one for
+  `*.example.com` does not cover `<tenant>.app.example.com`.
+
+Then make the tenant in the site, signed in as the host administrator.
+Its name is the first part of its address.
+
+**A tenant with its own database.** Create the empty database in the
+control panel first and give its connection string when you make the
+tenant. The plan's limit on databases is the limit on such tenants.
+
+## 10. A later version
+
+1. Pull the new version.
+2. If its notes say the database changed, run step 5's script first.
+3. If the ABP packages changed version, run `abp install-libs` again.
+4. Publish and upload as in step 6. The settings file, the certificate,
+   `keys` and `Logs` stay where they are.
+
+To go back, publish the earlier version the same way. A database change
+is not undone by this; take a backup before step 2 if the notes say the
+database changes.
+
+Be wary of updating every package at once from the package manager. The
+ABP packages must all be the same version as each other and as the
+browser files, and a package added directly can displace a file another
+package needs.
+
+## 11. When it goes wrong
+
+**Where to look.** `Logs/logs-<date>.txt` in the site's folder holds a
+day; a fortnight is kept. Outside development the site's ten-second
+question to itself about its health is not written there unless the
+answer was a failure.
+
+If the site stops before it can write that file, turn on the start-up
+log for a day: in `web.config` in the site's folder set
+`stdoutLogEnabled="true"`, restart the site, and read
+`Logs/stdout_*.log`. Set it back to `false` afterwards; that log is
+never trimmed.
+
+| The log or the browser says | It means | Do this |
+|---|---|---|
+| `The site will not start outside development with these settings:` followed by one line for each | A setting from step 4 is missing, or still has the value from the public repository | Each line names its setting. Fix `appsettings.Production.json` on the host and restart |
+| `… is still an address on this machine.` | `App:SelfUrl` or `AuthServer:Authority` is a `localhost` address | Set both to the site's https address |
+| `The sign-in certificate file was not found: …` | `signin.pfx` is not where `AuthServer:CertificatePath` says | Upload it beside the site's files, or correct the path |
+| `The sign-in certificate file … could not be opened. The system said: …` | What follows "The system said" tells which: a wrong passphrase, or a host with nowhere to keep the private key | About a password: check the passphrase, and its backslashes and quotes in the JSON. About a file not found or access denied: ask the host to turn on "Load User Profile" for the site's application pool |
+| `… expired on …. Supply a new one.` | The sign-in certificate ran out | Make a new one (step 3) and upload it. Everyone signs in again |
+| `Could not load file or assembly …` at start | A file of the build is missing on the host, or packages a version apart | Publish again and upload everything. If it persists, a package was changed on its own: see the warning in step 10 |
+| `Could not find file '/libs/…'` on the sign-in or error page | Browser files a different version from the server packages | Run `abp install-libs`, publish and upload again |
+| `… was not a valid redirect_uri for WellStrap_React` | The address in the browser is not the site's own, nor a tenant's under it | Open the site at exactly `App:SelfUrl`. For a tenant, the address must fit `App:TenantDomainFormat`. A database first made elsewhere is corrected when the site starts: restart it |
+| `The antiforgery token could not be decrypted` | A form was on screen across a restart and the cookie keys were lost | Reload the page. If it keeps happening, look for the next line in this table |
+| `The folder for the sign-in cookie keys, …, cannot be written to` | The site cannot write to `keys` beside its files | Give the site write access to that folder, or set `App:KeysFolder` to one it can write to |
+| `The web app's sign-in address could not be checked against the database.` | The database could not be reached at start | Check the connection string, and that the database accepts the host's connections |
+| The web app shows `Sign-in could not be started.` | The browser could not reach the sign-in server | Check the address begins with `https://` and press "Try again" |
+| The site answers, but very slowly, once | It had been idle and the host had stopped it | Nothing. Shared hosts stop idle sites; the first request starts it again |
+
+## Where things usually are in a control panel
+
+This part differs from host to host. On the kind of panel the first
+deployment used:
+
+- **The site's folder** is reached through a file manager, and the logs
+  are under `Logs` (or `logs`) inside it.
+- **Restarting the site** is called recycling.
+- **Subdomains** are added from the list of sites, and each can be given
+  a certificate there.
+- **Databases** are made on their own page, which also shows the
+  connection string. Connections from outside may need allowing.
+- **Publishing from Visual Studio** uses settings the panel offers to
+  download. Keep that file out of the repository.
+
+## Not covered here
+
+Email (the "Forgot password" link needs it), backups and restoring them,
+building and publishing automatically, more than one server. See
+[`readiness-review.md`](readiness-review.md).
