@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
+using WellheadDynamics.WellStrap.HealthChecks;
 using WellheadDynamics.WellStrap.ServiceDefaults;
 using WellheadDynamics.WellStrap.Settings;
 
@@ -48,7 +49,7 @@ public class Program
                 .UseAutofac()
                 .UseSerilog((context, services, loggerConfiguration) =>
                 {
-                    loggerConfiguration
+                    HealthQuestions.Quieten(loggerConfiguration, context.HostingEnvironment.EnvironmentName)
                         .ReadFrom.Configuration(context.Configuration)
                         .ReadFrom.Services(services)
                         .WriteTo.Async(c => c.AbpStudio(services));

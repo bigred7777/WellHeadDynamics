@@ -177,7 +177,13 @@ environment:
 Run from the source with `dotnet run`, it runs as Development and checks
 nothing. That is for a developer's own database only.
 
+On Windows, `etc/scripts/upgrade-hosted-database.ps1` does this in one
+step from a production settings file: it publishes to a temporary folder,
+asks for the host administrator's password, runs the command and removes
+the folder.
+
 ## Not covered here
 
-Putting the site on a server, its web address and certificate, email,
-backups. See `readiness-review.md` for what is still to do.
+Putting the site on a server is in `deploying-to-shared-hosting.md`.
+Email and backups are not covered yet; see `readiness-review.md` for what
+is still to do.
