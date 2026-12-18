@@ -33,7 +33,7 @@
 ### Task 1: Quieter logs
 
 **Files:**
-- Create: `src/WellheadDynamics.WellStrap.HttpApi.Host/Logging/HealthQuestions.cs`
+- Create: `src/WellheadDynamics.WellStrap.HttpApi.Host/HealthChecks/HealthQuestions.cs`
 - Modify: `src/WellheadDynamics.WellStrap.HttpApi.Host/Program.cs` (inside `UseSerilog`)
 - Test: `test/WellheadDynamics.WellStrap.HttpApi.Host.Tests/HealthQuestionsTests.cs`
 
