@@ -147,13 +147,14 @@ start reads:
     Starting WellheadDynamics.WellStrap.HttpApi.Host.
     Initialized all ABP modules.
 
-Expect these, once, on the very first start, and neither is a fault:
+Expect these two, and neither is a fault:
 
 - `The database listed another address for the web app's sign-in. It now
-  lists this site's own, https://app.example.com.` The site correcting
-  the address the upgrade command wrote.
-- `No XML encryptor configured.` The cookie keys in `keys` are not
-  encrypted; see `production-settings.md`.
+  lists this site's own, https://app.example.com.` Written once, when
+  the database was first made with another address.
+- `No XML encryptor configured.` Written whenever the site makes a new
+  cookie key, on the first start and every few months after. The keys
+  in `keys` are not encrypted; see `production-settings.md`.
 
 If the address shows an error page with no detail, or nothing at all,
 the site did not start: go to "When it goes wrong".
@@ -191,14 +192,15 @@ tenant. The plan's limit on databases is the limit on such tenants.
 ## 10. A later version
 
 1. Pull the new version.
-2. If its notes say the database changed, run step 5's script first.
+2. Run step 5's script. It applies any change the new version makes to
+   the database and does nothing when there is none, so run it whenever
+   you are not sure.
 3. If the ABP packages changed version, run `abp install-libs` again.
 4. Publish and upload as in step 6. The settings file, the certificate,
    `keys` and `Logs` stay where they are.
 
 To go back, publish the earlier version the same way. A database change
-is not undone by this; take a backup before step 2 if the notes say the
-database changes.
+is not undone by this, so take a backup of the database before step 2.
 
 Be wary of updating every package at once from the package manager. The
 ABP packages must all be the same version as each other and as the
