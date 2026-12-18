@@ -128,6 +128,9 @@ public static class ProductionSettings
 
             Address(SelfUrl, "the address people reach the site on");
             Address(Authority, "the address sign-in tokens are issued from");
+
+            // Mail is not needed to run, so none given is no problem. A way half given is a mistake.
+            problems.AddRange(EmailSettings.Problems(configuration));
         }
         else
         {
