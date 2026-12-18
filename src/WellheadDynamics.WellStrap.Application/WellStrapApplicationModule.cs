@@ -34,5 +34,10 @@ public class WellStrapApplicationModule : AbpModule
         {
             context.Services.AddTransient(typeof(Report), type);
         }
+
+        // A forgotten-password link works for as long as its message says. The framework gives
+        // these links their own token provider with its own lifetime; this is that one.
+        Configure<AbpPasswordResetTokenProviderOptions>(options =>
+            options.TokenLifespan = Emailing.PasswordMessage.ResetTokensLast);
     }
 }

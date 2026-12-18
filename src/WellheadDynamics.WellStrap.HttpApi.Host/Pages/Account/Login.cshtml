@@ -3,6 +3,7 @@
 @using Volo.Abp.Account.Localization
 @using Volo.Abp.Identity
 @model Volo.Abp.Account.Web.Pages.Account.LoginModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @inject IHtmlLocalizer<AccountResource> L
 @{
     ViewData["Title"] = L["Login"].Value;
@@ -40,10 +41,14 @@
                     <input asp-for="LoginInput.RememberMe" class="size-4 rounded border-slate-300" />
                     @L["RememberMe"]
                 </label>
-                <a class="ws-link"
-                   href="@Url.Page("./ForgotPassword", new { returnUrl = Model.ReturnUrl, returnUrlHash = Model.ReturnUrlHash })">
-                    @L["ForgotPassword"]
-                </a>
+                @* Offered only when the site can send the message the link promises. *@
+                @if (WellheadDynamics.WellStrap.Settings.EmailSettings.From(Configuration).IsSetUp)
+                {
+                    <a class="ws-link"
+                       href="@Url.Page("./ForgotPassword", new { returnUrl = Model.ReturnUrl, returnUrlHash = Model.ReturnUrlHash })">
+                        @L["ForgotPassword"]
+                    </a>
+                }
             </div>
 
             <button type="submit" name="Action" value="Login" class="ws-button">@L["Login"]</button>

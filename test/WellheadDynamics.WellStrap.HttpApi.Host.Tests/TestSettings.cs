@@ -14,7 +14,11 @@ public static class TestSettings
         ["App:TenantDomainFormat"] = "{0}." + ProductDomain,
         ["AuthServer:Authority"] = "https://" + ProductDomain,
         ["OpenIddict:Applications:WellStrap_React:ClientId"] = "WellStrap_React",
-        ["OpenIddict:Applications:WellStrap_React:RootUrl"] = "https://" + ProductDomain
+        ["OpenIddict:Applications:WellStrap_React:RootUrl"] = "https://" + ProductDomain,
+        // Mail is "set up" in the test host. Nothing is sent: the sender is a recording one.
+        ["Email:Provider"] = "Smtp",
+        ["Email:FromAddress"] = "no-reply@wellstrap.test",
+        ["Email:Smtp:Host"] = "smtp.wellstrap.test"
     };
 
     /// <summary>
