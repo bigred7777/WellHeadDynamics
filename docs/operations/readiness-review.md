@@ -41,7 +41,7 @@ Stage 30 closed gap 5 as far as a guide and a check go:
 the backups, how to restore everything or one dedicated tenant, and that
 a shared tenant cannot be restored alone. The upgrade command run with
 `--check` looks at every database after a restore and changes none. No
-restore has been rehearsed yet: the rehearsal script and the host's own
+restore has been rehearsed yet: the host's own backup and restore
 buttons are still to be tried by the owner.
 
 | # | Gap | What was seen |
