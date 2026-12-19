@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using WellheadDynamics.WellStrap.Tenants;
 using System.Linq;
 
 namespace WellheadDynamics.WellStrap.Data;
@@ -18,4 +20,14 @@ public class MigrationReport
     public bool HasFailures => _results.Any(r => !r.Succeeded);
 
     public void Add(MigrationResult result) => _results.Add(result);
+
+    /// <summary>An error message that is safe to print: any password in it is masked.</summary>
+    public static string Describe(Exception ex)
+    {
+        var message = ex.GetBaseException().Message;
+        return message.Contains("password", StringComparison.OrdinalIgnoreCase)
+               || message.Contains("pwd", StringComparison.OrdinalIgnoreCase)
+            ? ConnectionStringMasker.Mask(message)
+            : message;
+    }
 }

@@ -11,7 +11,10 @@ namespace WellheadDynamics.WellStrap.Settings;
 public enum SettingsFor
 {
     Site,
-    UpgradeCommand
+    UpgradeCommand,
+
+    /// <summary>The upgrade command asked only to check. It seeds nothing, so it needs no administrator password.</summary>
+    CheckCommand
 }
 
 /// <summary>
@@ -132,7 +135,7 @@ public static class ProductionSettings
             // Mail is not needed to run, so none given is no problem. A way half given is a mistake.
             problems.AddRange(EmailSettings.Problems(configuration));
         }
-        else
+        else if (what == SettingsFor.UpgradeCommand)
         {
             var password = configuration[AdminPassword];
             if (string.IsNullOrWhiteSpace(password))
@@ -148,6 +151,13 @@ public static class ProductionSettings
         return problems;
     }
 
+    public static string ProgramName(SettingsFor what) => what switch
+    {
+        SettingsFor.Site => "The site",
+        SettingsFor.CheckCommand => "The check",
+        _ => "The upgrade command"
+    };
+
     /// <summary>Refuses to go on when there is any problem, listing them all.</summary>
     public static void ThrowIfAny(IConfiguration configuration, string? environmentName, SettingsFor what)
     {
@@ -157,7 +167,7 @@ public static class ProductionSettings
             return;
         }
 
-        var program = what == SettingsFor.Site ? "The site" : "The upgrade command";
+        var program = ProgramName(what);
         throw new InvalidOperationException(
             $"{program} will not start outside development with these settings:{Environment.NewLine}"
             + string.Join(Environment.NewLine, problems.Select(x => " - " + x))

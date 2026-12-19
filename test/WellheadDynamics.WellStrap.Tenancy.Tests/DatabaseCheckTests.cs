@@ -179,7 +179,7 @@ public class DatabaseCheckTests : WellStrapTenancyTestBase
         report.Results.Select(r => r.Database).ShouldBe(new[] { "Host" });
         report.HasFailures.ShouldBeTrue();
         Line(report, "Host").Error.ShouldBe("The database does not exist or cannot be opened.");
-        report.BackUp.ShouldBe(new[] { "Host" });
+        report.Note.ShouldBe(WellStrapDbCheckService.TenantsNotRead);
         Databases.FileExists("host").ShouldBeFalse();
     }
 

@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,9 +17,11 @@ public class DbMigratorHostedService : IHostedService
     private readonly IHostApplicationLifetime _hostApplicationLifetime;
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
+    private readonly UpgradeCommandLine _asked;
 
-    public DbMigratorHostedService(IHostApplicationLifetime hostApplicationLifetime, IConfiguration configuration, IHostEnvironment environment)
+    public DbMigratorHostedService(IHostApplicationLifetime hostApplicationLifetime, IConfiguration configuration, IHostEnvironment environment, UpgradeCommandLine asked)
     {
+        _asked = asked;
         _hostApplicationLifetime = hostApplicationLifetime;
         _configuration = configuration;
         _environment = environment;
@@ -26,12 +29,25 @@ public class DbMigratorHostedService : IHostedService
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
+        // A word the command does not know is never taken for no word: it would upgrade when a
+        // check was meant. Refused before anything else.
+        if (_asked.Mode == UpgradeCommandMode.Refused)
+        {
+            Log.Fatal("{Refusal}", _asked.Refusal);
+            System.Environment.ExitCode = 2;
+            _hostApplicationLifetime.StopApplication();
+            return;
+        }
+
+        var checking = _asked.Mode == UpgradeCommandMode.Check;
+        var settingsFor = checking ? SettingsFor.CheckCommand : SettingsFor.UpgradeCommand;
+
         // Outside development the secrets must come from outside, and not be the ones in the public
         // repository. Refused here, before any database is opened.
-        var problems = ProductionSettings.Problems(_configuration, _environment.EnvironmentName, SettingsFor.UpgradeCommand);
+        var problems = ProductionSettings.Problems(_configuration, _environment.EnvironmentName, settingsFor);
         if (problems.Count > 0)
         {
-            Log.Fatal("The upgrade command will not start outside development with these settings:");
+            Log.Fatal("{Program} will not start outside development with these settings:", ProductionSettings.ProgramName(settingsFor));
             foreach (var problem in problems)
             {
                 Log.Fatal(" - {Problem}", problem);
@@ -53,12 +69,28 @@ public class DbMigratorHostedService : IHostedService
         {
             await application.InitializeAsync();
 
-            var report = await application
-                .ServiceProvider
-                .GetRequiredService<WellStrapDbMigrationService>()
-                .MigrateAsync();
+            IReadOnlyList<MigrationResult> results;
+            bool failed;
+            CheckReport? check = null;
 
-            foreach (var result in report.Results)
+            if (checking)
+            {
+                Log.Information("Checking every database. Nothing will be changed.");
+                check = await application.ServiceProvider.GetRequiredService<WellStrapDbCheckService>().CheckAsync();
+                results = check.Results;
+                failed = check.HasFailures;
+            }
+            else
+            {
+                var report = await application
+                    .ServiceProvider
+                    .GetRequiredService<WellStrapDbMigrationService>()
+                    .MigrateAsync();
+                results = report.Results;
+                failed = report.HasFailures;
+            }
+
+            foreach (var result in results)
             {
                 if (result.Succeeded)
                 {
@@ -70,7 +102,20 @@ public class DbMigratorHostedService : IHostedService
                 }
             }
 
-            if (report.HasFailures)
+            if (check != null)
+            {
+                if (check.Note != null)
+                {
+                    Log.Error("{Note}", check.Note);
+                }
+                else
+                {
+                    Log.Information("Shared tenants (in Host): {Count}", check.SharedTenants);
+                    Log.Information("Back up: {Databases}", string.Join(", ", check.BackUp));
+                }
+            }
+
+            if (failed)
             {
                 // A non-zero exit code lets a deployment script stop when any database failed.
                 System.Environment.ExitCode = 1;

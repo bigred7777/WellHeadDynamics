@@ -235,4 +235,22 @@ public class ProductionSettingsTests
     {
         Problems(GoodSite(), SettingsFor.Site).ShouldBeEmpty();
     }
+
+    /// <summary>The check seeds nothing, so it needs no administrator password; the rest it needs as the upgrade does.</summary>
+    [Fact]
+    public void The_check_needs_what_the_upgrade_needs_except_the_administrators_password()
+    {
+        var withoutPassword = With(GoodUpgrade(), "Seed:AdminPassword", null);
+        Problems(withoutPassword, SettingsFor.CheckCommand).ShouldBeEmpty();
+        Problems(withoutPassword, SettingsFor.UpgradeCommand).Count.ShouldBe(1);
+
+        var repository = Problems(Repository("WellheadDynamics.WellStrap.DbMigrator"), SettingsFor.CheckCommand);
+        repository.Count.ShouldBe(2);
+        repository.ShouldContain(x => x.StartsWith("ConnectionStrings:Default "));
+        repository.ShouldContain(x => x.StartsWith("StringEncryption:DefaultPassPhrase "));
+
+        Should.Throw<System.InvalidOperationException>(() =>
+                ProductionSettings.ThrowIfAny(Of(Repository("WellheadDynamics.WellStrap.DbMigrator")), "Production", SettingsFor.CheckCommand))
+            .Message.ShouldStartWith("The check will not start outside development");
+    }
 }

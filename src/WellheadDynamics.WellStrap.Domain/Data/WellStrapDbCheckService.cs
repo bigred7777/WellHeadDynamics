@@ -22,8 +22,7 @@ public class WellStrapDbCheckService : ITransientDependency
     public const string Empty = "The database is empty: it has none of WellStrap's tables.";
     public const string Unreadable = "Its connection string could not be read with this encryption passphrase.";
     public const string Newer = "It was made by a newer version of WellStrap than this command.";
-    public const string TenantsNotRead = "The tenants could not be listed from the central database, so none was checked.";
-    public const string CouldNotLook = "The database could not be looked at. The reason is in the day's log file.";
+    public const string TenantsNotRead = "The tenants could not be listed from the central database, so none was checked and the list of what to back up is not complete.";
 
     public ILogger<WellStrapDbCheckService> Logger { get; set; } = NullLogger<WellStrapDbCheckService>.Instance;
 
@@ -48,15 +47,18 @@ public class WellStrapDbCheckService : ITransientDependency
         ? "1 schema change has not been applied. Run the upgrade."
         : $"{changes} schema changes have not been applied. Run the upgrade.";
 
+    private static bool IsBehind(string? error) => error != null && error.EndsWith("Run the upgrade.", StringComparison.Ordinal);
+
     public async Task<CheckReport> CheckAsync()
     {
         var report = new CheckReport();
 
         var host = await LookAsync(MigrationReport.HostDatabaseName, null);
         report.Add(host);
-        if (host.Error is Missing or Empty or CouldNotLook)
+        if (!host.Succeeded && host.Error is not Newer && !IsBehind(host.Error))
         {
             // The list of tenants is in the central database.
+            report.Note = TenantsNotRead;
             return report;
         }
 
@@ -68,7 +70,7 @@ public class WellStrapDbCheckService : ITransientDependency
         catch (Exception ex)
         {
             // A central database at another version may not be readable by this one.
-            Logger.LogError("The list of tenants could not be read: {Reason}", ConnectionStringMasker.Mask(ex.GetBaseException().Message));
+            Logger.LogError("The list of tenants could not be read: {Reason}", MigrationReport.Describe(ex));
             report.Note = TenantsNotRead;
             return report;
         }
@@ -121,10 +123,8 @@ public class WellStrapDbCheckService : ITransientDependency
         }
         catch (Exception ex)
         {
-            // What the database server said can name a server or a login, so it goes to the log
-            // file on the machine of whoever ran this, with any password masked, and not to the line.
-            Logger.LogError("Checking {Database}: {Reason}", name, ConnectionStringMasker.Mask(ex.GetBaseException().Message));
-            return new MigrationResult(name, false, CouldNotLook);
+            // What the database server said, with any password masked, as the upgrade reports it.
+            return new MigrationResult(name, false, MigrationReport.Describe(ex));
         }
     }
 }
