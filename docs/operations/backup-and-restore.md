@@ -247,28 +247,9 @@ The same as restoring everything, with two additions:
   nor `app_offline.htm` there. The proof that counts on the host is one
   restore by hand: press backup, then restore into a spare database (not
   the live one) if the plan has room for one, and run the check.
-- **A rehearsal script** is provided for a development machine with its
-  own SQL Server. It cannot be used against the shared host, where you
-  have no permission to back up or restore by statement, and is no use
-  if your development site connects to the hosted database. It needs a
-  dedicated tenant to exist on that machine; create one on the Tenants
-  page first, with a database name that does not end `_Rehearsal`.
+- **No restore has been rehearsed anywhere.** There is no script for
+  it: on the shared host a restore is the host's button, and that is
+  where it has to be tried.
 
-      etc/scripts/rehearse-restore.ps1 -Central WellStrap -Tenant WellStrap_acme
-
-  It backs up the central database and one dedicated tenant's (copy-only,
-  so no routine of yours is disturbed), reads both files back, restores
-  them under names ending `_Rehearsal`, runs the check against the
-  restored central copy, then drops the copies and deletes the files. It
-  will not restore to or drop any database whose name does not end
-  `_Rehearsal`, and will not start if one of those names is taken. It
-  signs in to SQL Server as you and handles no password. **It has not
-  been run.** When it has, write the date and the result here.
-
-  What it proves: both backups restore, the restored central database is
-  at this version, and each tenant's connection string can be read. Each
-  tenant's line is about that tenant's *original* database, because that
-  is where the stored connection string points.
-
-Until the rehearsal has passed and one backup has been restored on the
-host, treat this guide as a plan.
+Until one backup has been restored on the host and has passed the check,
+treat this guide as a plan.

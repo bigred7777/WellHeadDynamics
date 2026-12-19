@@ -140,6 +140,11 @@ table point to the new guide.
 
 ## 6. The rehearsal
 
+**Dropped after the build, at the owner's word.** On the shared host a
+backup or restore can only be made with the host's own button or its
+paid service, so a script for a development machine's SQL Server would
+not be run. It was removed unrun. What follows is what was designed.
+
 `etc/scripts/rehearse-restore.ps1`, for a development machine with a
 local SQL Server and a development database that has at least one
 dedicated tenant. It:
