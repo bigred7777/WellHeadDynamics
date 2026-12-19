@@ -215,4 +215,24 @@ public class ProductionSettingsTests
         Should.NotThrow(() => ProductionSettings.ThrowIfAny(Of(GoodUpgrade()), "Production", SettingsFor.UpgradeCommand));
         Should.NotThrow(() => ProductionSettings.ThrowIfAny(Of(new Dictionary<string, string?>()), "Development", SettingsFor.Site));
     }
+
+    [Fact]
+    public void A_half_set_way_of_sending_mail_stops_the_site_and_not_the_upgrade_command()
+    {
+        var site = GoodSite();
+        site["Email:Provider"] = "SendGrid";
+        site["Email:FromAddress"] = "no-reply@example.com";
+        Problems(site, SettingsFor.Site).Single().ShouldContain("Email:SendGrid:ApiKey");
+        Problems(site, SettingsFor.Site, "Development").ShouldBeEmpty();
+
+        var upgrade = GoodUpgrade();
+        upgrade["Email:Provider"] = "SendGrid";
+        Problems(upgrade, SettingsFor.UpgradeCommand).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void No_way_of_sending_mail_is_not_a_problem()
+    {
+        Problems(GoodSite(), SettingsFor.Site).ShouldBeEmpty();
+    }
 }

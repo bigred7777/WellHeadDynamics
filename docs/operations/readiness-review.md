@@ -29,6 +29,13 @@ user profile, the web app's sign-in address, cookie keys lost at each
 restart, plain http) are fixed in the product. The guide has not yet
 been followed start to finish on a fresh account.
 
+Stage 29 closed gap 4. The site sends the forgotten-password message
+through a provider chosen by a setting: Twilio's mail service over its
+web API, or any mail server. With neither it sends nothing and does not
+offer the link. The host side's Email page shows what is set up and
+sends a test. Sending through the real mail service was not tested when
+it was built; the test button on the hosted site is that proof.
+
 | # | Gap | What was seen |
 |---|---|---|
 | 1 | **The site does not start in Production.** | Started as Production it stops at once: the sign-in token certificate `openiddict.pfx` is not found. That is by design, but no guide says how to make one for production, where to put it, or how to supply its passphrase. The README's instruction is the framework template's and uses the development certificate. |

@@ -24,5 +24,10 @@ public class WellStrapHostTestModule : AbpModule
         // taken from the fake user instead of from the subdomain.
         context.Services.Replace(
             ServiceDescriptor.Singleton<ICurrentPrincipalAccessor, HttpContextCurrentPrincipalAccessor>());
+
+        // No test sends mail. What the site asks to be sent is kept, to be looked at.
+        context.Services.AddSingleton<RecordingEmailSender>();
+        context.Services.Replace(ServiceDescriptor.Singleton<Volo.Abp.Emailing.IEmailSender>(
+            services => services.GetRequiredService<RecordingEmailSender>()));
     }
 }

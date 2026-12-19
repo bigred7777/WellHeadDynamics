@@ -157,6 +157,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **26 More ways to limit a user** | A user can also be limited by area office, engineer, well group, status and wells named one by one, added to the six ways there already. | Detailed in `2026-12-14-wellstrap-stage-26-more-access-kinds-design.md`; mockups in `docs/mockups/stage-26/` |
 | **27 Settings for running in production** | No change in what anyone sees. Outside development the site and the upgrade command take their secrets from outside and refuse to start on a missing one or one from the repository; the sign-in certificate is supplied by thumbprint or file. Follows `docs/operations/readiness-review.md`. | Detailed in `2026-12-14-wellstrap-stage-27-production-settings-design.md` |
 | **28 Putting it on shared Windows hosting** | No change in what anyone sees. A guide from a fresh hosting account to a signed-in administrator, a script that runs the upgrade command against the hosted database, and a daily log that no longer keeps the site's own health question. | |
+| **29 Email for forgotten passwords** | A user who forgets a password asks for a link by mail and chooses a new one at their own address. Mail goes through a provider chosen by a setting: the owner's mail service, or any mail server. With neither, the link is not offered. The host side has an Email page that shows what is set up and sends a test. | |
 
 ## 7. Stage 1A requirements
 

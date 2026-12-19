@@ -39,6 +39,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IBatteriesAppService.UpdateAsync"] = "Needs Setup, which is not limited.",
         ["IBatteriesAppService.DeleteAsync"] = "Needs Setup, which is not limited.",
         ["ITenantAdminAppService.*"] = "Host-side tenant administration: no wells there.",
+        ["IEmailAppService.*"] = "Host-side look at how mail is sent: no wells there.",
         ["IDemoDataAppService.*"] = "Loads demo data for the whole tenant; its own permission.",
         ["IUserAccessAppService.*"] = "Manages the limits themselves; needs the permission to edit users, or is the user's own limit.",
         ["IPartnersAppService.GetListAsync"] = "Partners' names for pickers; the count of wells is narrowed to the caller's.",

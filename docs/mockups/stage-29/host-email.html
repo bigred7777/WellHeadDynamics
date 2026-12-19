@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Email, on the host side</title><link rel="stylesheet" href="../mockup.css">
+<style>
+.acct{max-width:380px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:28px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.acct .brand{font-weight:700;font-size:18px;color:#0f172a;margin-bottom:18px;display:block}
+.acct h1{font-size:19px;margin:0 0 14px}.acct p.n{color:#475569;font-size:14px;margin:0 0 16px}
+.acct .field{margin-bottom:14px}.acct input{width:100%;box-sizing:border-box}
+.acct .btn.primary{width:100%;justify-content:center}.acct a.l{color:#1d4ed8;font-size:14px;text-decoration:none}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}.col{flex:0 1 380px}
+.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.bad{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.info{background:#f1f5f9;border:1px solid #e2e8f0;color:#334155;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.mail{max-width:560px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+.mail .hdr{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:12px 16px;font-size:13px;color:#475569;line-height:1.7}
+.mail .hdr b{color:#0f172a;font-weight:600}.mail .body{padding:28px 32px;font-size:15px;line-height:1.55;color:#0f172a}
+.mail .body .cta{display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:6px;margin:6px 0 14px}
+.mail .body .small{color:#64748b;font-size:13px;overflow-wrap:anywhere}.mail .ft{border-top:1px solid #e2e8f0;padding:14px 32px;color:#64748b;font-size:12px}
+pre.txt{max-width:560px;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:18px 20px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+dl.kv{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;margin:0;font-size:14px}dl.kv dt{color:#64748b}dl.kv dd{margin:0}
+</style></head>
+<body>
+<div class="note">Mockup for stage 29, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Tenants</a> <a href="#">Users</a> <a href="#">Roles</a> <a class="on" href="#">Email</a></nav>
+  <span class="who">Host · admin</span></header>
+<main>
+
+  <div class="bar"><h1>Email</h1></div>
+  <p class="sec" style="margin-top:0">Set up, through a mail service</p>
+  <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
+  <p class="caption">A new page on the host side, for whoever may manage tenants. It shows what the site was given, never a key or a password, and changes nothing.</p>
+  <p class="sec">Set up, through a mail server</p>
+  <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
+<dl class="kv"><dt>Sent through</dt><dd>A mail server (SMTP)</dd><dt>Mail server</dt><dd>smtp.example.com, port 587, secured</dd><dt>Signs in as</dt><dd>no-reply@example.com</dd><dt>Password</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
+  <p class="caption">Which one is used is a setting. The page, the message and everything else are the same either way.</p>
+  <p class="sec">After a test that worked</p>
+  <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="ok">Sent. The mail service took the message for admin@example.com. Look for it in a minute or two.</div><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
+  <p class="sec">After a test that failed</p>
+  <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="bad"><b>Not sent.</b> The mail service said: 401 The provided authorization grant is invalid, expired, or revoked.<br>Check the API key in the settings file.</div><div style="display:flex;gap:10px;align-items:center"><button class="btn primary">Send a test message to admin@example.com</button></div></div>
+  <p class="caption">What the service or server answered, word for word, and what that usually means. The usual ones are known: a key or password that is refused, a "from" address it will not send for, and not being able to reach it at all.</p>
+  <p class="sec">Not set up</p>
+  <div class="card" style="max-width:640px"><h2>Email</h2><div class="info">No way of sending mail is set up, so the site sends none. The "Forgot password?" link is hidden and administrators set new passwords by hand.</div><p class="sub" style="margin:0">To turn mail on, add the <b>Email</b> settings to the site&#39;s settings file and restart it. The settings are listed in the production settings guide.</p></div>
+  <p class="sec">The administrator has no address of their own</p>
+  <div class="card" style="max-width:640px"><h2>Email</h2><p class="sub" style="margin:-8px 0 14px">The site sends one kind of message: the link for a forgotten password.</p>
+<dl class="kv"><dt>Sent through</dt><dd>Twilio SendGrid, over its web API</dd><dt>API key</dt><dd>Set (not shown)</dd><dt>Messages come from</dt><dd>WellStrap &lt;no-reply@example.com&gt;</dd></dl>
+<p class="sub" style="margin:14px 0">These come from the site's settings file and are changed there.</p><div class="info">Your own account has no email address, so there is nowhere to send a test. Add one under Users.</div><div><button class="btn primary" disabled style="opacity:.5">Send a test message</button></div></div>
+
+</main></body></html>

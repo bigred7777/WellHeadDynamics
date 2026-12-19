@@ -29,7 +29,7 @@ Throughout, `app.example.com` stands for the address you give the site.
 - On your own machine: this repository, the .NET 11 SDK, Node.js, the ABP
   command line (`abp`), and PowerShell.
 
-For tenants, see step 9 before you choose a plan: each tenant needs its
+For tenants, see step 10 before you choose a plan: each tenant needs its
 own address under the site's.
 
 ## 2. The database
@@ -167,7 +167,24 @@ gave in step 5. This is the host side: it makes and manages tenants.
 If the database was first made another way, with a password you did not
 choose, change it now.
 
-## 9. A tenant
+## 9. Mail
+
+Without this the site runs, and nobody can recover a forgotten password
+without an administrator. Do it before people other than you sign in.
+
+1. Choose how mail is sent: Twilio's mail service (an API key), or a
+   mailbox on a mail server. On shared hosting the mail service is the
+   safer choice: hosts often close the ports a mail server is reached on.
+2. With the mail service: make an API key that may send mail, and verify
+   the from address or its domain with the service.
+3. Add the `Email` settings to `appsettings.Production.json` on the host
+   (the block is in `production-settings.md`, under "Mail") and restart
+   the site.
+4. Signed in as the host administrator, open **Email** and press **Send
+   a test message**. Go on when it says the message was taken and it has
+   arrived.
+
+## 10. A tenant
 
 A tenant is reached at its own address under the site's:
 `https://<tenant>.app.example.com`. The host must send that address to
@@ -189,7 +206,7 @@ Its name is the first part of its address.
 control panel first and give its connection string when you make the
 tenant. The plan's limit on databases is the limit on such tenants.
 
-## 10. A later version
+## 11. A later version
 
 1. Pull the new version.
 2. Run step 5's script. It applies any change the new version makes to
@@ -207,7 +224,7 @@ ABP packages must all be the same version as each other and as the
 browser files, and a package added directly can displace a file another
 package needs.
 
-## 11. When it goes wrong
+## 12. When it goes wrong
 
 **Where to look.** `Logs/logs-<date>.txt` in the site's folder holds a
 day; a fortnight is kept. Outside development the site's ten-second
@@ -234,6 +251,12 @@ never trimmed.
 | `The folder for the sign-in cookie keys, …, cannot be written to` | The site cannot write to `keys` beside its files | Give the site write access to that folder, or set `App:KeysFolder` to one it can write to |
 | `The web app's sign-in address could not be checked against the database.` | The database could not be reached at start | Check the connection string, and that the database accepts the host's connections |
 | The web app shows `Sign-in could not be started.` | The browser could not reach the sign-in server | Check the address begins with `https://` and press "Try again" |
+| `Email:… is not set` or `Email:Provider must be SendGrid … or Smtp` at start | Mail was half set up | Finish the `Email` settings or take them all out; see "Mail" in `production-settings.md` |
+| The sign-in page has no "Forgot password?" link | No way of sending mail is set up | Step 9 |
+| **Email** page: `Not sent`, answered `401 …` or `535 …` | The key, or the user name and password, was refused | Check them in the settings file. A key must be one that may send mail |
+| **Email** page: `Not sent`, answered `403 The from address does not match a verified Sender Identity` or `550 …` | It will not send from `Email:FromAddress` | Verify that address or its domain with the mail service, or use the mailbox's own address |
+| **Email** page: `Not sent`, could not reach it | The host does not let the site make that connection, or the name or port is wrong | Check the name and port. For a mail server try the other usual port (587, 465, 2525), or use the mail service, which needs only https |
+| `A forgotten-password message for … was not sent` in the log | A user asked for a link and it could not be sent; they were not told | The line says what was answered. Fix it as for the **Email** page's test |
 | The site answers, but very slowly, once | It had been idle and the host had stopped it | Nothing. Shared hosts stop idle sites; the first request starts it again |
 
 ## Where things usually are in a control panel
@@ -253,6 +276,6 @@ deployment used:
 
 ## Not covered here
 
-Email (the "Forgot password" link needs it), backups and restoring them,
-building and publishing automatically, more than one server. See
+Backups and restoring them, building and publishing automatically, more
+than one server. See
 [`readiness-review.md`](readiness-review.md).

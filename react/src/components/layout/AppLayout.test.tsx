@@ -23,6 +23,20 @@ describe('AppLayout', () => {
     expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute('href', '/roles')
   })
 
+  it('offers Email to whoever may manage tenants, and to nobody else', async () => {
+    const { unmount } = renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Tenants': true } })
+    expect(await screen.findByRole('link', { name: 'Email' })).toHaveAttribute('href', '/email')
+    unmount()
+
+    // Inside a tenant nobody holds that permission, whatever else they hold.
+    renderWithProviders(<AppLayout />, {
+      grantedPolicies: { 'AbpIdentity.Users': true, 'AbpIdentity.Roles': true, 'WellStrap.Setup': true },
+      tenant: { name: 'acme', isAvailable: true },
+    })
+    await screen.findByRole('link', { name: 'Users' })
+    expect(screen.queryByRole('link', { name: 'Email' })).not.toBeInTheDocument()
+  })
+
   it('hides Setup without the WellStrap.Setup permission', async () => {
     renderWithProviders(<AppLayout />, { grantedPolicies: { 'AbpIdentity.Users': true } })
 
