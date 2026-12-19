@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using WellheadDynamics.WellStrap.Tenants;
 using System.Linq;
 
 namespace WellheadDynamics.WellStrap.Data;
@@ -21,13 +20,27 @@ public class MigrationReport
 
     public void Add(MigrationResult result) => _results.Add(result);
 
-    /// <summary>An error message that is safe to print: any password in it is masked.</summary>
+    public const string NotShown = "The reason given mentions a password, so it is not shown here.";
+
+    /// <summary>An error message that is safe to print: one that speaks of a password is withheld.</summary>
     public static string Describe(Exception ex)
     {
-        var message = ex.GetBaseException().Message;
+        // The innermost reason is usually the useful one. Where it says nothing (a refused
+        // connection can read "Success" on some systems), the one around it is used.
+        var message = ex.Message;
+        for (var inner = ex.InnerException; inner != null; inner = inner.InnerException)
+        {
+            if (!string.IsNullOrWhiteSpace(inner.Message) && inner.Message.Trim() != "Success")
+            {
+                message = inner.Message;
+            }
+        }
+
+        // A reason that speaks of a password may be quoting one. It is not text with a known
+        // shape, so nothing of it is shown.
         return message.Contains("password", StringComparison.OrdinalIgnoreCase)
                || message.Contains("pwd", StringComparison.OrdinalIgnoreCase)
-            ? ConnectionStringMasker.Mask(message)
+            ? NotShown
             : message;
     }
 }

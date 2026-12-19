@@ -46,7 +46,7 @@ FAIL ded2: Cannot open database "WellStrap_ded2" requested by the login.
 - `Host` is the central database. Every other name is a tenant.
 - `OK` means the database is at the current schema.
 - `FAIL` is followed by the reason. The full error is in
-  the day's file under `Logs/` beside the command. Passwords are masked in the output.
+  the day's file under `Logs/` beside the command. A reason that mentions a password is not shown.
 
 ## Exit code
 
