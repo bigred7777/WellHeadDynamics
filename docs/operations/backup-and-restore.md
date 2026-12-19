@@ -47,9 +47,22 @@ to the host.
 
 ## 3. Taking a backup on the shared host
 
-The host's control panel has a backup button and a restore button for
-each database. These steps are written from that much, not from the
-pages themselves, so the words on your screen will differ.
+On the shared host you cannot run a backup yourself: the database login
+the site uses has no permission to, and neither have you from your own
+machine. There are two ways, both the host's:
+
+- **The backup button** in the control panel, beside a restore button,
+  for each database. It is pressed by hand, each time.
+- **The host's backup service**, which takes backups on a schedule. It
+  is paid for separately.
+
+So "daily" (section 5) means either someone presses the button every
+day, or the service is bought. Choose on purpose: a routine nobody keeps
+is no backup. Pressing the button weekly and before every upgrade, kept
+to, is better than a daily plan that lapses.
+
+These steps are written from that much, not from the pages themselves,
+so the words on your screen will differ.
 
 1. Run the check from your own machine and note the `Back up:` line:
 
@@ -90,7 +103,8 @@ Copy the files off the machine.
 These are recommendations. Nothing in WellStrap enforces them.
 
 - **Daily**, at a quiet hour. What you can lose is whatever was entered
-  since the last backup.
+  since the last backup. On the shared host this is by hand or by the
+  paid service (section 3).
 - **Before every upgrade** (`deploying-to-shared-hosting.md`, "A later
   version"). A change to the database is not undone by publishing the
   earlier version.
@@ -230,9 +244,15 @@ The same as restoring everything, with two additions:
 - **On SQL Server, nothing has been run** by whoever wrote this: not the
   check, not the statements in sections 4 and 6.
 - **The shared host's backup and restore buttons have not been tried**,
-  nor `app_offline.htm` there.
+  nor `app_offline.htm` there. The proof that counts on the host is one
+  restore by hand: press backup, then restore into a spare database (not
+  the live one) if the plan has room for one, and run the check.
 - **A rehearsal script** is provided for a development machine with its
-  own SQL Server:
+  own SQL Server. It cannot be used against the shared host, where you
+  have no permission to back up or restore by statement, and is no use
+  if your development site connects to the hosted database. It needs a
+  dedicated tenant to exist on that machine; create one on the Tenants
+  page first, with a database name that does not end `_Rehearsal`.
 
       etc/scripts/rehearse-restore.ps1 -Central WellStrap -Tenant WellStrap_acme
 
