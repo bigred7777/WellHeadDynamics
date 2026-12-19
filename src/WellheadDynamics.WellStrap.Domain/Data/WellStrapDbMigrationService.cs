@@ -141,15 +141,7 @@ public class WellStrapDbMigrationService : ITransientDependency
         return report;
     }
 
-    /// <summary>An error message that is safe to print: any password in it is masked.</summary>
-    private static string Describe(Exception ex)
-    {
-        var message = ex.GetBaseException().Message;
-        return message.Contains("password", StringComparison.OrdinalIgnoreCase)
-               || message.Contains("pwd", StringComparison.OrdinalIgnoreCase)
-            ? ConnectionStringMasker.Mask(message)
-            : message;
-    }
+    private static string Describe(Exception ex) => MigrationReport.Describe(ex);
 
     private async Task MigrateDatabaseSchemaAsync(Tenant? tenant = null)
     {

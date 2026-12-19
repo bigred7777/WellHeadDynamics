@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using WellheadDynamics.WellStrap.Data;
 using Serilog.Events;
 
 namespace WellheadDynamics.WellStrap.DbMigrator;
@@ -34,6 +35,7 @@ class Program
             .ConfigureLogging((context, logging) => logging.ClearProviders())
             .ConfigureServices((hostContext, services) =>
             {
+                services.AddSingleton(UpgradeCommandLine.Parse(args));
                 services.AddHostedService<DbMigratorHostedService>();
             });
 }

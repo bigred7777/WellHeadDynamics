@@ -19,12 +19,22 @@ Run it from anywhere inside the repository:
 Written for Windows PowerShell 5.1 and later. See
 docs/operations/deploying-to-shared-hosting.md.
 
+With -Check nothing is changed: every database is looked at and reported
+on, and no password is asked for. Use it after restoring a backup. See
+docs/operations/backup-and-restore.md.
+
+    etc/scripts/upgrade-hosted-database.ps1 -Check
+
+.PARAMETER Check
+Check every database and change none.
+
 .PARAMETER SettingsFile
 Your production settings file. By default, the one beside the site's
 project: src/WellheadDynamics.WellStrap.HttpApi.Host/appsettings.Production.json
 #>
 param(
-    [string]$SettingsFile
+    [string]$SettingsFile,
+    [switch]$Check
 )
 
 $ErrorActionPreference = 'Stop'
@@ -60,14 +70,21 @@ try {
 
     Copy-Item -LiteralPath $SettingsFile -Destination (Join-Path $folder 'appsettings.Production.json')
 
-    $password = Read-Host -AsSecureString 'Host administrator password'
-    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($password)
-    $env:Seed__AdminPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+    if (-not $Check) {
+        $password = Read-Host -AsSecureString 'Host administrator password'
+        $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($password)
+        $env:Seed__AdminPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
+    }
     $env:DOTNET_ENVIRONMENT = 'Production'
 
     Push-Location $folder
     try {
-        & dotnet WellheadDynamics.WellStrap.DbMigrator.dll
+        if ($Check) {
+            & dotnet WellheadDynamics.WellStrap.DbMigrator.dll --check
+        }
+        else {
+            & dotnet WellheadDynamics.WellStrap.DbMigrator.dll
+        }
         $result = $LASTEXITCODE
     }
     finally {
@@ -96,7 +113,15 @@ finally {
     }
 }
 
-if ($result -eq 0) {
+if ($Check) {
+    if ($result -eq 0) {
+        Write-Host 'Every database passed the check. Nothing was changed.'
+    }
+    else {
+        Write-Host 'The check found something wrong (see above). Nothing was changed.'
+    }
+}
+elseif ($result -eq 0) {
     Write-Host 'The hosted database is up to date.'
 }
 else {

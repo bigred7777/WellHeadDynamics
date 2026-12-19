@@ -63,6 +63,10 @@ public class WellStrapTenancyTestModule : AbpModule
         context.Services.RemoveAll<IWellStrapDbSchemaMigrator>();
         context.Services.AddTransient<IWellStrapDbSchemaMigrator, TestSchemaMigrator>();
 
+        context.Services.AddSingleton<TestCheckFaults>();
+        context.Services.RemoveAll<IWellStrapDbSchemaChecker>();
+        context.Services.AddTransient<IWellStrapDbSchemaChecker, TestSchemaChecker>();
+
         context.Services.RemoveAll<ITenantDatabaseConnectionTester>();
         context.Services.AddTransient<ITenantDatabaseConnectionTester, FakeConnectionTester>();
 

@@ -36,6 +36,14 @@ offer the link. The host side's Email page shows what is set up and
 sends a test. Sending through the real mail service was not tested when
 it was built; the test button on the hosted site is that proof.
 
+Stage 30 closed gap 5 as far as a guide and a check go:
+`backup-and-restore.md` says what to back up, what to keep apart from
+the backups, how to restore everything or one dedicated tenant, and that
+a shared tenant cannot be restored alone. The upgrade command run with
+`--check` looks at every database after a restore and changes none. No
+restore has been rehearsed yet: the rehearsal script and the host's own
+buttons are still to be tried by the owner.
+
 | # | Gap | What was seen |
 |---|---|---|
 | 1 | **The site does not start in Production.** | Started as Production it stops at once: the sign-in token certificate `openiddict.pfx` is not found. That is by design, but no guide says how to make one for production, where to put it, or how to supply its passphrase. The README's instruction is the framework template's and uses the development certificate. |

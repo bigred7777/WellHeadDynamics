@@ -17,6 +17,9 @@ namespace WellheadDynamics.WellStrap.Tenants;
 [Authorize(WellStrapPermissions.Tenants.Default)]
 public class TenantAdminAppService : WellStrapAppService, ITenantAdminAppService
 {
+    /// <summary>Shown in place of a connection string that the current encryption passphrase cannot read.</summary>
+    public const string Unreadable = "Cannot be read with this encryption passphrase. Give it again.";
+
     private readonly ITenantRepository _tenantRepository;
     private readonly ITenantManager _tenantManager;
     private readonly ITenantProfileRepository _profiles;
@@ -246,9 +249,23 @@ public class TenantAdminAppService : WellStrapAppService, ITenantAdminAppService
             TimeZone = zone,
             TimeZoneDisplay = zone == null ? null : ZoneRules.DisplayName(zone),
             ServerTimeZone = TenantClock.ServerZoneName,
-            MaskedConnectionString = stored == null
-                ? ""
-                : ConnectionStringMasker.Mask(_protector.Unprotect(stored))
+            MaskedConnectionString = stored == null ? "" : Masked(stored)
         };
+    }
+
+    /// <summary>
+    /// One tenant's connection string written under another passphrase must not stop the list
+    /// from opening: the list is where it is put right.
+    /// </summary>
+    private string Masked(string stored)
+    {
+        try
+        {
+            return ConnectionStringMasker.Mask(_protector.Unprotect(stored));
+        }
+        catch (Exception)
+        {
+            return Unreadable;
+        }
     }
 }
