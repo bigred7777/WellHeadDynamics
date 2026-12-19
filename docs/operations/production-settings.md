@@ -31,6 +31,8 @@ Two rules about the encryption passphrase:
 - The site and the upgrade command must be given the same value.
 - Choose it before creating real tenants and never change it. Stored
   connection strings cannot be read with a different one.
+- Keep a copy away from the host and away from the backups. A restored
+  database is no use without it (`backup-and-restore.md`).
 
 About the administrator's password:
 

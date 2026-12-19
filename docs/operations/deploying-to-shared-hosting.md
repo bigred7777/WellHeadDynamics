@@ -217,7 +217,8 @@ tenant. The plan's limit on databases is the limit on such tenants.
    `keys` and `Logs` stay where they are.
 
 To go back, publish the earlier version the same way. A database change
-is not undone by this, so take a backup of the database before step 2.
+is not undone by this, so take a backup of the database before step 2
+([`backup-and-restore.md`](backup-and-restore.md)).
 
 Be wary of updating every package at once from the package manager. The
 ABP packages must all be the same version as each other and as the
@@ -276,6 +277,7 @@ deployment used:
 
 ## Not covered here
 
-Backups and restoring them, building and publishing automatically, more
-than one server. See
+Backups and restoring them are in
+[`backup-and-restore.md`](backup-and-restore.md). Building and
+publishing automatically, and more than one server, are not covered. See
 [`readiness-review.md`](readiness-review.md).

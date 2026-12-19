@@ -55,6 +55,22 @@ FAIL ded2: Cannot open database "WellStrap_ded2" requested by the login.
   Running it again is safe; databases that are already current are left as
   they are.
 
+## Checking without changing
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator -- --check
+```
+
+Looks at the central database and every dedicated tenant database and
+changes none: nothing is upgraded, seeded or created. It prints the same
+`OK` and `FAIL` lines, then how many shared tenants there are and the
+list of databases a backup must hold. It needs no administrator password.
+It is for after a restore; see `backup-and-restore.md`, which explains
+each line.
+
+A word the command does not know is refused with exit code 2 and no
+database is opened.
+
 ## First run
 
 The first run creates the central database. See `first-run.md`.

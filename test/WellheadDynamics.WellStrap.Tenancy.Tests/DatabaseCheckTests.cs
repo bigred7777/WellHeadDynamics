@@ -85,6 +85,32 @@ public class DatabaseCheckTests : WellStrapTenancyTestBase
         report.BackUp.ShouldContain("pass-bad");
     }
 
+    /// <summary>The real case: written by the same code under another passphrase, as after a restore with the wrong settings.</summary>
+    [Fact]
+    public async Task A_connection_string_really_written_under_another_passphrase_fails_and_the_tenants_page_still_opens()
+    {
+        await CreateAsync("other-ok", TenantTier.Dedicated);
+        await CreateAsync("other-pass", TenantTier.Dedicated);
+        var encryption = GetRequiredService<Volo.Abp.Security.Encryption.IStringEncryptionService>();
+        await StoreAsync("other-pass", ConnectionStringProtector.Prefix
+            + encryption.Encrypt(Databases.NewTenantConnectionString("other-pass"), "a passphrase from somewhere else"));
+
+        var report = await Check.CheckAsync();
+
+        Line(report, "other-pass").Error.ShouldBe(WellStrapDbCheckService.Unreadable);
+        Line(report, "other-ok").Succeeded.ShouldBeTrue();
+
+        // Putting it right is done on the Tenants page, so that page must open.
+        var listed = (await TenantAdmin.GetListAsync()).Items;
+        listed.Single(t => t.Name == "other-pass").MaskedConnectionString.ShouldBe(TenantAdminAppService.Unreadable);
+        listed.Single(t => t.Name == "other-ok").MaskedConnectionString.ShouldNotBe(TenantAdminAppService.Unreadable);
+
+        // And giving the connection string again mends it.
+        var id = listed.Single(t => t.Name == "other-pass").Id;
+        await TenantAdmin.UpdateConnectionStringAsync(id, new UpdateConnectionStringDto { ConnectionString = Databases.NewTenantConnectionString("other-pass") });
+        Line(await Check.CheckAsync(), "other-pass").Succeeded.ShouldBeTrue();
+    }
+
     [Fact]
     public async Task A_connection_string_stored_plain_is_opened_as_it_is()
     {

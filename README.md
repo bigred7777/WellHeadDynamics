@@ -24,7 +24,7 @@ The solution comes with a default configuration that works out of the box. Howev
 
 #### Running in production
 
-Outside development the site and the upgrade command must be given their secrets from outside, and refuse to start on the ones in this repository. The settings, and how to make the certificate that signs sign-in tokens, are in [docs/operations/production-settings.md](docs/operations/production-settings.md). Putting the site on a shared Windows host, step by step, is in [docs/operations/deploying-to-shared-hosting.md](docs/operations/deploying-to-shared-hosting.md).
+Outside development the site and the upgrade command must be given their secrets from outside, and refuse to start on the ones in this repository. The settings, and how to make the certificate that signs sign-in tokens, are in [docs/operations/production-settings.md](docs/operations/production-settings.md). Putting the site on a shared Windows host, step by step, is in [docs/operations/deploying-to-shared-hosting.md](docs/operations/deploying-to-shared-hosting.md). Backing up, restoring, and checking a restore are in [docs/operations/backup-and-restore.md](docs/operations/backup-and-restore.md).
 
 ### Solution structure
 
