@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: The Failure frequency by well report</title><link rel="stylesheet" href="../mockup.css">
+<style>.f{width:150px}.f.w{width:190px}tr.g td{background:#f8fafc;font-weight:700;border-top:1px solid #e2e8f0}tr.s td{font-weight:600;border-bottom:1px solid #cbd5e1}tr.t td{font-weight:700;border-top:2px solid #0f172a;border-bottom:0}
+.said{color:#64748b;font-size:13px;margin:0 0 10px}.tabs{display:flex;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:18px;flex-wrap:wrap}.tabs a{padding:6px 10px;border-radius:6px;color:#475569;text-decoration:none;font-size:14px}.tabs a.on{background:#e2e8f0;color:#0f172a;font-weight:600}
+.two{display:grid;grid-template-columns:230px 1fr;gap:20px}.side a{display:block;padding:6px 10px;border-radius:6px;color:#334155;text-decoration:none;font-size:14px}.side a.on{background:#dbeafe;color:#1e3a8a;font-weight:600}.side a.new{font-weight:600}.side .tag{font-size:11px;background:#dcfce7;color:#166534;border-radius:10px;padding:1px 7px;margin-left:6px}
+.off{color:#94a3b8}.row3{display:grid;grid-template-columns:1fr 1fr 140px;gap:8px}.was{font-size:12px;color:#64748b;margin-top:3px}
+.hot td:first-child{border-left:3px solid #dc2626}</style></head>
+<body><div class="note">Mockup for stage 32, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a class="on" href="#">Reports</a> <a  href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+<p class="sub"><a href="#">← Reports</a> · Wells</p>
+  <div class="bar" style="margin-top:4px"><h1>Failure frequency by well</h1><div style="margin-left:auto;display:flex;gap:8px"><button class="btn">Print</button><button class="btn">Download Excel</button></div></div><p class="sub" style="margin-top:-6px">Which wells fail most often, and how soon after the time before.</p><div class="card" style="padding:14px 16px"><div class="bar" style="margin:0">
+ <div class="f"><label>From</label><input type="date" value="2026-01-01"></div><div class="f"><label>To</label><input type="date" value="2026-12-22"></div>
+ <div class="f w"><label>Operator</label><select><option>All</option></select></div><div class="f w"><label>Route</label><select><option>All</option></select></div>
+ <div class="f w"><label>Lease</label><select><option>All</option></select></div><div class="f w"><label>Foreman</label><select><option>All</option></select></div>
+ <button class="btn primary">Run</button></div></div>
+  <div class="card" style="padding:14px 16px"><p class="said">Jan 1 to Dec 22, 2026 · All operators · 58 wells with a failure, the first 7 shown here · Run Dec 22, 2026 4:33 PM</p>
+  <table><thead><tr><th>Well</th><th class="r">Failures</th><th class="r">Per year</th><th>Last failure</th><th>What failed</th><th>Cause</th><th class="r">Days since the one before</th><th class="r">Days down</th></tr></thead><tbody><tr class=hot><td>Mesa Verde Unit # 5</td><td class="r">4</td><td class="r">4.1</td><td>Dec 9, 2026</td><td>Rods</td><td>Corrosion</td><td class="r">38</td><td class="r">9.5</td></tr><tr class=hot><td>Cottonwood Draw # 12</td><td class="r">3</td><td class="r">3.1</td><td>Nov 2, 2026</td><td>Pump</td><td>Sand or solids</td><td class="r">61</td><td class="r">6.0</td></tr><tr><td>Mesa Verde Unit # 11</td><td class="r">3</td><td class="r">3.1</td><td>Oct 18, 2026</td><td>Rods</td><td>Wear</td><td class="r">112</td><td class="r">5.5</td></tr><tr><td>Juniper Flat # 3</td><td class="r">2</td><td class="r">2.0</td><td>Sep 30, 2026</td><td>Tubing</td><td>Corrosion</td><td class="r">204</td><td class="r">8.0</td></tr><tr><td>Sagebrush State # 7</td><td class="r">2</td><td class="r">2.0</td><td>Aug 14, 2026</td><td>Pump</td><td>Wear</td><td class="r">97</td><td class="r">3.0</td></tr><tr><td>Cottonwood Draw # 4</td><td class="r">1</td><td class="r">1.0</td><td>Jul 3, 2026</td><td>Rods</td><td>Fatigue</td><td class="r"></td><td class="r">2.5</td></tr><tr><td>Juniper Flat # 9</td><td class="r">1</td><td class="r">1.0</td><td>Mar 21, 2026</td><td>Pumping unit</td><td>Wear</td><td class="r"></td><td class="r">1.0</td></tr>
+  <tr class="t"><td>Total</td><td class="r">109</td><td></td><td></td><td></td><td></td><td></td><td class="r">165.0</td></tr></tbody></table></div>
+  <p class="sub">Only wells with at least one failure in the range, most failures first. "Per year" is the failures in the range scaled to a year. "Days since the one before" is from the failure before the last to the last, looking back before the range if need be; blank when the well has had only one.</p>
+  <p class="sub">The mark at the left is a well whose last two failures were under 90 days apart.</p>
+
+</main></body></html>
