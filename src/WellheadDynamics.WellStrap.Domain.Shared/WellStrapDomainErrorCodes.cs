@@ -337,4 +337,10 @@ public static class WellStrapDomainErrorCodes
         public const string Unknown = "WellStrap:TimeZone:Unknown";
         public const string HostHasNone = "WellStrap:TimeZone:HostHasNone";
     }
+
+    public static class Today
+    {
+        public const string LimitOutOfRange = "WellStrap:Today:LimitOutOfRange";
+        public const string TenantOnly = "WellStrap:Today:TenantOnly";
+    }
 }
