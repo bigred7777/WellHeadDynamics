@@ -110,10 +110,14 @@ public class ReportRunner : ITransientDependency
         IReadOnlyList<string>? Notes = null);
 
     /// <summary>Checks the caller and the request, and has the report list its rows.</summary>
-    public async Task<Run> RowsAsync(RunReportDto input)
+    /// <param name="asReport">
+    /// False when the rows are for the Today page, which shows a count and a few lines of them to
+    /// anyone who may see the data, whether or not they may run reports.
+    /// </param>
+    public async Task<Run> RowsAsync(RunReportDto input, bool asReport = true)
     {
         var report = _reports.FirstOrDefault(x => x.Key == input.Key) ?? throw new EntityNotFoundException(typeof(Report), input.Key);
-        foreach (var permission in new[] { WellStrapPermissions.Reports, report.DataPermission })
+        foreach (var permission in asReport ? new[] { WellStrapPermissions.Reports, report.DataPermission } : new[] { report.DataPermission })
         {
             if (!await _permissions.IsGrantedAsync(permission))
             {

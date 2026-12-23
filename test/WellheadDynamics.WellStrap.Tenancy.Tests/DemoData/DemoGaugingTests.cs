@@ -145,7 +145,11 @@ public class DemoGaugingTests : GaugingTestBase
     {
         var yesterday = (await Gauging.GetBatteriesAsync(new GetGaugingBatteriesInput { Date = Day(1) })).Items;
         yesterday.Count.ShouldBe(12);
-        yesterday.ShouldAllBe(x => x.State == DayState.Done);
+        // One battery's pumper has not turned yesterday in, which gives the Today page a gauge to chase.
+        var late = yesterday.Single(x => x.Name == DemoGaugingPlanBuilder.MissedDaysCase);
+        (late.State, late.Entered).ShouldBe((DayState.NotStarted, 0));
+        yesterday.Where(x => x != late).ShouldAllBe(x => x.State == DayState.Done);
+        (await Gauging.GetBatteriesAsync(new GetGaugingBatteriesInput { Date = Day(2) })).Items.ShouldAllBe(x => x.State == DayState.Done);
         yesterday.Count(x => x.RouteName != null).ShouldBeGreaterThan(8);
         yesterday.Count(x => x.Oil > 0).ShouldBeGreaterThan(8);
 

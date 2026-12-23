@@ -23,6 +23,7 @@ import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
 import { DispositionCodesPage } from '@/features/setup/DispositionCodesPage'
 import { PumpingUnitsSettingsPage } from '@/features/setup/PumpingUnitsSettingsPage'
 import { TimeZonePage } from '@/features/setup/TimeZonePage'
+import { TodayLimitsPage } from '@/features/setup/TodayLimitsPage'
 import { PumpingUnitTab } from '@/features/wells/pumping-unit/PumpingUnitTab'
 import { DrillingOperationsPage } from '@/features/setup/DrillingOperationsPage'
 import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
@@ -240,7 +241,8 @@ const drillingOperationsRoute = createRoute({ getParentRoute: () => setupRoute, 
 const dispositionCodesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/disposition-codes', component: DispositionCodesPage })
 const pumpingUnitsSettingsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/pumping-units', component: PumpingUnitsSettingsPage })
 const timeZoneRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/time-zone', component: TimeZonePage })
-const setupRoutes = [drillingOperationsRoute, dispositionCodesRoute, pumpingUnitsSettingsRoute, timeZoneRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
+const todayLimitsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/today-limits', component: TodayLimitsPage })
+const setupRoutes = [drillingOperationsRoute, dispositionCodesRoute, pumpingUnitsSettingsRoute, timeZoneRoute, todayLimitsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,

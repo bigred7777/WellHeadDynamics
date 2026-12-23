@@ -251,6 +251,8 @@
     "WellStrap:Email:NotSetUp": "No way of sending mail is set up, so there is nothing to test.",
     "WellStrap:Email:NoAddressOfYourOwn": "Your own account has no email address, so there is nowhere to send a test. Add one under Users.",
     "WellStrap:Email:HostSideOnly": "Mail is looked after on the host side.",
+    "WellStrap:Today:LimitOutOfRange": "{Limit} must be from {From} to {To}.",
+    "WellStrap:Today:TenantOnly": "Today is a tenant's page. The host side has no wells.",
     "WellStrap:Tenant:ConnectionStringNotAllowed": "A shared tenant uses the central database and cannot have a connection string.",
     "WellStrap:Tenant:ConnectionFailed": "Could not connect to the database: {Reason}",
     "WellStrap:Tenant:ProvisioningFailed": "The tenant's database could not be set up, so the tenant was not created. See the server log for the cause."

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: The limits behind Today</title><link rel="stylesheet" href="../mockup.css">
+<style>.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{margin:0}.card h2{margin:0;font-size:16px;display:flex;align-items:baseline;gap:10px}.n{font-size:26px;font-weight:700;line-height:1}.n.zero{color:#94a3b8}
+.what{color:#64748b;font-size:13px;margin:4px 0 10px}.card table{font-size:14px}.card td{padding:6px 8px 6px 0;border-bottom:1px solid #f1f5f9}.card tr:last-child td{border-bottom:0}.card td.r{text-align:right;white-space:nowrap}
+.more{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;color:#64748b}.over{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}.clear{color:#166534;font-size:14px;margin:6px 0 0}
+.asof{color:#64748b;font-size:13px;margin:-4px 0 16px}.tabs{display:flex;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:18px;flex-wrap:wrap}.tabs a{padding:6px 10px;border-radius:6px;color:#475569;text-decoration:none;font-size:14px}.tabs a.on{background:#e2e8f0;color:#0f172a;font-weight:600}
+.lim{display:grid;grid-template-columns:1fr 120px;gap:6px 18px;align-items:center;max-width:640px}.lim label{font-weight:600}.lim small{display:block;color:#64748b;font-weight:400}.lim input{width:100%}</style></head>
+<body><div class="note">Mockup for stage 33, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span>
+  <nav><a  href="#">Today</a> <a  href="#">Wells</a> <a  href="#">Gauging</a> <a  href="#">Production</a> <a  href="#">Reports</a> <a class=on href="#">Setup</a> </nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <div class="bar"><h1>Setup</h1></div>
+  <div class="tabs"><a href="#">Operators</a><a href="#">Leases</a><a href="#">Batteries</a><a href="#">Lists</a><a href="#">Partners</a><a href="#">Expense items</a><a href="#">Service companies</a><a href="#">Pumping units</a><a href="#">Time zone</a><a class="on" href="#">Today's limits</a></div>
+  <div class="card" style="max-width:720px"><h2 style="font-size:18px">Today's limits</h2><p class="what">When the Today page marks a well. They apply to every well in the organization.</p>
+  <div class="lim">
+   <label>Days down before a well is marked<small>A well down longer than this is marked on Down now. 1 to 365.</small></label><input value="7">
+   <label>Days between well tests<small>A producing well not tested for longer than this is overdue. 1 to 730.</small></label><input value="90">
+   <label>Percent under target<small>A well whose oil over seven days is below its target by more than this. 1 to 100.</small></label><input value="20">
+  </div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary">Save</button><button class="btn">Back to 7, 90 and 20</button></div></div>
+  <p class="caption">Three numbers, kept by whoever may change Setup. Pumping units are due by the interval already kept under Setup → Pumping units, and "failed again" is the 90 days of the Failure frequency report.</p>
+
+</main></body></html>

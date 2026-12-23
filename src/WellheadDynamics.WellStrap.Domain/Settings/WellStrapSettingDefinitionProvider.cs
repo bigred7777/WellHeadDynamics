@@ -10,6 +10,9 @@ public class WellStrapSettingDefinitionProvider : SettingDefinitionProvider
         context.Add(new SettingDefinition(WellStrapSettings.StarterRolesOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.EventListsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.FailureListsOffered, "false", isVisibleToClients: false, isInherited: false));
+        context.Add(new SettingDefinition(WellStrapSettings.TodayDaysDown, null, isVisibleToClients: false, isInherited: false));
+        context.Add(new SettingDefinition(WellStrapSettings.TodayDaysBetweenTests, null, isVisibleToClients: false, isInherited: false));
+        context.Add(new SettingDefinition(WellStrapSettings.TodayPercentUnderTarget, null, isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.ExpenseItemsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.DrillingOperationsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.DispositionCodesOffered, "false", isVisibleToClients: false, isInherited: false));
