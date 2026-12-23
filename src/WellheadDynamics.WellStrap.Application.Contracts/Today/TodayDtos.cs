@@ -38,6 +38,9 @@ public class TodayCardDto
     /// <summary>The first five.</summary>
     public List<TodayLineDto> Lines { get; set; } = new();
 
+    /// <summary>How many lines there are beyond those sent. Not always the count less the lines: one line may be several things.</summary>
+    public int More { get; set; }
+
     /// <summary>The dates the card used, for the report it leads to.</summary>
     public DateOnly? From { get; set; }
 

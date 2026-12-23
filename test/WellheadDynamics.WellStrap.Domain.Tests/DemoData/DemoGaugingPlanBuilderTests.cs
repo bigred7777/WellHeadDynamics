@@ -77,12 +77,14 @@ public class DemoGaugingPlanBuilderTests
                 tank.Tickets.Select(x => (x.Date, x.Number)).ShouldBeUnique();
             }
 
-            // The last day of the period is always entered, so today's sheet starts from yesterday.
+            // The last day of the period is entered, so today's sheet starts from yesterday. One battery's
+            // pumper has not turned yesterday in yet: everything of its stops the day before, which gives
+            // the Today page a gauge to chase.
             foreach (var dates in battery.Tanks.Select(x => x.Gauges.Select(g => g.Date))
                          .Concat(battery.Meters.Select(x => x.Readings.Select(r => r.Date)))
                          .Concat(battery.Directs.Count > 0 ? new[] { battery.Directs.Select(d => d.Date) } : Array.Empty<IEnumerable<DateOnly>>()))
             {
-                dates.Max().ShouldBe(today.AddDays(-1), battery.Name);
+                dates.Max().ShouldBe(today.AddDays(battery.Name == DemoGaugingPlanBuilder.MissedDaysCase ? -2 : -1), battery.Name);
                 dates.Min().ShouldBe(Day(0, today), battery.Name);
             }
         }

@@ -179,7 +179,8 @@ public static class DemoGaugingPlanBuilder
             var waterAt = waterTank == null ? 0 : waterTank.Tank.HeightInches * HaulAt;
             var waterMost = waterTank == null ? 0 : waterRate * 1.15m / waterTank.Tank.BarrelsPerInch;
             var roomToMiss = tank.Level + oilMost < oilAt && (waterTank == null || waterTank.Level + waterMost < waterAt);
-            if ((namedMiss && MissedDays.Contains(day)) || (mayMiss[day] && roomToMiss))
+            // The same battery's pumper has not turned in the last day yet, so the Today page has a gauge to chase.
+            if ((namedMiss && (MissedDays.Contains(day) || day == Days - 1)) || (mayMiss[day] && roomToMiss))
             {
                 continue;
             }

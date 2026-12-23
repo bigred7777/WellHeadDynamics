@@ -253,7 +253,7 @@ public class TodayReportCardsTests : TodayTestBase
 
             var card = await CardAsync("failed-again");
 
-            (card.Count, card.Lines.Count).ShouldBe((7, 5));
+            (card.Count, card.Lines.Count, card.More).ShouldBe((7, 5, 2));
             card.Lines.Select(x => x.Name).ShouldBe(Enumerable.Range(1, 5).Select(n => $"Arroyo State # {n}"));
             (await Service.GetAsync()).Things.ShouldBeGreaterThanOrEqualTo(7);
         });

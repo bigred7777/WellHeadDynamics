@@ -63,7 +63,11 @@ public class TodayCards : ITransientDependency
     }
 
     private static TodayCardDto Card<T>(string key, IReadOnlyCollection<T> all, Func<T, TodayLineDto> line, int? count = null, DateOnly? from = null, DateOnly? to = null) =>
-        new() { Key = key, Count = count ?? all.Count, Lines = all.Take(LinesShown).Select(line).ToList(), From = from, To = to };
+        new()
+        {
+            Key = key, Count = count ?? all.Count, Lines = all.Take(LinesShown).Select(line).ToList(), More = Math.Max(0, all.Count - LinesShown), From = from,
+            To = to
+        };
 
     private static string Plural(long n, string one) => n == 1 ? $"1 {one}" : $"{n} {one}s";
 

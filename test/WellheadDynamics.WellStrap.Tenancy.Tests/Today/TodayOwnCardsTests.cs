@@ -104,7 +104,8 @@ public class TodayOwnCardsTests : TodayTestBase
 
             // A line for each battery, the one missing most first; tanks before meters.
             Lines(card).ShouldBe(new[] { "Arroyo Central · Tank 1, Tank 2, Sales meter | 2 tanks, 1 meter", "Bluff North · Tank A | 1 tank" });
-            card.Count.ShouldBe(4);
+            // Four things on two batteries, both shown: nothing more to say there is.
+            (card.Count, card.More).ShouldBe((4, 0));
             (card.From, card.To).ShouldBe((Day(1), Day(1)));
             card.Lines.Select(x => x.BatteryId).ShouldBe(new Guid?[] { b.BatteryId, b.Battery2Id });
 

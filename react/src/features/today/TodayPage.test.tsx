@@ -35,7 +35,9 @@ describe('Today', () => {
       'Mesa Verde Unit # 11 · Flowline leak0.4 days',
     ])
     expect(within(card('Down now')).getByText('and 1 more')).toBeInTheDocument()
-    expect(within(card('No gauge yesterday')).getByText('and 1 more')).toBeInTheDocument()
+    // Three tanks and meters on two batteries, both shown: the count is of things, "more" is of lines.
+    expect(within(card('No gauge yesterday')).getByText('3')).toBeInTheDocument()
+    expect(within(card('No gauge yesterday')).queryByText(/more$/)).not.toBeInTheDocument()
     expect(within(card('Under target')).queryByText(/more$/)).not.toBeInTheDocument()
 
     // Each card says what it counts, with the tenant's limits and the day in it.
@@ -85,7 +87,7 @@ describe('Today', () => {
   })
 
   it('draws only the cards it is sent, and counts one thing and one well as one', async () => {
-    answer(today({ wells: 1, things: 1, cards: [{ ...cards['down-now'], count: 1, lines: cards['down-now'].lines.slice(2, 3) }, cards['failed-again']] }))
+    answer(today({ wells: 1, things: 1, cards: [{ ...cards['down-now'], count: 1, more: 0, lines: cards['down-now'].lines.slice(2, 3) }, cards['failed-again']] }))
     renderWithProviders(<Home />, { ...tenant, grantedPolicies: { 'WellStrap.Wells': true } })
 
     expect(await screen.findByText('Wednesday, December 23, 2026 · worked out at 6:42 AM CST · 1 thing across 1 well')).toBeInTheDocument()

@@ -97,7 +97,6 @@ function Named({ line, card }: { line: TodayLine; card: TodayCard }) {
 
 function Card({ card, today }: { card: TodayCard; today: Today }) {
   const { title, what, more } = describe(card, today)
-  const rest = card.count - card.lines.length
 
   return (
     <section aria-label={title} className="rounded-xl border border-slate-200 bg-white p-5">
@@ -127,7 +126,7 @@ function Card({ card, today }: { card: TodayCard; today: Today }) {
             ))}
           </ul>
           <div className="mt-2 flex justify-between text-sm text-slate-500">
-            <span>{rest > 0 ? `and ${rest} more` : ''}</span>
+            <span>{card.more > 0 ? `and ${card.more} more` : ''}</span>
             {more}
           </div>
         </>

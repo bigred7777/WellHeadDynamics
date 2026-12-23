@@ -52,6 +52,13 @@ public class DemoEventsTests : ProductionTestBase
             var frequency = await reports.RunAsync(new WellheadDynamics.WellStrap.Reports.RunReportDto { Key = "failure-frequency", From = today.AddDays(-365), To = today });
             frequency.Groups.SelectMany(x => x.Rows).ShouldContain(x => x.Note == "Failed again within 90 days");
 
+            // The Today page has something in every card.
+            var page = await GetRequiredService<WellheadDynamics.WellStrap.Today.ITodayAppService>().GetAsync();
+            var counts = string.Join(", ", page.Cards.Select(x => $"{x.Key} {x.Count}"));
+            page.Cards.Count.ShouldBe(6, counts);
+            page.Cards.ShouldAllBe(x => x.Count >= 1, counts);
+            page.Cards.Single(x => x.Key == "down-now").Lines.ShouldContain(x => x.Marked, counts);
+
             // Wells that were down in the gauged days took less, and everything stored is what a rebuild gives.
             var days = await GetRequiredService<IRepository<WellDailyAllocation, Guid>>().GetListAsync(x => x.HoursDown > 0);
             days.Count.ShouldBeGreaterThan(10);

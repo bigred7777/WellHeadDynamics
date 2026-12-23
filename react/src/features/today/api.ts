@@ -39,6 +39,8 @@ export interface TodayCard {
   count: number
   /** The first five. */
   lines: TodayLine[]
+  /** How many lines there are beyond those sent. One line may be several things, so not always count less lines. */
+  more: number
   /** The dates the card used, for the report it leads to. */
   from: string | null
   to: string | null

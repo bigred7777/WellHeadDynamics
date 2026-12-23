@@ -1597,6 +1597,43 @@ Anything that had been typed as what failed or the cause becomes a list
 entry then: one that matches an entry uses it, and one that matches
 none becomes an inactive entry of its own, to rename or make active.
 
+## 32. Today: what needs a look this morning (stage 33)
+
+A tenant's home page is **Today**. The host side keeps its welcome.
+
+1. Sign in to a tenant with the demo data. The page that opens is
+   **Today**, and **Today** is first in the top bar. Its head line gives
+   the date, when it was worked out by the tenant's clock, and how many
+   things across how many wells.
+2. Six cards: **Down now**, **No gauge yesterday**, **Well tests
+   overdue**, **Under target**, **Pumping units due** and **Failed
+   again**. Each has a count, its first five lines, and "and N more"
+   when there are more. With the demo data every card has something:
+   six wells are down, and one battery's gauges for yesterday have not
+   been turned in.
+3. On **Down now**, wells down more than seven days carry "over 7
+   days". Press a well's name: its page opens. Press **See all events**:
+   the events list opens on what is down now.
+4. On **No gauge yesterday**, press the battery's name. Yesterday's
+   gauge sheet for it opens. Enter the gauges and go back to Today: the
+   card has one battery fewer.
+5. Press a card's report link, such as **Missing gauges report**. The
+   report opens already run for the days the card used, and lists the
+   same things.
+6. Open **Setup**, then **Today's limits**. Change "Days down before a
+   well is marked" to 2 and save. Back on Today, more wells are marked.
+   Type 400 and save: it is refused, "Days down before a well is marked
+   must be from 1 to 365." Press **Back to 7, 90 and 20**.
+7. Sign in as someone limited to one route. Today counts only that
+   route's wells, in every card and in the head line.
+8. Sign in as someone who may see wells and gauging but not production.
+   There is no Under target card. Someone who may not run reports has
+   the cards and no report links.
+
+Nothing on the page is stored: it is worked out each time it is opened.
+A card and the report it leads to give the same number for the same
+person and day.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first
