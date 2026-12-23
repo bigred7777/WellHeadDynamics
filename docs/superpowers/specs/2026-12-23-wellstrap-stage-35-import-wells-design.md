@@ -67,7 +67,8 @@ row is good, **Load** adds all of it at once.
 `GET` gives an `.xlsx` with three sheets.
 
 - **Wells**: the headings in row 1, and one example row in row 2. The
-  example row is not loaded while it is exactly as it came.
+  example row is known by its operator, "Example Operator (delete this
+  row)", and is not loaded while it still says that.
 - **Lists**: the organization's statuses, classes and lift types at the
   moment of download.
 - **How to fill this in**: the rules below, in a few lines.
@@ -82,7 +83,7 @@ row is good, **Load** adds all of it at once.
 | Status | yes | Must be one of the organization's statuses. |
 | Status since | | A date. The day of the import when empty. |
 | API number | | Text. |
-| Battery | | By name, under that operator. Added if new. |
+| Battery | | By name. Added if new, under the operator of the first row that names it. |
 | Field | | Added to the Fields list if new. |
 | Route | | Added to the Routes list if new. |
 | Foreman | | Added to the Foremen list if new. |
@@ -133,9 +134,15 @@ or with the same lease and well number. It will be left as it is.
 A row is **wrong** when a needed cell is empty, a value is out of range
 or not a date or number, a status, class or lift type is not one the
 organization has, or the same well (by the rule above) appears on an
-earlier row of the file. A lease or battery is known by its operator
-and its name together, so the same name under two operators is two
-leases.
+earlier row of the file, or its status would begin after today. A
+lease is known by its operator and its name together, so the same name
+under two operators is two leases. A battery is known by its name alone:
+the product keeps battery names one to an organization, and a well may
+be on any of them.
+
+A name that is here but has been taken out of use (a battery, field,
+route or foreman made inactive, or a status no longer offered) makes
+the row wrong and says so: the product would refuse it on a new well.
 
 The check writes nothing and keeps nothing: the file is not stored on
 the server.
@@ -157,8 +164,7 @@ as before, and:
 Then it records the load and answers with the counts.
 
 A battery that is new takes the operator of the first row that names
-it. A well's battery must belong to the well's operator, as on the
-well's page.
+it.
 
 ## The record
 
