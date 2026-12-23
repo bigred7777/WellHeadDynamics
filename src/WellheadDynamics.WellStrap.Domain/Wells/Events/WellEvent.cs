@@ -13,7 +13,7 @@ namespace WellheadDynamics.WellStrap.Wells;
 public record WellEventValues(
     WellEventCategory Category, string Summary, Guid? ReasonId = null, Guid? StatusId = null,
     DateTime? DownFrom = null, DateTime? BackOn = null, DateOnly? WorkStarted = null, DateOnly? WorkEnded = null,
-    string? Contractor = null, string? WhatFailed = null, string? FailureCause = null, decimal? FailureDepth = null, string? Comments = null,
+    string? Contractor = null, Guid? WhatFailedId = null, Guid? FailureCauseId = null, decimal? FailureDepth = null, string? Comments = null,
     ExpenseClass? ExpenseClass = null, WellheadDynamics.WellStrap.Drilling.DrillingJobValues? Drilling = null);
 
 /// <summary>The part of an event that is entered from the field: when the well went down and came back, and why.</summary>
@@ -47,8 +47,19 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
     public DateOnly? WorkStarted { get; private set; }
     public DateOnly? WorkEnded { get; private set; }
     public string? Contractor { get; private set; }
-    public string? WhatFailed { get; private set; }
-    public string? FailureCause { get; private set; }
+    /// <summary>The part or piece of equipment that failed: an entry of the tenant's "What failed" list.</summary>
+    public Guid? WhatFailedId { get; private set; }
+
+    /// <summary>Why it failed: an entry of the tenant's "Failure causes" list.</summary>
+    public Guid? FailureCauseId { get; private set; }
+
+    /// <summary>
+    /// What was typed before the two were picked from lists. Nothing sets these any more; an upgrade
+    /// turns each into a list entry and empties it (<see cref="MoveFailureTextTo"/>).
+    /// </summary>
+    public string? WhatFailedText { get; private set; }
+
+    public string? FailureCauseText { get; private set; }
 
     /// <summary>Feet.</summary>
     public decimal? FailureDepth { get; private set; }
@@ -82,8 +93,8 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
     /// be deleted by someone who has field entry and no more.
     /// </summary>
     public bool IsFieldOnly =>
-        StatusId == null && WorkStarted == null && WorkEnded == null && Contractor == null && WhatFailed == null && FailureCause == null
-        && FailureDepth == null && ExpenseClass == null && AfeNumber == null && _days.Count == 0 && Category != WellEventCategory.Drilling;
+        StatusId == null && WorkStarted == null && WorkEnded == null && Contractor == null && WhatFailedId == null && FailureCauseId == null
+        && WhatFailedText == null && FailureCauseText == null && FailureDepth == null && ExpenseClass == null && AfeNumber == null && _days.Count == 0 && Category != WellEventCategory.Drilling;
 
     protected WellEvent()
     {
@@ -131,11 +142,28 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
         WorkStarted = values.WorkStarted;
         WorkEnded = values.WorkEnded;
         Contractor = Text(values.Contractor, WellEventConsts.MaxContractorLength);
-        WhatFailed = Text(values.WhatFailed, WellEventConsts.MaxFailureLength);
-        FailureCause = Text(values.FailureCause, WellEventConsts.MaxFailureLength);
+        WhatFailedId = values.WhatFailedId;
+        FailureCauseId = values.FailureCauseId;
         FailureDepth = values.FailureDepth;
         ExpenseClass = values.ExpenseClass;
         SetField(field);
+    }
+
+    /// <summary>
+    /// Replaces what was typed with the list entries it became. A side already picked is left as it
+    /// is. <paramref name="comments"/> is given when typed text had to be cut to fit an entry's name,
+    /// and then carries the whole of it.
+    /// </summary>
+    internal void MoveFailureTextTo(Guid? whatFailedId, Guid? failureCauseId, string? comments = null)
+    {
+        WhatFailedId ??= whatFailedId;
+        FailureCauseId ??= failureCauseId;
+        WhatFailedText = null;
+        FailureCauseText = null;
+        if (comments != null)
+        {
+            Comments = comments;
+        }
     }
 
     internal void SetField(FieldEventValues values)

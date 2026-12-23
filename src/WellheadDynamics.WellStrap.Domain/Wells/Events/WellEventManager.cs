@@ -59,7 +59,7 @@ public class WellEventManager : DomainService
             values = values with { ExpenseClass = ExpenseClass.Capital };
         }
 
-        await CheckAsync(well.Id, id, values, null, null);
+        await CheckAsync(well.Id, id, values, null);
         var e = await _events.InsertAsync(new WellEvent(id, well.Id, values, Today, CurrentTenant.Id), autoSave: true);
         await SetJobAsync(e, values);
         await DowntimeChangedAsync(e.WellId, null, Interval(e));
@@ -69,7 +69,7 @@ public class WellEventManager : DomainService
     public async Task UpdateAsync(WellEvent e, WellEventValues values)
     {
         // Checked before anything is set, so a refused change leaves the event as it was.
-        await CheckAsync(e.WellId, e.Id, values, e.ReasonId, e.StatusId);
+        await CheckAsync(e.WellId, e.Id, values, e);
         await CheckCategoryChangeAsync(e, values.Category);
         var before = Interval(e);
         e.Set(values);
@@ -227,7 +227,7 @@ public class WellEventManager : DomainService
     private async Task CheckDrillingAsync(Guid wellId, WellEventValues values)
     {
         if (values.DownFrom != null || values.BackOn != null || values.ReasonId != null || values.FailureDepth != null
-            || !values.WhatFailed.IsNullOrWhiteSpace() || !values.FailureCause.IsNullOrWhiteSpace())
+            || values.WhatFailedId != null || values.FailureCauseId != null)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Drilling.DownTimeNotAllowed);
         }
@@ -245,15 +245,18 @@ public class WellEventManager : DomainService
         DrillingJob.CheckValues(values.Drilling);
     }
 
-    private async Task CheckAsync(Guid wellId, Guid id, WellEventValues values, Guid? reasonBefore, Guid? statusBefore)
+    /// <param name="before">The event as it is, when it is being changed: an inactive entry it already has may stay.</param>
+    private async Task CheckAsync(Guid wellId, Guid id, WellEventValues values, WellEvent? before)
     {
         if (values.Category == WellEventCategory.Drilling)
         {
             await CheckDrillingAsync(wellId, values);
         }
 
-        await CheckFieldAsync(wellId, id, new FieldEventValues(values.DownFrom, values.BackOn, values.ReasonId, values.Comments), reasonBefore);
-        await CheckItemAsync(values.StatusId, ListKind.EventStatus, "status", statusBefore);
+        await CheckFieldAsync(wellId, id, new FieldEventValues(values.DownFrom, values.BackOn, values.ReasonId, values.Comments), before?.ReasonId);
+        await CheckItemAsync(values.StatusId, ListKind.EventStatus, "status", before?.StatusId);
+        await CheckItemAsync(values.WhatFailedId, ListKind.FailedItem, "what failed", before?.WhatFailedId);
+        await CheckItemAsync(values.FailureCauseId, ListKind.FailureCause, "cause", before?.FailureCauseId);
         if (values.FailureDepth != null)
         {
             var deepest = (await _wells.GetAsync(wellId)).Wellbores.Max(x => x.TotalDepth);

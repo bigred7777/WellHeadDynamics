@@ -17,14 +17,14 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212182024_DatedInterests";
+    public override string LastMigrationId => "20261223001034_AddFailurePicksToWellEvents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
             .HasAnnotation("_Abp_DatabaseProvider", EfCoreDatabaseProvider.SqlServer)
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -6334,9 +6334,13 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("ExtraProperties");
 
-                b.Property<string>("FailureCause")
+                b.Property<Guid?>("FailureCauseId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("FailureCauseText")
                     .HasMaxLength(120)
-                    .HasColumnType("nvarchar(120)");
+                    .HasColumnType("nvarchar(120)")
+                    .HasColumnName("FailureCause");
 
                 b.Property<decimal?>("FailureDepth")
                     .HasPrecision(9, 2)
@@ -6371,9 +6375,13 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("WellId")
                     .HasColumnType("uniqueidentifier");
 
-                b.Property<string>("WhatFailed")
+                b.Property<Guid?>("WhatFailedId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("WhatFailedText")
                     .HasMaxLength(120)
-                    .HasColumnType("nvarchar(120)");
+                    .HasColumnType("nvarchar(120)")
+                    .HasColumnName("WhatFailed");
 
                 b.Property<DateOnly?>("WorkEnded")
                     .HasColumnType("date");
@@ -6383,9 +6391,13 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("FailureCauseId");
+
                 b.HasIndex("ReasonId");
 
                 b.HasIndex("StatusId");
+
+                b.HasIndex("WhatFailedId");
 
                 b.HasIndex("TenantId", "AfeNumber");
 

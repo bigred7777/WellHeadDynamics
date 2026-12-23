@@ -33,8 +33,12 @@ export const eventDetail = (overrides: Partial<WellEventDetail> = {}): WellEvent
   workStarted: '2026-06-02',
   workEnded: '2026-06-03',
   contractor: 'Llano Well Service, rig 7',
-  whatFailed: 'Insert pump, 1.5 in',
-  failureCause: 'Worn barrel, sand cut',
+  whatFailedId: 'item-14-2',
+  whatFailedName: 'Pump',
+  whatFailedActive: true,
+  failureCauseId: 'item-15-2',
+  failureCauseName: 'Wear',
+  failureCauseActive: true,
   failureDepth: 5848,
   comments: 'Pump had 14 months in the hole.',
   expenseClass: null,
@@ -68,6 +72,11 @@ const reason = (n: number, name: string, isActive = true) => ({ id: `item-12-${n
 const status = (n: number, name: string) => ({ id: `item-13-${n}`, kind: 13, name, isActive: true, sortOrder: n * 10 })
 itemsByKind[12] = [reason(1, 'Rod part'), reason(2, 'Pump change'), reason(3, 'Electrical'), reason(4, 'Old reason', false)]
 itemsByKind[13] = [status(1, 'Waiting on orders'), status(2, 'Waiting on rig'), status(3, 'Complete')]
+const failed = (n: number, name: string, isActive = true) => ({ id: `item-14-${n}`, kind: 14, name, isActive, sortOrder: n * 10 })
+const cause = (n: number, name: string, isActive = true) => ({ id: `item-15-${n}`, kind: 15, name, isActive, sortOrder: n * 10 })
+// Kept in the tenant's own order, which is not the alphabet's.
+itemsByKind[14] = [failed(1, 'Rods'), failed(2, 'Pump'), failed(3, 'Tubing'), failed(4, 'insert pump', false), failed(5, 'Other')]
+itemsByKind[15] = [cause(1, 'Corrosion'), cause(2, 'Wear'), cause(3, 'Sand or solids'), cause(4, 'Rod wear', false)]
 
 export interface SentEvent {
   method: string

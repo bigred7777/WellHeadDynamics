@@ -83,7 +83,7 @@ public class WellEventsAppServiceTests : WellEventTestBase
             var created = await Service.CreateAsync(f.One.Id, new SaveWellEventDto
             {
                 Category = WellEventCategory.Subsurface, Summary = "Pump change", ReasonId = await ReasonAsync("Pump change"), StatusId = status,
-                DownFrom = Ago(4, 16), WorkStarted = Day(2), Contractor = "Llano Well Service, rig 7", WhatFailed = "Insert pump", FailureCause = "Worn barrel"
+                DownFrom = Ago(4, 16), WorkStarted = Day(2), Contractor = "Llano Well Service, rig 7", WhatFailedId = await ItemAsync(ListKind.FailedItem, "Pump"), FailureCauseId = await ItemAsync(ListKind.FailureCause, "Wear")
             });
             (created.StatusName, created.IsOpen, created.IsFieldOnly, created.Date).ShouldBe(("In progress", true, false, Day(4)));
 

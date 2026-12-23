@@ -231,7 +231,7 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
     }
 
     private static WellEventValues ToValues(SaveWellEventDto x) => new(
-        x.Category, x.Summary, x.ReasonId, x.StatusId, x.DownFrom, x.BackOn, x.WorkStarted, x.WorkEnded, x.Contractor, x.WhatFailed, x.FailureCause,
+        x.Category, x.Summary, x.ReasonId, x.StatusId, x.DownFrom, x.BackOn, x.WorkStarted, x.WorkEnded, x.Contractor, x.WhatFailedId, x.FailureCauseId,
         x.FailureDepth, x.Comments, x.ExpenseClass,
         x.Drilling == null ? null : new Drilling.DrillingJobValues(x.Drilling.WellboreId, x.Drilling.Rig, x.Drilling.Supervisor, x.Drilling.ProposedDepth));
 
@@ -243,12 +243,17 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
 
     private async Task<WellEventDetailDto> DetailAsync(WellEvent e)
     {
-        var dto = Fill(new WellEventDetailDto(), e, await NamesAsync(new[] { e }));
+        var names = await NamesAsync(new[] { e });
+        var dto = Fill(new WellEventDetailDto(), e, names);
         dto.WorkStarted = e.WorkStarted;
         dto.WorkEnded = e.WorkEnded;
         dto.Contractor = e.Contractor;
-        dto.WhatFailed = e.WhatFailed;
-        dto.FailureCause = e.FailureCause;
+        dto.WhatFailedId = e.WhatFailedId;
+        dto.WhatFailedName = e.WhatFailedId == null ? null : names.Items.GetValueOrDefault(e.WhatFailedId.Value);
+        dto.WhatFailedActive = e.WhatFailedId != null && !names.Inactive.Contains(e.WhatFailedId.Value);
+        dto.FailureCauseId = e.FailureCauseId;
+        dto.FailureCauseName = e.FailureCauseId == null ? null : names.Items.GetValueOrDefault(e.FailureCauseId.Value);
+        dto.FailureCauseActive = e.FailureCauseId != null && !names.Inactive.Contains(e.FailureCauseId.Value);
         dto.FailureDepth = e.FailureDepth;
         dto.Comments = e.Comments;
         dto.ExpenseClass = e.ExpenseClass;
@@ -277,7 +282,7 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         };
     }
 
-    private record Names(Dictionary<Guid, string> Wells, Dictionary<Guid, string?> Routes, Dictionary<Guid, string> Items, HashSet<Guid> WithCosts);
+    private record Names(Dictionary<Guid, string> Wells, Dictionary<Guid, string?> Routes, Dictionary<Guid, string> Items, HashSet<Guid> WithCosts, HashSet<Guid> Inactive);
 
     /// <summary>The names a page of events needs: its wells, the route each is on today, its reasons and statuses.</summary>
     private async Task<Names> NamesAsync(IReadOnlyCollection<WellEvent> events)
@@ -290,14 +295,16 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         var routeOfWell = (await _completions.GetListAsync(x => wellIds.Contains(x.WellId), includeDetails: true))
             .GroupBy(x => x.WellId)
             .ToDictionary(x => x.Key, x => x.OrderBy(c => c.Number).Select(c => Gauging.EntryDay.AssignmentOn(c, today)?.RouteId).FirstOrDefault(r => r != null));
-        var itemIds = events.SelectMany(x => new[] { x.ReasonId, x.StatusId }).Concat(routeOfWell.Values).Where(x => x != null).Select(x => x!.Value).Distinct().ToList();
-        var items = (await _items.GetListAsync(x => itemIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
+        var itemIds = events.SelectMany(x => new[] { x.ReasonId, x.StatusId, x.WhatFailedId, x.FailureCauseId }).Concat(routeOfWell.Values).Where(x => x != null).Select(x => x!.Value).Distinct().ToList();
+        var listed = await _items.GetListAsync(x => itemIds.Contains(x.Id));
+        var items = listed.ToDictionary(x => x.Id, x => x.Name);
         return new Names(
             wells.ToDictionary(x => x.Id, x => $"{leases.GetValueOrDefault(x.LeaseId)} # {x.WellNumber}"),
             routeOfWell.ToDictionary(x => x.Key, x => x.Value == null ? null : items.GetValueOrDefault(x.Value.Value)),
             items,
             // Whether an event has costs is not money, and decides who may delete it.
-            await _costs.EventsWithCostsAsync(events.Select(x => x.Id).ToList()));
+            await _costs.EventsWithCostsAsync(events.Select(x => x.Id).ToList()),
+            listed.Where(x => !x.IsActive).Select(x => x.Id).ToHashSet());
     }
 
     private T Fill<T>(T dto, WellEvent e, Names names) where T : WellEventDto

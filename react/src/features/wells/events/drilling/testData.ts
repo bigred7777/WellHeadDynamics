@@ -44,7 +44,7 @@ export const drillingEvent = (overrides: object = {}) =>
   eventDetail({
     id: 'ev-9', date: '2026-03-02', summary: 'Drill new well', category: 4, reasonId: null, reasonName: null, statusId: 'item-13-3', statusName: 'Complete',
     downFrom: null, backOn: null, isDown: false, isOpen: false, hoursDown: null, workStarted: '2026-03-02', workEnded: '2026-03-11',
-    contractor: 'Llano Drilling', whatFailed: null, failureCause: null, failureDepth: null, comments: null, expenseClass: 3, afeNumber: 'D-2603',
+    contractor: 'Llano Drilling', whatFailedId: null, whatFailedName: null, whatFailedActive: false, failureCauseId: null, failureCauseName: null, failureCauseActive: false, failureDepth: null, comments: null, expenseClass: 3, afeNumber: 'D-2603',
     days: jobDays().map((x) => ({ id: x.dayId, workDate: x.date, hours: x.hours, narrative: null })),
     drilling: {
       wellboreId: 'bore-1', wellboreName: 'Wellbore 1', rig: 'Rig 14', supervisor: 'R. Castellanos', proposedDepth: 8400,

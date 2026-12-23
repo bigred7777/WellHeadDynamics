@@ -37,8 +37,8 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
   const [workStarted, setWorkStarted] = useState(event?.workStarted ?? '')
   const [workEnded, setWorkEnded] = useState(event?.workEnded ?? '')
   const [contractor, setContractor] = useState(event?.contractor ?? '')
-  const [whatFailed, setWhatFailed] = useState(event?.whatFailed ?? '')
-  const [failureCause, setFailureCause] = useState(event?.failureCause ?? '')
+  const [whatFailedId, setWhatFailedId] = useState(event?.whatFailedId ?? '')
+  const [failureCauseId, setFailureCauseId] = useState(event?.failureCauseId ?? '')
   const [failureDepth, setFailureDepth] = useState(event?.failureDepth == null ? '' : String(event.failureDepth))
   const [comments, setComments] = useState(event?.comments ?? '')
   const [expenseClass, setExpenseClass] = useState(event?.expenseClass == null ? '' : String(event.expenseClass))
@@ -61,6 +61,21 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
     setCategory(next)
   }
   const statuses = useListItems(listKinds.eventStatus, !fieldOnly).data ?? []
+  const failedItems = useListItems(listKinds.failedItem, !fieldOnly).data ?? []
+  const failureCauses = useListItems(listKinds.failureCause, !fieldOnly).data ?? []
+
+  /**
+   * The entries of a failure list that may be picked, in the tenant's order: the active ones, and the
+   * one this event already has if it has since been made inactive, which says so.
+   */
+  const picks = (entries: typeof failedItems, own: string | null | undefined) =>
+    entries
+      .filter((x) => x.isActive || x.id === own)
+      .map((x) => (
+        <option key={x.id} value={x.id}>
+          {x.isActive ? x.name : `${x.name} (no longer offered)`}
+        </option>
+      ))
   const reasons = useReasonOptions(event?.reasonId)
   const save = useSaveEvent(wellId)
   const saveField = useSaveFieldEvent(event?.id ?? '')
@@ -87,8 +102,8 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
         workStarted: textOrNull(workStarted),
         workEnded: textOrNull(workEnded),
         contractor: textOrNull(contractor),
-        whatFailed: drilling ? null : textOrNull(whatFailed),
-        failureCause: drilling ? null : textOrNull(failureCause),
+        whatFailedId: drilling ? null : textOrNull(whatFailedId),
+        failureCauseId: drilling ? null : textOrNull(failureCauseId),
         failureDepth: drilling ? null : numberOrNull(failureDepth),
         comments: field.comments,
         expenseClass: expenseClass === '' ? null : (Number(expenseClass) as 1 | 2 | 3),
@@ -183,8 +198,12 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-4">
-              <TextField id="event-failed" label="What failed" maxLength={120} value={whatFailed} onChange={setWhatFailed} />
-              <TextField id="event-cause" label="Cause" maxLength={120} value={failureCause} onChange={setFailureCause} />
+              <SelectField id="event-failed" label="What failed" value={whatFailedId} onChange={setWhatFailedId} empty="">
+                {picks(failedItems, event?.whatFailedId)}
+              </SelectField>
+              <SelectField id="event-cause" label="Cause" value={failureCauseId} onChange={setFailureCauseId} empty="">
+                {picks(failureCauses, event?.failureCauseId)}
+              </SelectField>
               <TextField id="event-depth" label="Depth (ft)" {...numeric} value={failureDepth} onChange={setFailureDepth} />
             </div>
           )}

@@ -59,8 +59,15 @@ export interface WellEventDetail extends WellEvent {
   workStarted: string | null
   workEnded: string | null
   contractor: string | null
-  whatFailed: string | null
-  failureCause: string | null
+  /** An entry of the tenant's "What failed" list. */
+  whatFailedId: string | null
+  whatFailedName: string | null
+  /** False when the entry has been made inactive: it stays on this event and is not offered for others. */
+  whatFailedActive: boolean
+  /** An entry of the tenant's "Failure causes" list. */
+  failureCauseId: string | null
+  failureCauseName: string | null
+  failureCauseActive: boolean
   failureDepth: number | null
   comments: string | null
   /** How the event's cost is budgeted: 1 lease operating expense, 2 workover, 3 capital. Not money. */
@@ -95,8 +102,8 @@ export interface EventFields {
   workStarted: string | null
   workEnded: string | null
   contractor: string | null
-  whatFailed: string | null
-  failureCause: string | null
+  whatFailedId: string | null
+  failureCauseId: string | null
   failureDepth: number | null
   comments: string | null
   expenseClass: 1 | 2 | 3 | null

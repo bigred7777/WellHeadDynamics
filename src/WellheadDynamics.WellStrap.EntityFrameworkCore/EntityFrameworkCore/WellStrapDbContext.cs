@@ -777,8 +777,11 @@ builder.Entity<StringType>(b =>
             b.ConfigureByConvention();
             b.Property(x => x.Summary).IsRequired().HasMaxLength(WellEventConsts.MaxSummaryLength);
             b.Property(x => x.Contractor).HasMaxLength(WellEventConsts.MaxContractorLength);
-            b.Property(x => x.WhatFailed).HasMaxLength(WellEventConsts.MaxFailureLength);
-            b.Property(x => x.FailureCause).HasMaxLength(WellEventConsts.MaxFailureLength);
+            // Typed before the two became picks. The columns keep their names until a later stage drops them.
+            b.Property(x => x.WhatFailedText).HasColumnName("WhatFailed").HasMaxLength(WellEventConsts.MaxFailureLength);
+            b.Property(x => x.FailureCauseText).HasColumnName("FailureCause").HasMaxLength(WellEventConsts.MaxFailureLength);
+            b.HasIndex(x => x.WhatFailedId);
+            b.HasIndex(x => x.FailureCauseId);
             b.Property(x => x.FailureDepth).HasPrecision(9, 2);
             b.Property(x => x.AfeNumber).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxAfeNumberLength);
             b.Property(x => x.AfeAmount).HasPrecision(12, 2);

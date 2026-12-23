@@ -202,7 +202,7 @@ describe('The event dialog for a drilling job', () => {
     await waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0].body).toEqual({
       category: 4, summary: 'Drill new well', reasonId: null, statusId: null, downFrom: null, backOn: null, workStarted: null, workEnded: null,
-      contractor: 'Llano Drilling', whatFailed: null, failureCause: null, failureDepth: null, comments: null, expenseClass: 3,
+      contractor: 'Llano Drilling', whatFailedId: null, failureCauseId: null, failureDepth: null, comments: null, expenseClass: 3,
       drilling: { wellboreId: 'bore-1', rig: 'Rig 14', supervisor: null, proposedDepth: 8400 },
     })
   })
