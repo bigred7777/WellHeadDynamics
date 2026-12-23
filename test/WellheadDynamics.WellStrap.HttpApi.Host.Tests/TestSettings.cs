@@ -18,7 +18,9 @@ public static class TestSettings
         // Mail is "set up" in the test host. Nothing is sent: the sender is a recording one.
         ["Email:Provider"] = "Smtp",
         ["Email:FromAddress"] = "no-reply@wellstrap.test",
-        ["Email:Smtp:Host"] = "smtp.wellstrap.test"
+        ["Email:Smtp:Host"] = "smtp.wellstrap.test",
+        // No worker sends scheduled mail behind a test's back. A test that wants a turn takes one.
+        ["ScheduledMail:Worker"] = "false"
     };
 
     /// <summary>

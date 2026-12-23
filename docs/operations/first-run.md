@@ -1634,6 +1634,48 @@ Nothing on the page is stored: it is worked out each time it is opened.
 A card and the report it leads to give the same number for the same
 person and day.
 
+## 33. Mail on a schedule (stage 34)
+
+Each person can have the Today page or a report mailed to them. In
+development mail is written to the log instead of sent
+(`Email:Provider` is `Log`), so every message below appears in the
+site's log.
+
+1. Sign in to a tenant with the demo data. At the top right, beside your
+   name, press **My mail**. It says where mail goes (the address on your
+   account) and by whose clock, and that nothing is scheduled.
+2. Press **Add**. Leave **Today**, **Daily**, **6:00 AM** and Monday to
+   Friday, and save. The line reads "Weekdays at 6:00 AM" with the next
+   time it goes.
+3. Press **Send now** on the line. Under "Sent in the last 30 days" a
+   line says **Sent** and how many things across how many wells. The
+   log holds the message: the six cards as the Today page shows them,
+   with the same counts.
+4. Open **Reports**, run **Failures** for a lease, and press **Mail me
+   this**. The dialog has the report and the lease filled in. Choose
+   **Weekly**, **Monday**, and save. On **My mail** the line reads
+   "Failures", "Lease: …", "Weekly, Monday at 6:00 AM" and "Covers the
+   seven days before the day it is sent."
+5. Press **Send now** on it. The message in the log covers the seven
+   days to yesterday, whatever dates the report was run with.
+6. Add **Today** again at the same hour and days: it is refused, "You
+   already have this scheduled at that time."
+7. To see one go by itself: press **Change** on the Today line, pick the
+   hour that is about to start, and wait. Within five minutes of the
+   hour a **Sent** line appears and the message is in the log, once.
+8. Open **Setup**, then **Scheduled mail**. Both lines are listed under
+   your name with what became of each last. Turn **Send scheduled mail**
+   off. **My mail** now says the organization has it turned off, and
+   **Send now** is refused. Turn it on again.
+9. Sign in as someone limited to one route and send their Today. The
+   message counts and names only that route's wells.
+10. Press **Stop** on a line. It goes; the lines under "Sent in the last
+    30 days" stay.
+
+A scheduled mail is worked out as the person it belongs to at the moment
+it is sent, and goes only to the address on their account. A new one
+never sends anything from before it was made.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first
