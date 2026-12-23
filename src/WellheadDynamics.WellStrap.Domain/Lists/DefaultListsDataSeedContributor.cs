@@ -156,6 +156,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             await SeedDetailListsAsync(context.TenantId);
             await SeedGaugingListsAsync(context.TenantId);
             await SeedEventListsAsync(context.TenantId.Value);
+            await SeedFailureListsAsync(context.TenantId.Value);
             await SeedExpenseItemsAsync(context.TenantId.Value);
             await SeedDrillingOperationsAsync(context.TenantId.Value);
             await SeedDispositionCodesAsync(context.TenantId.Value);
@@ -373,6 +374,48 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         }
 
         await _settings.SetForTenantAsync(tenantId, WellStrapSettings.EventListsOffered, "true");
+    }
+
+    /// <summary>The part or piece of equipment that failed. Our own words; "Other" is last.</summary>
+    public static readonly string[] DefaultFailedItems =
+    {
+        "Rods", "Rod coupling", "Polished rod", "Pump", "Tubing", "Tubing anchor", "Packer", "Wellhead", "Flowline", "Pumping unit", "Motor",
+        "Electrical", "Other"
+    };
+
+    /// <summary>Why it failed.</summary>
+    public static readonly string[] DefaultFailureCauses =
+    {
+        "Corrosion", "Wear", "Fatigue", "Sand or solids", "Scale", "Paraffin", "Gas interference", "Mechanical damage", "Installation", "Unknown"
+    };
+
+    /// <summary>
+    /// Given once, under a setting of their own so that a tenant made before these lists existed gets
+    /// them on its next upgrade. An entry the tenant deletes afterwards is not put back.
+    /// </summary>
+    private async Task SeedFailureListsAsync(Guid tenantId)
+    {
+        if (await _settings.GetOrNullForTenantAsync(WellStrapSettings.FailureListsOffered, tenantId, fallback: false) == "true")
+        {
+            return;
+        }
+
+        foreach (var (kind, names) in new[] { (ListKind.FailedItem, DefaultFailedItems), (ListKind.FailureCause, DefaultFailureCauses) })
+        {
+            var existing = await _items.GetListAsync(x => x.Kind == kind);
+            var has = existing.Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var order = existing.Count == 0 ? 0 : existing.Max(x => x.SortOrder);
+            foreach (var name in names)
+            {
+                order += 10;
+                if (!has.Contains(name))
+                {
+                    await _items.InsertAsync(new ListItem(_guids.Create(), kind, name, tenantId) { SortOrder = order });
+                }
+            }
+        }
+
+        await _settings.SetForTenantAsync(tenantId, WellStrapSettings.FailureListsOffered, "true");
     }
 
     private async Task SeedGaugingListsAsync(Guid? tenantId)

@@ -9,6 +9,7 @@ public static class WellStrapSettings
 
     /// <summary>"true" once a tenant has been given its starting event reasons and statuses, so they are offered only once.</summary>
     public const string EventListsOffered = Prefix + ".EventListsOffered";
+    public const string FailureListsOffered = Prefix + ".FailureListsOffered";
 
     /// <summary>"true" once a tenant has been given its starting expense items, so they are offered only once.</summary>
     public const string ExpenseItemsOffered = Prefix + ".ExpenseItemsOffered";
