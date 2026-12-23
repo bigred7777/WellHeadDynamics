@@ -9,7 +9,7 @@ import { dispositionCodes } from './dispositionCodes.testData'
 import { answerLists, itemsByKind, setupGranted } from './testData'
 
 describe('ListsPage', () => {
-  it('switches between the twenty lists', async () => {
+  it('switches between the twenty-two lists', async () => {
     answerLists()
     renderWithProviders(<ListsPage />, setupGranted)
 
@@ -19,6 +19,7 @@ describe('ListsPage', () => {
       'Statuses', 'Classes', 'Lift types', 'Fields', 'Area offices', 'Superintendents', 'Foremen', 'Engineers', 'Routes', 'Well groups',
       'Formations', 'String types', 'Component types', 'Plug types', 'Cement top methods',
       'Meter types', 'Purchasers and transporters', 'Run ticket dispositions', 'Event reasons', 'Event statuses',
+      'What failed', 'Failure causes',
     ])
 
     await userEvent.selectOptions(choice, 'Foremen')

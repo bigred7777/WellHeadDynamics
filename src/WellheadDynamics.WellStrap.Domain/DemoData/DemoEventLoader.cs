@@ -43,7 +43,8 @@ public class DemoEventLoader : DomainService
             .ToLookup(x => (leases.GetValueOrDefault(x.LeaseId, ""), x.WellNumber));
 
         // A reason or status the tenant has renamed, removed or switched off is simply left empty.
-        var items = (await _items.GetListAsync(x => (x.Kind == ListKind.EventReason || x.Kind == ListKind.EventStatus) && x.IsActive))
+        var kinds = new[] { ListKind.EventReason, ListKind.EventStatus, ListKind.FailedItem, ListKind.FailureCause };
+        var items = (await _items.GetListAsync(x => kinds.Contains(x.Kind) && x.IsActive))
             .GroupBy(x => (x.Kind, x.Name.ToLowerInvariant())).ToDictionary(x => x.Key, x => (Guid?)x.First().Id);
         Guid? Item(ListKind kind, string? name) => name == null ? null : items.GetValueOrDefault((kind, name.ToLowerInvariant()));
 
@@ -60,7 +61,7 @@ public class DemoEventLoader : DomainService
             var depth = planned.FailureDepth != null && deepest != null && planned.FailureDepth > deepest ? deepest : planned.FailureDepth;
             var e = await _manager.CreateAsync(well, new WellEventValues(
                 planned.Category, planned.Summary, Item(ListKind.EventReason, planned.Reason), Item(ListKind.EventStatus, planned.Status), planned.DownFrom,
-                planned.BackOn, planned.WorkStarted, planned.WorkEnded, planned.Contractor, planned.WhatFailed, planned.FailureCause, depth, planned.Comments));
+                planned.BackOn, planned.WorkStarted, planned.WorkEnded, planned.Contractor, Item(ListKind.FailedItem, planned.WhatFailed), Item(ListKind.FailureCause, planned.FailureCause), depth, planned.Comments));
             foreach (var day in planned.Days)
             {
                 await _manager.SetDayAsync(e, null, day.WorkDate, day.Hours, day.Narrative);

@@ -278,7 +278,10 @@ public abstract class ReportTestBase : AccessTestBase
         foreach (var down in new[] { well, other })
         {
             var midnight = Today.ToDateTime(TimeOnly.MinValue);
-            var e = await GetRequiredService<WellEventManager>().CreateAsync(down, new WellEventValues(WellEventCategory.Surface, "Breaker tripped", DownFrom: midnight, BackOn: midnight.AddMinutes(1)));
+            var e = await GetRequiredService<WellEventManager>().CreateAsync(down, new WellEventValues(
+                WellEventCategory.Surface, "Breaker tripped", DownFrom: midnight, BackOn: midnight.AddMinutes(1),
+                // A failure, for the two reports that count them.
+                WhatFailedId: (await StoredAsync<ListItem>(x => x.Kind == ListKind.FailedItem && x.Name == "Electrical")).Single().Id));
 
             // A partner in the well, and a target that began after the well had already made something without one.
             var partner = new WellheadDynamics.WellStrap.Partners.Partner(Guid.NewGuid(), $"Partner {Guid.NewGuid():N}", CurrentTenant.Id);

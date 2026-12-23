@@ -110,7 +110,7 @@ public class WellEventManagerTests : WellEventTestBase
             var status = await ItemAsync(ListKind.EventStatus, "Complete");
             var e = await Events.CreateAsync(well, new WellEventValues(
                 WellEventCategory.Subsurface, " Pump change ", reason, status, Ago(4, 16), Ago(1, 9, 15), new DateOnly(2026, 6, 2), new DateOnly(2026, 6, 3),
-                " Llano Well Service, rig 7 ", "Insert pump", "Worn barrel", deepest, " "));
+                " Llano Well Service, rig 7 ", await ItemAsync(ListKind.FailedItem, "Pump"), await ItemAsync(ListKind.FailureCause, "Wear"), deepest, " "));
             e.Summary.ShouldBe("Pump change");
             e.Contractor.ShouldBe("Llano Well Service, rig 7");
             e.Comments.ShouldBeNull();
@@ -149,13 +149,14 @@ public class WellEventManagerTests : WellEventTestBase
         {
             var b = await SeedBasicsAsync();
             var (well, _) = await AddWellAsync(b, "1");
-            var e = await Events.CreateAsync(well, Job() with { WhatFailed = "Insert pump", DownFrom = Ago(3, 8) });
+            var pump = await ItemAsync(ListKind.FailedItem, "Pump");
+            var e = await Events.CreateAsync(well, Job() with { WhatFailedId = pump, DownFrom = Ago(3, 8) });
 
             await Events.UpdateFieldAsync(e, new FieldEventValues(Ago(3, 6), Ago(2, 6), await ReasonAsync(), "Back pumping."));
             var stored = await StoredEventAsync(e.Id);
             (stored.DownFrom, stored.BackOn, stored.Comments).ShouldBe((Ago(3, 6), Ago(2, 6), "Back pumping."));
             // Nothing else moved.
-            (stored.Summary, stored.Category, stored.WhatFailed).ShouldBe(("Pump change", WellEventCategory.Subsurface, "Insert pump"));
+            (stored.Summary, stored.Category, stored.WhatFailedId).ShouldBe(("Pump change", WellEventCategory.Subsurface, pump));
             stored.IsFieldOnly.ShouldBeFalse();
             await RefusedAsync("BackOnBeforeDown", () => Events.UpdateFieldAsync(stored, new FieldEventValues(Ago(3, 6), Ago(4, 6), null, null)));
 

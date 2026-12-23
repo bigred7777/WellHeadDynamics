@@ -9,6 +9,7 @@ public class WellStrapSettingDefinitionProvider : SettingDefinitionProvider
         // Kept by the server for itself: not sent to browsers and not inherited from the host.
         context.Add(new SettingDefinition(WellStrapSettings.StarterRolesOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.EventListsOffered, "false", isVisibleToClients: false, isInherited: false));
+        context.Add(new SettingDefinition(WellStrapSettings.FailureListsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.ExpenseItemsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.DrillingOperationsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.DispositionCodesOffered, "false", isVisibleToClients: false, isInherited: false));

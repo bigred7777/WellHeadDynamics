@@ -39,7 +39,9 @@ public class WellEventReportsTests : ReportTestBase
 
         await Events.CreateAsync(one, new WellEventValues(WellEventCategory.Surface, "Breaker tripped", reasons["Electrical"], complete, At(2, 6, 10), At(2, 11, 40)));
         await Events.CreateAsync(one, new WellEventValues(
-            WellEventCategory.Subsurface, "Pump change", reasons["Pump change"], complete, At(4, 12), At(6, 12), WhatFailed: "Insert pump"));
+            WellEventCategory.Subsurface, "Pump change", reasons["Pump change"], complete, At(4, 12), At(6, 12),
+            WhatFailedId: (await StoredAsync<ListItem>(x => x.Kind == ListKind.FailedItem && x.Name == "Pump")).Single().Id,
+            FailureCauseId: (await StoredAsync<ListItem>(x => x.Kind == ListKind.FailureCause && x.Name == "Wear")).Single().Id));
         await Events.CreateAsync(one, new WellEventValues(WellEventCategory.Subsurface, "Waited on rig", DownFrom: At(5, 0), BackOn: At(5, 8)));
         await Events.CreateAsync(two, new WellEventValues(WellEventCategory.Surface, "Painted the unit", WorkStarted: Day(3), WorkEnded: Day(3)));
         await Events.MarkDownAsync(far, At(3, 18), reasons["Tubing leak"], null);
@@ -108,10 +110,10 @@ public class WellEventReportsTests : ReportTestBase
             var result = await RunAsync("well-events", x => { x.From = Day(1); x.To = Day(4); });
             Lines(result).ShouldBe(new[]
             {
-                "Arroyo State | 2025-03-02 | 1 | Breaker tripped | Surface | Electrical | Complete | 2025-03-02 06:10 | 2025-03-02 11:40 | 5.5 | ",
-                "Arroyo State | 2025-03-03 | 2 | Painted the unit | Surface |  |  |  |  |  | ",
-                "Arroyo State | 2025-03-04 | 1 | Pump change | Subsurface | Pump change | Complete | 2025-03-04 12:00 | 2025-03-06 12:00 | 48 | Insert pump",
-                "Bluff Unit | 2025-03-03 | 1 | Tubing leak | Other | Tubing leak |  | 2025-03-03 18:00 | Still down |  | "
+                "Arroyo State | 2025-03-02 | 1 | Breaker tripped | Surface | Electrical | Complete | 2025-03-02 06:10 | 2025-03-02 11:40 | 5.5 |  | ",
+                "Arroyo State | 2025-03-03 | 2 | Painted the unit | Surface |  |  |  |  |  |  | ",
+                "Arroyo State | 2025-03-04 | 1 | Pump change | Subsurface | Pump change | Complete | 2025-03-04 12:00 | 2025-03-06 12:00 | 48 | Pump | Wear",
+                "Bluff Unit | 2025-03-03 | 1 | Tubing leak | Other | Tubing leak |  | 2025-03-03 18:00 | Still down |  |  | "
             });
 
             // Both need only Wells.

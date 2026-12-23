@@ -78,11 +78,16 @@ public class DrillingJobTests : NetTestBase
             var bore = s.One.Wellbores.Single().Id;
             var reason = (await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.Lists.ListItem, Guid>>()
                 .GetListAsync(x => x.Kind == WellheadDynamics.WellStrap.Lists.ListKind.EventReason)).First().Id;
+            var failed = (await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.Lists.ListItem, Guid>>()
+                .GetListAsync(x => x.Kind == WellheadDynamics.WellStrap.Lists.ListKind.FailedItem)).First().Id;
+            var cause = (await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.Lists.ListItem, Guid>>()
+                .GetListAsync(x => x.Kind == WellheadDynamics.WellStrap.Lists.ListKind.FailureCause)).First().Id;
             var yesterday = DateTime.Today.AddDays(-1);
 
             await RefusedAsync("DownTimeNotAllowed", () => Events.CreateAsync(s.One.Id, Job(bore, x => x.DownFrom = yesterday)));
             await RefusedAsync("DownTimeNotAllowed", () => Events.CreateAsync(s.One.Id, Job(bore, x => x.ReasonId = reason)));
-            await RefusedAsync("DownTimeNotAllowed", () => Events.CreateAsync(s.One.Id, Job(bore, x => x.WhatFailed = "Pump")));
+            await RefusedAsync("DownTimeNotAllowed", () => Events.CreateAsync(s.One.Id, Job(bore, x => x.WhatFailedId = failed)));
+            await RefusedAsync("DownTimeNotAllowed", () => Events.CreateAsync(s.One.Id, Job(bore, x => x.FailureCauseId = cause)));
             await RefusedAsync("DownTimeNotAllowed", () => Events.CreateAsync(s.One.Id, Job(bore, x => x.FailureDepth = 100)));
 
             // A workover that is down cannot be turned into a drilling job while it says so.

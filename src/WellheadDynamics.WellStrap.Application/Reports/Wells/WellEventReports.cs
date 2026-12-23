@@ -102,7 +102,7 @@ public class WellEventsListReport : WellEventsReport
     {
         new("date", "Date", ColumnType.Date), new("well", "Well"), new("summary", "Summary"), new("category", "Category"), new("reason", "Reason"),
         new("status", "Status"), new("downFrom", "Down from"), new("backOn", "Back on"), new("hoursDown", "Hours down", ColumnType.Number, 2),
-        new("whatFailed", "What failed")
+        new("whatFailed", "What failed"), new("cause", "Cause")
     };
 
     public override async Task<IReadOnlyList<ReportRow>> RunAsync(ReportContext context)
@@ -124,7 +124,7 @@ public class WellEventsListReport : WellEventsReport
                     x.Event.Date, x.Well.Well.WellNumber, x.Event.Summary, Category(x.Event.Category), context.World.Name(x.Event.ReasonId),
                     context.World.Name(x.Event.StatusId), Time(x.Event.DownFrom), x.Event.IsDown ? "Still down" : Time(x.Event.BackOn),
                     x.Event.DownFrom != null && x.Event.BackOn != null ? Math.Round((decimal)(x.Event.BackOn.Value - x.Event.DownFrom.Value).TotalHours, 2) : null,
-                    x.Event.WhatFailed
+                    context.World.Name(x.Event.WhatFailedId), context.World.Name(x.Event.FailureCauseId)
                 },
                 WellId: x.Well.Id, Group: x.Well.Lease.Name))
             .ToList();

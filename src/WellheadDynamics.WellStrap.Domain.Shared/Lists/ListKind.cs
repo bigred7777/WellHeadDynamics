@@ -21,5 +21,11 @@ public enum ListKind
     EventReason = 12,
 
     /// <summary>How far along a well event is.</summary>
-    EventStatus = 13
+    EventStatus = 13,
+
+    /// <summary>The part or piece of equipment that failed, picked on a well event.</summary>
+    FailedItem = 14,
+
+    /// <summary>Why it failed, picked on a well event.</summary>
+    FailureCause = 15
 }

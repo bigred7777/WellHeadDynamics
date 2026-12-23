@@ -75,6 +75,8 @@ export const listKinds = {
   runTicketDisposition: 11,
   eventReason: 12,
   eventStatus: 13,
+  failedItem: 14,
+  failureCause: 15,
 } as const
 
 export type ListKind = (typeof listKinds)[keyof typeof listKinds]

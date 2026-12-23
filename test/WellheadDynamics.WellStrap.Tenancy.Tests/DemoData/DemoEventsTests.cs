@@ -39,6 +39,19 @@ public class DemoEventsTests : ProductionTestBase
             list.DownNowCount.ShouldBe(6);
             list.Items.Select(x => x.HoursDown).ShouldBe(list.Items.Select(x => x.HoursDown).OrderByDescending(x => x));
 
+            // The failures pick from the starter lists, so the two failure reports have something to show.
+            events.Count(x => x.WhatFailedId != null || x.FailureCauseId != null).ShouldBeGreaterThan(100);
+            events.ShouldAllBe(x => x.WhatFailedText == null && x.FailureCauseText == null);
+            var reports = GetRequiredService<WellheadDynamics.WellStrap.Reports.IReportsAppService>();
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var failures = await reports.RunAsync(new WellheadDynamics.WellStrap.Reports.RunReportDto { Key = "failures", From = today.AddDays(-365), To = today });
+            failures.Groups.Count.ShouldBeGreaterThanOrEqualTo(5);
+            failures.Groups.ShouldContain(x => x.Heading == "(not given)");
+            failures.Groups.ShouldContain(x => x.Rows.Count >= 2);
+            failures.Groups.SelectMany(x => x.Rows).ShouldContain(x => (string?)x.Cells[0] == "(not given)");
+            var frequency = await reports.RunAsync(new WellheadDynamics.WellStrap.Reports.RunReportDto { Key = "failure-frequency", From = today.AddDays(-365), To = today });
+            frequency.Groups.SelectMany(x => x.Rows).ShouldContain(x => x.Note == "Failed again within 90 days");
+
             // Wells that were down in the gauged days took less, and everything stored is what a rebuild gives.
             var days = await GetRequiredService<IRepository<WellDailyAllocation, Guid>>().GetListAsync(x => x.HoursDown > 0);
             days.Count.ShouldBeGreaterThan(10);

@@ -91,8 +91,18 @@ public class WellEventDetailDto : WellEventDto
     public DateOnly? WorkStarted { get; set; }
     public DateOnly? WorkEnded { get; set; }
     public string? Contractor { get; set; }
-    public string? WhatFailed { get; set; }
-    public string? FailureCause { get; set; }
+
+    /// <summary>An entry of the "What failed" list.</summary>
+    public Guid? WhatFailedId { get; set; }
+    public string? WhatFailedName { get; set; }
+
+    /// <summary>False when the entry has been made inactive: it stays on this event and is not offered for others.</summary>
+    public bool WhatFailedActive { get; set; }
+
+    /// <summary>An entry of the "Failure causes" list.</summary>
+    public Guid? FailureCauseId { get; set; }
+    public string? FailureCauseName { get; set; }
+    public bool FailureCauseActive { get; set; }
     public decimal? FailureDepth { get; set; }
     public string? Comments { get; set; }
 
@@ -143,11 +153,9 @@ public class SaveWellEventDto
     [StringLength(WellEventConsts.MaxContractorLength)]
     public string? Contractor { get; set; }
 
-    [StringLength(WellEventConsts.MaxFailureLength)]
-    public string? WhatFailed { get; set; }
+    public Guid? WhatFailedId { get; set; }
 
-    [StringLength(WellEventConsts.MaxFailureLength)]
-    public string? FailureCause { get; set; }
+    public Guid? FailureCauseId { get; set; }
 
     public decimal? FailureDepth { get; set; }
 

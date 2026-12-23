@@ -59,7 +59,40 @@ public class DemoEventPlanBuilderTests
         }
 
         // Some are real jobs, with a log and a failure record.
-        Plan.Events.Count(x => x.Days.Count >= 2 && x.WhatFailed != null && x.Contractor != null).ShouldBeGreaterThan(15);
+        Plan.Events.Count(x => x.Days.Count >= 2 && (x.WhatFailed ?? x.FailureCause) != null && x.Contractor != null).ShouldBeGreaterThan(15);
+    }
+
+    /// <summary>What failed and why are picked from the tenant's two lists, so the plan may only name starter entries.</summary>
+    [Fact]
+    public void Failures_name_only_starter_entries_and_give_the_two_failure_reports_something_to_show()
+    {
+        var failures = Plan.Events.Where(x => x.WhatFailed != null || x.FailureCause != null).ToList();
+        foreach (var e in failures)
+        {
+            e.Category.ShouldNotBe(WellEventCategory.Drilling);
+            if (e.WhatFailed != null)
+            {
+                DefaultListsDataSeedContributor.DefaultFailedItems.ShouldContain(e.WhatFailed);
+            }
+
+            if (e.FailureCause != null)
+            {
+                DefaultListsDataSeedContributor.DefaultFailureCauses.ShouldContain(e.FailureCause);
+            }
+        }
+
+        // Several things fail, for more than one reason; some with only one side said.
+        failures.Select(x => x.WhatFailed).Where(x => x != null).Distinct().Count().ShouldBeGreaterThanOrEqualTo(5);
+        failures.Select(x => x.FailureCause).Where(x => x != null).Distinct().Count().ShouldBeGreaterThanOrEqualTo(3);
+        failures.ShouldContain(x => x.WhatFailed == null);
+        failures.ShouldContain(x => x.FailureCause == null);
+        failures.GroupBy(x => x.WhatFailed).Count(x => x.Select(e => e.FailureCause).Distinct().Count() >= 2).ShouldBeGreaterThanOrEqualTo(1);
+
+        // And some well fails again within ninety days of the time before.
+        static DateOnly Filed(DemoEvent e) => DateOnly.FromDateTime(e.DownFrom ?? e.WorkStarted!.Value.ToDateTime(TimeOnly.MinValue));
+        failures.GroupBy(x => (x.LeaseName, x.WellNumber))
+            .Count(w => w.Select(Filed).OrderBy(d => d).ToList() is var days && days.Zip(days.Skip(1), (a, b) => b.DayNumber - a.DayNumber).Any(gap => gap < 90))
+            .ShouldBeGreaterThanOrEqualTo(1);
     }
 
     [Fact]

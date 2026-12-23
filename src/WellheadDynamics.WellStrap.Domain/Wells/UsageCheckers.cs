@@ -68,6 +68,8 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
             ListKind.Formation => _formationTops.AnyAsync(x => x.FormationId == id),
             ListKind.EventReason => _events.AnyAsync(x => x.ReasonId == id),
             ListKind.EventStatus => _events.AnyAsync(x => x.StatusId == id),
+            ListKind.FailedItem => _events.AnyAsync(x => x.WhatFailedId == id),
+            ListKind.FailureCause => _events.AnyAsync(x => x.FailureCauseId == id),
             _ => Task.FromResult(false)
         });
     }

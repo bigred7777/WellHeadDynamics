@@ -40,4 +40,6 @@ export const listDefinitions: ListDefinition[] = [
   { key: 'disposition', label: 'Run ticket dispositions', singular: 'disposition', kind: listKinds.runTicketDisposition },
   { key: 'event-reason', label: 'Event reasons', singular: 'event reason', kind: listKinds.eventReason },
   { key: 'event-status', label: 'Event statuses', singular: 'event status', kind: listKinds.eventStatus },
+  { key: 'failed-item', label: 'What failed', singular: 'entry', kind: listKinds.failedItem },
+  { key: 'failure-cause', label: 'Failure causes', singular: 'failure cause', kind: listKinds.failureCause },
 ]
