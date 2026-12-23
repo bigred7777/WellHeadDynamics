@@ -25,6 +25,7 @@ import { PumpingUnitsSettingsPage } from '@/features/setup/PumpingUnitsSettingsP
 import { TimeZonePage } from '@/features/setup/TimeZonePage'
 import { TodayLimitsPage } from '@/features/setup/TodayLimitsPage'
 import { ScheduledMailPage } from '@/features/setup/ScheduledMailPage'
+import { ImportWellsPage } from '@/features/setup/import/ImportWellsPage'
 import { MyMailPage } from '@/features/my-mail/MyMailPage'
 import { PumpingUnitTab } from '@/features/wells/pumping-unit/PumpingUnitTab'
 import { DrillingOperationsPage } from '@/features/setup/DrillingOperationsPage'
@@ -246,7 +247,8 @@ const pumpingUnitsSettingsRoute = createRoute({ getParentRoute: () => setupRoute
 const timeZoneRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/time-zone', component: TimeZonePage })
 const todayLimitsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/today-limits', component: TodayLimitsPage })
 const scheduledMailRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/scheduled-mail', component: ScheduledMailPage })
-const setupRoutes = [scheduledMailRoute, drillingOperationsRoute, dispositionCodesRoute, pumpingUnitsSettingsRoute, timeZoneRoute, todayLimitsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
+const importWellsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/import-wells', component: ImportWellsPage })
+const setupRoutes = [scheduledMailRoute, importWellsRoute, drillingOperationsRoute, dispositionCodesRoute, pumpingUnitsSettingsRoute, timeZoneRoute, todayLimitsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,

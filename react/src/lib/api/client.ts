@@ -62,12 +62,13 @@ export async function apiFetch<T = void>(path: string, request: ApiRequest = {})
       Accept: 'application/json',
       // Marks the call as coming from script, so ABP answers errors as JSON rather than a redirect.
       'X-Requested-With': 'XMLHttpRequest',
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      // A form (a file being sent) names its own content type, with the boundary between its parts.
+      ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(antiForgery ? { RequestVerificationToken: antiForgery } : {}),
       ...headers,
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
   })
 
   if (!response.ok) {
