@@ -1676,6 +1676,51 @@ A scheduled mail is worked out as the person it belongs to at the moment
 it is sent, and goes only to the address on their account. A new one
 never sends anything from before it was made.
 
+## 34. Import wells from a spreadsheet (stage 35)
+
+Many wells can be added at once from an Excel file. Sign in to a tenant
+as someone who holds Setup and may edit wells, and who is not limited to
+part of the organization.
+
+1. Open **Setup**, then **Import wells**. Press **Download the
+   template** and open the file. It has three sheets: **Wells** with the
+   headings and an example row, **Lists** with this tenant's statuses,
+   classes and lift types, and a few lines on how to fill it in.
+2. Under the example row, type three wells: the same new operator and
+   new lease on each, well numbers 1, 2 and 3, and a status copied from
+   the **Lists** sheet. Give one a battery and a route that do not exist
+   yet. Leave the example row where it is. Save.
+3. Choose the file on the page. The check shows three wells ready, and
+   under "What would be added with the wells" the operator, the lease,
+   the battery and the route. Nothing has been added: **Wells** still
+   has what it had.
+4. In the file, change one status to something that is not on the
+   **Lists** sheet and make one total depth "deep". Save, press **Choose
+   another file**, and choose it again. Two rows are shown as wrong, each
+   with its reason, and there is no Load button.
+5. Put those two right, and misspell the operator by one letter on one
+   row. Choose the file again. Nothing is wrong, but the misspelling is
+   listed as a second new operator and pointed out as one letter from
+   the other. Correct it and choose the file once more.
+6. Press **Load 3 wells**. The page says what was added, and **Loaded
+   before** has a line with your name, the file's name and the counts.
+7. Open **Wells**. The three are there, each with its lease, status and
+   the battery and route it named. Open one: it is the same as a well
+   added by hand.
+8. Choose the same file again. All three rows are "Already here" and the
+   page says there is nothing to load.
+9. Add a fourth row to the file and choose it. One well is ready and
+   three are already here; load it. Only the fourth is added.
+10. Sign in as someone limited to one route and open the address
+    `/setup/import-wells`. The page says importing needs an account that
+    is not limited to part of the organization.
+
+Import only adds. It never changes or removes a well, and there is no
+undo: a well that should not be there is deleted from its own page. A
+file may hold up to 500 wells and be up to 5 MB; a longer list is split
+into files and each is loaded in turn. Loading 500 wells takes some tens
+of seconds.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first

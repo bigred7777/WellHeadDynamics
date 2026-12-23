@@ -344,6 +344,17 @@ public static class WellStrapDomainErrorCodes
         public const string TenantOnly = "WellStrap:Today:TenantOnly";
     }
 
+    public static class WellImport
+    {
+        public const string NotAWorkbook = "WellStrap:WellImport:NotAWorkbook";
+        public const string TooManyRows = "WellStrap:WellImport:TooManyRows";
+        public const string NoRows = "WellStrap:WellImport:NoRows";
+        public const string TooBig = "WellStrap:WellImport:TooBig";
+        public const string MissingColumn = "WellStrap:WellImport:MissingColumn";
+        public const string NotYours = "WellStrap:WellImport:NotYours";
+        public const string TenantOnly = "WellStrap:WellImport:TenantOnly";
+    }
+
     public static class ScheduledMail
     {
         public const string TooMany = "WellStrap:ScheduledMail:TooMany";

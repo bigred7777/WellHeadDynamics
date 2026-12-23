@@ -81,6 +81,26 @@ describe('apiFetch', () => {
     expect(received).toEqual({ contentType: 'application/json', body: { name: 'acme' } })
   })
 
+  it('sends a file as a form, leaving the browser to say where its parts divide', async () => {
+    let received: { contentType: string | null; name?: string; text?: string } | undefined
+    server.use(
+      http.post('*/api/thing', async ({ request }) => {
+        const contentType = request.headers.get('content-type')
+        const file = (await request.formData()).get('file') as File
+        received = { contentType, name: file.name, text: await file.text() }
+        return HttpResponse.json({})
+      }),
+    )
+    const form = new FormData()
+    form.append('file', new File(['rows'], 'wells.xlsx'), 'wells.xlsx')
+
+    await apiFetch('/api/thing', { method: 'POST', body: form })
+
+    expect(received?.contentType).toMatch(/^multipart\/form-data; boundary=/)
+    // The file's own name is not asserted: this test environment hands every file on as "blob". A browser sends the name.
+    expect(received?.text).toBe('rows')
+  })
+
   it('returns undefined for an empty 204 response', async () => {
     server.use(http.delete('*/api/thing/1', () => new HttpResponse(null, { status: 204 })))
 

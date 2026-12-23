@@ -92,6 +92,7 @@ public class WellStrapDbContext :
     public DbSet<WellEventDay> WellEventDays { get; set; }
     public DbSet<WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailing> ScheduledMails { get; set; }
     public DbSet<WellheadDynamics.WellStrap.ScheduledMail.MailSend> MailSends { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Importing.WellImport> WellImports { get; set; }
 
     // Gauging
     public DbSet<Tank> Tanks { get; set; }
@@ -715,6 +716,14 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.ProposedDepth).HasPrecision(7, 1);
             b.HasIndex(x => x.WellEventId).IsUnique();
             b.HasIndex(x => x.WellboreId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Importing.WellImport>(b =>
+        {
+            b.ToTable("WsWellImports", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.FileName).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Importing.WellImportConsts.MaxFileNameLength);
+            b.HasIndex(x => new { x.TenantId, x.AtUtc });
         });
 
         builder.Entity<WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailing>(b =>

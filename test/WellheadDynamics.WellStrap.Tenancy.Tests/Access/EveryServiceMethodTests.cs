@@ -55,6 +55,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["ITodayAppService.GetLimitsAsync"] = "Three numbers a tenant keeps; no wells there.",
         ["ITodayAppService.UpdateLimitsAsync"] = "Three numbers a tenant keeps; needs Setup.",
         ["IMyMailAppService.*"] = "Takes the id of a scheduled mail, never a well's or battery's. Each is the caller's own (MyMailAppServiceTests.Another_persons_mail_is_not_there), and what a message carries is held to its owner's wells by ScheduledMailAsTheOwnerTests.",
+        ["IWellImportAppService.*"] = "Takes a file, never a well's or battery's id, and is refused to an account limited to part of the organization (WellImportAppServiceTests.It_needs_Setup_and_well_editing_and_an_account_with_no_limits).",
         ["IScheduledMailAdminAppService.*"] = "Who has scheduled what and when, and the tenant's switch; never what a message says. Needs Setup.",
         ["ITimeZoneAppService.GetAsync"] = "The tenant's time zone and what its clock says.",
         ["ITimeZoneAppService.GetChoicesAsync"] = "The names of time zones.",

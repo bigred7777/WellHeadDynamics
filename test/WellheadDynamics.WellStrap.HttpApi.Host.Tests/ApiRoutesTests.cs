@@ -93,6 +93,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/email", "POST /api/app/email/send-test",
             "GET /api/app/today", "GET /api/app/today/limits", "PUT /api/app/today/limits",
             "GET /api/app/my-mail", "POST /api/app/my-mail", "PUT /api/app/my-mail/{id}", "DELETE /api/app/my-mail/{id}", "POST /api/app/my-mail/{id}/send-now",
+            "GET /api/app/well-import", "GET /api/app/well-import/template", "POST /api/app/well-import/check", "POST /api/app/well-import/load",
             "GET /api/app/scheduled-mail-admin", "POST /api/app/scheduled-mail-admin/set", "POST /api/app/scheduled-mail-admin/{id}/stop",
             "GET /api/app/job-cost-lists/expense-items", "POST /api/app/job-cost-lists/expense-item", "PUT /api/app/job-cost-lists/{id}/expense-item",
             "DELETE /api/app/job-cost-lists/{id}/expense-item",

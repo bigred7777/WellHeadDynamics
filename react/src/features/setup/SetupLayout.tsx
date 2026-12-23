@@ -20,7 +20,13 @@ const pages = [
 /** The frame around the setup screens: one row of links to move between them. */
 export function SetupLayout() {
   const canLoadDemoData = usePermission('WellStrap.DemoData')
-  const shown = canLoadDemoData ? [...pages, { label: 'Demo data', to: '/setup/demo-data' } as const] : pages
+  // Importing adds wells, so it is for someone who may also edit them.
+  const canImportWells = usePermission('WellStrap.Wells.Edit')
+  const shown = [
+    ...pages,
+    ...(canImportWells ? [{ label: 'Import wells', to: '/setup/import-wells' } as const] : []),
+    ...(canLoadDemoData ? [{ label: 'Demo data', to: '/setup/demo-data' } as const] : []),
+  ]
   return (
     <div>
       <nav aria-label="Setup" className="mb-6 flex gap-1 border-b border-slate-200 pb-2">
