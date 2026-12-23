@@ -89,7 +89,8 @@ public record MailSchedule(MailFrequency Frequency, int Hour, MailDays Days)
         return null;
     }
 
-    public static string HourInWords(int hour) => DateTime.Today.AddHours(hour).ToString("h:mm tt", CultureInfo.InvariantCulture);
+    /// <summary>6 as "6:00 AM". No clock is read: any day will do to put an hour into words.</summary>
+    public static string HourInWords(int hour) => new DateTime(2000, 1, 1).AddHours(hour).ToString("h:mm tt", CultureInfo.InvariantCulture);
 
     /// <summary>"Weekdays at 6:00 AM", "Weekly, Monday at 6:00 AM", "Monthly, on the 1st at 6:00 AM".</summary>
     public string InWords()
