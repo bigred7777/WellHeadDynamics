@@ -354,7 +354,6 @@ public static class WellStrapDomainErrorCodes
         public const string ReportRequired = "WellStrap:ScheduledMail:ReportRequired";
         public const string TenantOnly = "WellStrap:ScheduledMail:TenantOnly";
         public const string UnknownReport = "WellStrap:ScheduledMail:UnknownReport";
-        public const string NoAddress = "WellStrap:ScheduledMail:NoAddress";
         public const string MailNotSetUp = "WellStrap:ScheduledMail:MailNotSetUp";
         public const string SwitchedOff = "WellStrap:ScheduledMail:SwitchedOff";
         public const string NotSent = "WellStrap:ScheduledMail:NotSent";

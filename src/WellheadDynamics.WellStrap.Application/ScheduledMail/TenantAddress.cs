@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
@@ -15,15 +16,28 @@ public class TenantAddress : ITransientDependency
 {
     private readonly IConfiguration _configuration;
     private readonly ICurrentTenant _tenant;
+    private readonly ITenantStore _tenants;
 
-    public TenantAddress(IConfiguration configuration, ICurrentTenant tenant)
+    public TenantAddress(IConfiguration configuration, ICurrentTenant tenant, ITenantStore tenants)
     {
+        _tenants = tenants;
         _configuration = configuration;
         _tenant = tenant;
     }
 
-    /// <summary>The current tenant's web pages, ending in a slash.</summary>
-    public virtual string Root() => Root(_configuration["App:SelfUrl"] ?? "", _configuration["App:TenantDomainFormat"], _tenant.Name);
+    /// <summary>The current tenant's name, which is what its pages and its workbooks call the organization.</summary>
+    public virtual async Task<string> TenantNameAsync()
+    {
+        if (!string.IsNullOrEmpty(_tenant.Name) || _tenant.Id == null)
+        {
+            return _tenant.Name ?? "WellStrap";
+        }
+
+        return (await _tenants.FindAsync(_tenant.Id.Value))?.Name ?? "WellStrap";
+    }
+
+    /// <summary>A tenant's web pages, ending in a slash.</summary>
+    public virtual string Root(string tenantName) => Root(_configuration["App:SelfUrl"] ?? "", _configuration["App:TenantDomainFormat"], tenantName);
 
     public static string Root(string selfUrl, string? tenantDomainFormat, string? tenantName)
     {

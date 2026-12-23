@@ -261,7 +261,6 @@
     "WellStrap:ScheduledMail:ReportRequired": "Choose the report to mail.",
     "WellStrap:ScheduledMail:TenantOnly": "Scheduled mail is a tenant's. The host side has none.",
     "WellStrap:ScheduledMail:UnknownReport": "That report is not one you can run.",
-    "WellStrap:ScheduledMail:NoAddress": "Your account has no email address to send to.",
     "WellStrap:ScheduledMail:MailNotSetUp": "This site is not set up to send mail yet.",
     "WellStrap:ScheduledMail:SwitchedOff": "Scheduled mail is switched off for this organization.",
     "WellStrap:ScheduledMail:NotSent": "The message could not be sent: {Reason}",
