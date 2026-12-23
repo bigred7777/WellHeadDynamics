@@ -78,7 +78,8 @@ removed or renamed a starter entry does not get it back.
   "(no longer offered)".
 - Depth stays a typed number.
 - A drilling job has no failure, as now.
-- Field entry (the narrower save) carries the same two picks.
+- Field entry (the narrower save) is unchanged: it has never carried
+  what failed or the cause, and still does not.
 - The Well events report and every screen that showed the typed text
   show the entry's name.
 
@@ -140,7 +141,7 @@ both reports show groups, a "(not given)", and at least one marked well.
   starter entry stays removed; an entry in use cannot be deleted.
 - Event: a pick of the wrong kind, of another tenant, or inactive-and-
   new is refused; an inactive entry already on the event is kept; a
-  drilling job has none; field entry saves both.
+  drilling job has none; field entry leaves both as they were.
 - Conversion: three spellings differing only in capitals and spaces
   become one entry; text matching a starter entry uses it; new entries
   are inactive; running twice changes nothing; over-long text is cut
