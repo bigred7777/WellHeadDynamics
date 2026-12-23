@@ -107,10 +107,13 @@ public abstract class ScheduledMailTestBase : TodayTestBase
     protected static ScheduledMailValues ReportMail(string key, ReportChoices? choices = null) =>
         new(ScheduledMailKind.Report, key, choices ?? ReportChoices.None, MailFrequency.Daily, 6, MailDays.Every, false);
 
+    private int _made;
+
     /// <summary>A mail made at noon so many days ago: everything up to that day's slot is behind it.</summary>
     protected async Task<ScheduledMailing> AddAsync(Guid user, ScheduledMailValues values, int madeDaysAgo = 1)
     {
-        using (TestClock.At(After(360 - madeDaysAgo * 1440)))
+        // A second apart, so that the order they were made in is the order they are listed in.
+        using (TestClock.At(After(360 - madeDaysAgo * 1440).AddSeconds(_made++)))
         {
             return await Mails.InsertAsync(await Manager.CreateAsync(user, values), autoSave: true);
         }
