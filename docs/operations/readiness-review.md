@@ -66,8 +66,8 @@ buttons are still to be tried by the owner.
 | 13 | No automated build. | No workflow in the repository runs the tests or builds a release on a push. |
 | 14 | A tenant can be switched off but not removed or handed its data. | Activate and deactivate exist. Deleting a tenant, exporting its data, and dropping a dedicated database are not built. |
 | 15 | No limit on sign-in attempts or request rates was found set. | The framework's defaults apply; they were not examined. |
-| 17 | Scheduled mail is sent only while the site is running. | Stage 34 sends it from inside the site every five minutes. A shared host stops an idle site, so the site must be kept awake by a request to `/health-status` every ten minutes (step 9 of the hosting guide). Whether the host offers such a task was not found out. It also assumes one running copy of the site. |
 | 16 | Nobody has used the screens on SQL Server. | The owner's browser run of the guide is still to do. |
+| 17 | Scheduled mail is sent only while the site is running. | Stage 34 sends it from inside the site every five minutes. A shared host stops an idle site, so the site must be kept awake by a request to `/health-status` every ten minutes (step 9 of the hosting guide). Whether the host offers such a task was not found out. It also assumes one running copy of the site. |
 
 ## Already in place
 

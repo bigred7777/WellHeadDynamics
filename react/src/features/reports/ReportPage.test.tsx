@@ -1,12 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { addMonths, thisMonth } from '@/features/production/month'
 import { todayIso } from '@/features/wells/format'
 import { ReportPage } from './ReportPage'
-import { answerReports, canReport, info, result } from './testData'
+import { server } from '@/test/server'
+import { answerReports, canReport, info, reportList, result } from './testData'
+
+const reportListed = (key: string) => reportList().find((x) => x.key === key)!
 
 const show = (key: string, search = '') => renderWithProviders(<ReportPage />, { ...canReport, tenant: { name: 'Caprock Ridge Energy', isAvailable: true }, route: `/reports/${key}${search}` })
 const searchOf = (view: ReturnType<typeof show>) => view.router.state.location.search as Record<string, unknown>
@@ -191,5 +194,66 @@ describe('ReportPage', () => {
     show('no-such-report')
     expect(await screen.findByText('There is no such report, or you may not run it.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'All reports' })).toHaveAttribute('href', '/reports')
+  })
+
+  it('offers to mail a report that has been run, with what it is narrowed to and without its dates', async () => {
+    answerReports()
+    const added: Record<string, unknown>[] = []
+    server.use(
+      http.post('*/api/app/my-mail', async ({ request }) => {
+        added.push((await request.json()) as Record<string, unknown>)
+        return HttpResponse.json({ id: 'mail-new', what: 'Daily production' })
+      }),
+    )
+    show('daily-production')
+
+    await screen.findByRole('heading', { name: 'Daily production' })
+    // Nothing to mail until it has been run.
+    expect(screen.queryByRole('button', { name: 'Mail me this' })).not.toBeInTheDocument()
+    await screen.findByRole('option', { name: 'North Loop' })
+    await userEvent.selectOptions(screen.getByLabelText('Route'), 'North Loop')
+    await userEvent.click(screen.getByRole('button', { name: 'Run' }))
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Mail me this' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Mail me Daily production' }))
+    expect(dialog.getByText(/The dates are not kept: each message covers its own period\./)).toBeInTheDocument()
+    expect(dialog.queryByLabelText('What')).not.toBeInTheDocument()
+    expect(dialog.queryByLabelText('Report')).not.toBeInTheDocument()
+    expect(dialog.getByText('Covers the day before it is sent.')).toBeInTheDocument()
+    await userEvent.selectOptions(dialog.getByLabelText('How often'), 'Weekly')
+    await userEvent.click(dialog.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(added).toEqual([{ kind: 1, reportKey: 'daily-production', routeId: 'route-1', frequency: 1, hour: 6, days: 1, skipEmpty: false }]))
+    const status = await screen.findByText(/Added to/)
+    expect(status).toHaveTextContent('Added to My mail: Daily production.')
+    expect(within(status).getByRole('link', { name: 'My mail' })).toHaveAttribute('href', '/my-mail')
+  })
+
+  it('carries the choice a report was run with, and covers what that choice takes', async () => {
+    answerReports(() => result({ info: reportListed('well-test-detail'), dates: 0, from: null, to: null, filtersText: "Each well's most recent test" }))
+    const added: Record<string, unknown>[] = []
+    server.use(
+      http.post('*/api/app/my-mail', async ({ request }) => {
+        added.push((await request.json()) as Record<string, unknown>)
+        return HttpResponse.json({ id: 'mail-new', what: 'Well test detail' })
+      }),
+    )
+    show('well-test-detail', '?option=latest&run=1')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Mail me this' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Mail me Well test detail' }))
+    expect(dialog.getByText('As things stand when it is sent.')).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(added).toEqual([{ kind: 1, reportKey: 'well-test-detail', option: 'latest', frequency: 0, hour: 6, days: 31, skipEmpty: false }]))
+  })
+
+  it('does not offer mail on the host side', async () => {
+    answerReports()
+    renderWithProviders(<ReportPage />, { ...canReport, route: '/reports/daily-production?run=1' })
+
+    await screen.findByRole('button', { name: 'Download Excel' })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled())
+    expect(screen.queryByRole('button', { name: 'Mail me this' })).not.toBeInTheDocument()
   })
 })

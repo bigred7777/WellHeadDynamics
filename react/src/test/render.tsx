@@ -76,7 +76,7 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
     '/', '/tenants', '/users', '/roles', '/auth/callback',
     '/wells', '/wells/new', '/wells/$wellId',
     '/wells/$wellId/schematic', '/wells/$wellId/strings', '/wells/$wellId/hole', '/wells/$wellId/perforations', '/wells/$wellId/plugs',
-    '/wells/$wellId/formations', '/wells/$wellId/fluid-levels', '/wells/$wellId/pumping-unit', '/setup/pumping-units', '/setup/time-zone', '/setup/today-limits',
+    '/wells/$wellId/formations', '/wells/$wellId/fluid-levels', '/wells/$wellId/pumping-unit', '/setup/pumping-units', '/setup/time-zone', '/setup/today-limits', '/setup/scheduled-mail', '/my-mail',
     '/wells/$wellId/tests', '/wells/$wellId/injection',
     '/setup/operators', '/setup/leases', '/setup/batteries', '/setup/batteries/$batteryId', '/setup/lists', '/setup/demo-data', '/setup/expense-items', '/setup/partners', '/setup/service-companies',
     '/gauging', '/gauging/$batteryId/$date',
