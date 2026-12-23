@@ -29,6 +29,7 @@ picture of each in the stage's `images/` folder.
 - [Stage 26: more ways to limit a user](stage-26/README.md)
 - [Stage 29: email for forgotten passwords](stage-29/README.md)
 - [Stage 32: failure pick lists and two failure reports](stage-32/README.md)
+- [Stage 33: the Today page](stage-33/README.md)
 
 The mockups for stages 1A to 2B were drawn after those stages were built,
 from the built screens, as were the stage 15 ones; the rest were drawn before building.
