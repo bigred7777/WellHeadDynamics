@@ -5,6 +5,7 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.Uow;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Timing;
@@ -28,10 +29,11 @@ public class WellImportLoader : ITransientDependency
     private readonly TenantClock _clock;
     private readonly IGuidGenerator _guids;
     private readonly ICurrentTenant _tenant;
+    private readonly IUnitOfWorkManager _work;
 
     public WellImportLoader(
         IOperatorsAppService operators, ILeasesAppService leases, IBatteriesAppService batteries, IListsAppService lists, IWellsAppService wells,
-        IRepository<WellImport, Guid> imports, TenantClock clock, IGuidGenerator guids, ICurrentTenant tenant)
+        IRepository<WellImport, Guid> imports, TenantClock clock, IGuidGenerator guids, ICurrentTenant tenant, IUnitOfWorkManager work)
     {
         _operators = operators;
         _leases = leases;
@@ -42,7 +44,26 @@ public class WellImportLoader : ITransientDependency
         _clock = clock;
         _guids = guids;
         _tenant = tenant;
+        _work = work;
     }
+
+    /// <summary>
+    /// Each of those services is written for a request of its own, and leaves what it added to be
+    /// saved when the request ends. Here many follow one another in one piece of work, and the next
+    /// must find what the last one added, so it is saved (not committed) after each.
+    /// </summary>
+    private async Task<Guid> AddedAsync(Task<Guid> adding)
+    {
+        var id = await adding;
+        if (_work.Current != null)
+        {
+            await _work.Current.SaveChangesAsync();
+        }
+
+        return id;
+    }
+
+    private static async Task<Guid> IdOf<T>(Task<T> adding, Func<T, Guid> id) => id(await adding);
 
     public virtual async Task<WellImport> LoadAsync(IReadOnlyList<ReadyWell> ready, string fileName, int alreadyHere)
     {
@@ -68,7 +89,7 @@ public class WellImportLoader : ITransientDependency
 
             if (!added.TryGetValue(name.Name, out var id))
             {
-                added[name.Name] = id = (await _lists.CreateItemAsync(new SaveListItemDto { Kind = kind, Name = name.Name, IsActive = true })).Id;
+                added[name.Name] = id = await AddedAsync(IdOf(_lists.CreateItemAsync(new SaveListItemDto { Kind = kind, Name = name.Name, IsActive = true }), x => x.Id));
             }
 
             return id;
@@ -79,13 +100,13 @@ public class WellImportLoader : ITransientDependency
             var operatorId = well.Operator.Id ?? Guid.Empty;
             if (well.Operator.Id == null && !operators.TryGetValue(well.Operator.Name, out operatorId))
             {
-                operators[well.Operator.Name] = operatorId = (await _operators.CreateAsync(new SaveOperatorDto { Name = well.Operator.Name })).Id;
+                operators[well.Operator.Name] = operatorId = await AddedAsync(IdOf(_operators.CreateAsync(new SaveOperatorDto { Name = well.Operator.Name }), x => x.Id));
             }
 
             var leaseId = well.Lease.Id ?? Guid.Empty;
             if (well.Lease.Id == null && !leases.TryGetValue((operatorId, well.Lease.Name), out leaseId))
             {
-                leases[(operatorId, well.Lease.Name)] = leaseId = (await _leases.CreateAsync(new SaveLeaseDto { OperatorId = operatorId, Name = well.Lease.Name })).Id;
+                leases[(operatorId, well.Lease.Name)] = leaseId = await AddedAsync(IdOf(_leases.CreateAsync(new SaveLeaseDto { OperatorId = operatorId, Name = well.Lease.Name }), x => x.Id));
             }
 
             Guid? batteryId = well.Battery?.Id;
@@ -94,7 +115,7 @@ public class WellImportLoader : ITransientDependency
                 // A new battery is the operator's whose row first names it.
                 if (!batteries.TryGetValue(battery.Name, out var made))
                 {
-                    batteries[battery.Name] = made = (await _batteries.CreateAsync(new SaveBatteryDto { OperatorId = operatorId, Name = battery.Name, IsActive = true })).Id;
+                    batteries[battery.Name] = made = await AddedAsync(IdOf(_batteries.CreateAsync(new SaveBatteryDto { OperatorId = operatorId, Name = battery.Name, IsActive = true }), x => x.Id));
                 }
 
                 batteryId = made;
