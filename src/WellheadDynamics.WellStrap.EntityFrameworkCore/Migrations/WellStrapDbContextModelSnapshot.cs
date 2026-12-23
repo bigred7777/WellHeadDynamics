@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223112605_AddScheduledMail";
+    public override string LastMigrationId => "20261223144952_AddWellImports";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3392,6 +3392,74 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("WsWellTests");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Importing.WellImport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("AlreadyHere")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("AtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Batteries")
+                    .HasColumnType("int");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<int>("Fields")
+                    .HasColumnType("int");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(260)
+                    .HasColumnType("nvarchar(260)");
+
+                b.Property<int>("Foremen")
+                    .HasColumnType("int");
+
+                b.Property<int>("Leases")
+                    .HasColumnType("int");
+
+                b.Property<int>("Operators")
+                    .HasColumnType("int");
+
+                b.Property<int>("Routes")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<int>("Wells")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "AtUtc");
+
+                b.ToTable("WsWellImports");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.JobCosts.EventCost", b =>
