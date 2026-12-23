@@ -1565,6 +1565,38 @@ site's log, so the link in it can be followed from there.
 Sending for real needs a mail service or a mail server; see "Mail" in
 `production-settings.md`.
 
+## 31. What failed, and which wells keep failing (stage 32)
+
+What failed on a well event and why are picked from two lists the tenant
+keeps, so the same failure is counted as one thing.
+
+1. Sign in to a tenant with the demo data. Open **Setup**, then
+   **Lists**, and choose **What failed**: thirteen entries, from Rods to
+   Other. **Failure causes** has ten, from Corrosion to Unknown. Add an
+   entry to one, then make it inactive.
+2. Open a well's **Events**, open a rig job and press **Edit**. **What
+   failed** and **Cause** are pick lists in the order Setup keeps them;
+   the entry you made inactive is not offered. Pick a cause and save.
+3. In Setup, make inactive an entry that the event you just saved uses.
+   Edit the event again: its own entry is still there, marked "(no
+   longer offered)", and saving keeps it.
+4. Try to delete an entry an event uses. It is refused.
+5. Open **Reports** and run **Failures** for the last year. It is
+   grouped by what failed, with a line for each cause: failures, wells,
+   days down and job cost. Something with no cause picked reads "(not
+   given)".
+6. Run **Failure frequency by well** for the same year. The wells that
+   fail most are first; a well whose last two failures were under ninety
+   days apart has "Failed again within 90 days" beside it. Fifty-two
+   reports in all.
+7. Sign in as someone who may see events and not job costs, and run
+   **Failures** again. The Job cost column is empty.
+
+A tenant made before this stage gets the two lists on its next upgrade.
+Anything that had been typed as what failed or the cause becomes a list
+entry then: one that matches an entry uses it, and one that matches
+none becomes an inactive entry of its own, to rename or make active.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first

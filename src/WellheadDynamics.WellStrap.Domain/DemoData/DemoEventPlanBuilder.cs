@@ -22,17 +22,21 @@ public static class DemoEventPlanBuilder
     public const string RodJobCase = "5";
     public const int RodJobDaysAgo = 150;
 
-    private static readonly (string Reason, WellEventCategory Category, string? Failed, string? Cause)[] Kinds =
+    /// <summary>
+    /// Why a well goes down, with what failed and its cause as entries of the tenant's two starter
+    /// lists (either may be left unsaid), and what the crew wrote that they found.
+    /// </summary>
+    private static readonly (string Reason, WellEventCategory Category, string? Failed, string? Cause, string Found)[] Kinds =
     {
-        ("Rod part", WellEventCategory.Subsurface, "3/4 in sucker rod, body break", "Corrosion fatigue"),
-        ("Electrical", WellEventCategory.Surface, null, null),
-        ("Tubing leak", WellEventCategory.Subsurface, "Tubing joint, split", "Rod wear"),
-        ("Flowline leak", WellEventCategory.Surface, null, null),
-        ("Pump change", WellEventCategory.Subsurface, "Insert pump", "Worn barrel"),
-        ("Polished rod or stuffing box", WellEventCategory.Surface, null, null),
-        ("Stuck pump", WellEventCategory.Subsurface, "Insert pump, stuck", "Sand or scale"),
-        ("Pumping unit repair", WellEventCategory.Surface, null, null),
-        ("Hole in casing", WellEventCategory.Subsurface, "Production casing", "External corrosion")
+        ("Rod part", WellEventCategory.Subsurface, "Rods", "Corrosion", "3/4 in sucker rod, body break"),
+        ("Electrical", WellEventCategory.Surface, "Electrical", null, "breaker tripped"),
+        ("Tubing leak", WellEventCategory.Subsurface, "Tubing", "Wear", "tubing joint, split"),
+        ("Flowline leak", WellEventCategory.Surface, "Flowline", "Corrosion", "pinhole in the flowline"),
+        ("Pump change", WellEventCategory.Subsurface, "Pump", "Wear", "insert pump, worn barrel"),
+        ("Polished rod or stuffing box", WellEventCategory.Surface, "Polished rod", "Wear", "scored polished rod"),
+        ("Stuck pump", WellEventCategory.Subsurface, "Pump", "Sand or solids", "insert pump, stuck"),
+        ("Pumping unit repair", WellEventCategory.Surface, "Pumping unit", null, "worn wrist pin bearing"),
+        ("Hole in casing", WellEventCategory.Subsurface, null, "Corrosion", "hole in the production casing")
     };
 
     private static readonly decimal[] Durations = { 3, 5.5m, 8, 20, 30, 52, 76, 120 };
@@ -108,14 +112,15 @@ public static class DemoEventPlanBuilder
 
     /// <summary>An event that is over. A subsurface one that lasted more than a day is a rig job, with a log and a failure record.</summary>
     private static DemoEvent Past(
-        string lease, DemoWell well, (string Reason, WellEventCategory Category, string? Failed, string? Cause) kind, DateTime from, decimal hours, int h)
+        string lease, DemoWell well, (string Reason, WellEventCategory Category, string? Failed, string? Cause, string Found) kind, DateTime from, decimal hours, int h)
     {
         var to = from.AddMinutes((double)(hours * 60));
         var isJob = kind.Category == WellEventCategory.Subsurface && hours >= 30;
         if (!isJob)
         {
             return new DemoEvent(
-                lease, well.WellNumber, kind.Category, kind.Reason, kind.Reason, "Complete", from, to, null, null, null, null, null, null, null, new List<DemoEventDay>());
+                lease, well.WellNumber, kind.Category, kind.Reason, kind.Reason, "Complete", from, to, null, null, null, kind.Failed, kind.Cause, null, null,
+                new List<DemoEventDay>());
         }
 
         var first = DateOnly.FromDateTime(from);
@@ -123,7 +128,7 @@ public static class DemoEventPlanBuilder
         var days = new List<DemoEventDay> { new(first, 6, $"Found well down. {kind.Reason} suspected. Called for a rig.") };
         if (last.DayNumber - first.DayNumber >= 2)
         {
-            days.Add(new DemoEventDay(first.AddDays(1), 9.5m, $"Rigged up. Pulled rods and pump. Found: {kind.Failed!.ToLowerInvariant()}."));
+            days.Add(new DemoEventDay(first.AddDays(1), 9.5m, $"Rigged up. Pulled rods and pump. Found: {kind.Found}."));
         }
 
         days.Add(new DemoEventDay(last, 4, "Ran back in, spaced out and hung on. Loaded and tested tubing. Rigged down; well pumping."));
