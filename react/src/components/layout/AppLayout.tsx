@@ -52,6 +52,12 @@ export function AppLayout() {
             {config?.currentUser.userName && (
               <span className="text-sm text-slate-600">{config.currentUser.userName}</span>
             )}
+            {/* What a person has mailed to them is their own, so it sits by their name. The host side has none. */}
+            {config?.currentTenant.isAvailable === true && (
+              <Link to="/my-mail" className="text-sm font-medium text-brand-700 underline" activeProps={{ className: 'no-underline text-slate-900' }}>
+                My mail
+              </Link>
+            )}
             <Button variant="outline" size="sm" onClick={signOut}>
               Sign out
             </Button>

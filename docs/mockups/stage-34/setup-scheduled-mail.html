@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Scheduled mail, under Setup</title><link rel="stylesheet" href="../mockup.css">
+<style>.card h2{margin:0 0 4px;font-size:17px}.what{color:#64748b;font-size:13px;margin:0 0 12px}.ok{color:#166534}.bad{color:#991b1b}.off{color:#94a3b8}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:18px;flex-wrap:wrap}.tabs a{padding:6px 10px;border-radius:6px;color:#475569;text-decoration:none;font-size:14px}.tabs a.on{background:#e2e8f0;color:#0f172a;font-weight:600}
+.info{background:#f1f5f9;border:1px solid #e2e8f0;color:#334155;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days span{border:1px solid #cbd5e1;border-radius:6px;padding:4px 9px;font-size:13px}.days span.on{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a;font-weight:600}
+.mail{max-width:640px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}.mail .hdr{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:12px 16px;font-size:13px;color:#475569;line-height:1.7}.mail .hdr b{color:#0f172a;font-weight:600}
+.mail .body{padding:24px 28px;font-size:14px;line-height:1.5;color:#0f172a}.mail h3{margin:18px 0 2px;font-size:15px}.mail h3 .n{font-size:20px;margin-right:8px}.mail .w{color:#64748b;font-size:13px;margin:0 0 6px}
+.mail table{width:100%;border-collapse:collapse;font-size:13px}.mail td,.mail th{padding:5px 8px 5px 0;border-bottom:1px solid #f1f5f9;text-align:left}.mail td.r,.mail th.r{text-align:right}.mail th{color:#64748b;font-weight:600;border-bottom:1px solid #cbd5e1}
+.mail .cta{display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;padding:9px 18px;border-radius:6px;margin:14px 0 4px}.mail .ft{border-top:1px solid #e2e8f0;padding:12px 28px;color:#64748b;font-size:12px}
+.over{background:#fee2e2;color:#991b1b;border-radius:999px;padding:0 7px;font-size:11px;font-weight:600;margin-right:6px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style></head>
+<body><div class="note">Mockup for stage 34, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span><nav><a  href="#">Today</a> <a  href="#">Wells</a> <a  href="#">Gauging</a> <a  href="#">Production</a> <a  href="#">Reports</a> <a class=on href="#">Setup</a> </nav><span class="who">Caprock Ridge Energy · admin@caprock.example · <a href="#">My mail</a> · Sign out</span></header>
+<main>
+
+  <div class="bar"><h1>Setup</h1></div>
+  <div class="tabs"><a href="#">Operators</a><a href="#">Leases</a><a href="#">Batteries</a><a href="#">Lists</a><a href="#">Pumping units</a><a href="#">Time zone</a><a href="#">Today's limits</a><a class="on" href="#">Scheduled mail</a></div>
+  <div class="card"><h2>Scheduled mail</h2><p class="what">Whether WellStrap sends the mail people here have scheduled.</p>
+  <label style="font-weight:600"><input type="checkbox" checked> Send scheduled mail</label>
+  <p class="what" style="margin:6px 0 0">Turned off, nothing is sent and what people scheduled is kept. Forgotten-password messages are not affected.</p></div>
+  <div class="card"><h2>Everyone's</h2><p class="what">4 scheduled by 3 people.</p>
+  <table><thead><tr><th>Who</th><th>What</th><th>When</th><th>Last</th><th></th></tr></thead><tbody><tr class=""><td>R. Castillo</td><td>Today</td><td>Weekdays at 6:00 AM</td><td>Dec 23 · Sent</td><td><a href="#">Stop</a></td></tr><tr class=""><td>R. Castillo</td><td>Failures</td><td>Weekly, Monday at 6:00 AM</td><td>Dec 21 · Sent</td><td><a href="#">Stop</a></td></tr><tr class=""><td>D. Ortiz</td><td>Today</td><td>Every day at 5:00 AM</td><td>Dec 23 · Sent</td><td><a href="#">Stop</a></td></tr><tr class="off"><td>M. Tanaka <span class="muted">(no longer active)</span></td><td>Daily production</td><td>Daily at 6:00 AM</td><td>Dec 2 · Not sent: the user is not active</td><td><a href="#">Stop</a></td></tr></tbody></table></div>
+  <p class="caption">For whoever holds Setup: the tenant's switch, and a list of what everyone has scheduled, with a way to stop any of it. What a message says is not shown here; it is each person's own view of their wells.</p>
+  <p class="caption">Mail for someone who is no longer active, or no longer has an address, is not sent and says why.</p>
+
+</main></body></html>

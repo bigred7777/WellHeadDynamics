@@ -1,3 +1,4 @@
+using Volo.Abp.BackgroundWorkers;
 using System.Threading.Tasks;
 ﻿using System;
 using System.Collections.Generic;
@@ -340,6 +341,12 @@ public class WellStrapHttpApiHostModule : AbpModule
     {
         await base.OnPostApplicationInitializationAsync(context);
         await SignInAddressAtStartup.RunAsync(context.ServiceProvider);
+
+        // Scheduled mail is sent from inside the site, while it runs. See docs/operations/deploying-to-shared-hosting.md.
+        if (ScheduledMail.ScheduledMailWorker.IsOn(context.GetConfiguration()))
+        {
+            await context.AddBackgroundWorkerAsync<ScheduledMail.ScheduledMailWorker>();
+        }
     }
 
     public override void OnApplicationInitialization(ApplicationInitializationContext context)

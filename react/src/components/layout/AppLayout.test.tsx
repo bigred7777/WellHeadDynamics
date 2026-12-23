@@ -120,4 +120,16 @@ describe('AppLayout', () => {
     expect(await screen.findByRole('link', { name: 'Tenants' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Today' })).not.toBeInTheDocument()
   })
+
+  it('offers My mail beside the name to a tenant\'s people, and not on the host side', async () => {
+    const tenant = renderWithProviders(<AppLayout />, { tenant: { name: 'Caprock', isAvailable: true }, grantedPolicies: {} })
+    expect(await screen.findByRole('link', { name: 'My mail' })).toHaveAttribute('href', '/my-mail')
+    // It is the person's own, not a place in the product: not among the main links.
+    expect(within(screen.getByRole('navigation', { name: 'Main' })).queryByRole('link', { name: 'My mail' })).not.toBeInTheDocument()
+    tenant.unmount()
+
+    renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Tenants': true } })
+    await screen.findByRole('link', { name: 'Tenants' })
+    expect(screen.queryByRole('link', { name: 'My mail' })).not.toBeInTheDocument()
+  })
 })

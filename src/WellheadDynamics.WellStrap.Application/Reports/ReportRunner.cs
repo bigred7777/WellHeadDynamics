@@ -87,6 +87,12 @@ public class ReportRunner : ITransientDependency
         return allowed;
     }
 
+    /// <summary>What a filter's value is called when the thing it names is gone.</summary>
+    public const string NotFound = ": not found";
+
+    /// <summary>The report of that key, whether or not the caller may run it; null when there is none.</summary>
+    public Report? Find(string key) => _reports.FirstOrDefault(x => x.Key == key);
+
     /// <summary>Runs the report and shows at most <paramref name="cap"/> rows of it. Totals are of every row.</summary>
     public async Task<ReportResultDto> RunAsync(RunReportDto input, int cap)
     {
@@ -196,7 +202,7 @@ public class ReportRunner : ITransientDependency
         {
             if (id != null)
             {
-                parts.Add($"{label}: {(known ? _world.Name(id) : null) ?? "not found"}");
+                parts.Add((known ? _world.Name(id) : null) is { } name ? $"{label}: {name}" : $"{label}{NotFound}");
             }
         }
 

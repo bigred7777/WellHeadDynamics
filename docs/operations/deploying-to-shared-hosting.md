@@ -184,6 +184,33 @@ without an administrator. Do it before people other than you sign in.
    a test message**. Go on when it says the message was taken and it has
    arrived.
 
+**Mail people schedule for themselves.** With mail set up, each person
+in a tenant can have the Today page or a report mailed to them at an
+hour they choose (**My mail**, from their name at the top right). The
+site sends these itself, looking every five minutes at what has come
+due. It can only do that **while it is running**, and a shared host
+stops a site nobody has asked anything of for a while (twenty minutes is
+usual). A site left to sleep overnight sends the six o'clock mail when
+the first person opens it, marked "Sent late", or records it as missed
+if that is more than twelve hours on.
+
+To keep it awake, have something ask the site for
+`https://app.example.com/health-status` every ten minutes, day and
+night:
+
+- the host's own scheduled task, if its control panel has one that can
+  request a web address (look for "Scheduled Tasks" or "Cron Jobs"); or
+- any outside service that checks a web address on a timer. A monitoring
+  service does this and tells you when the site is down as well.
+
+The address answers without signing in and changes nothing. Do not point
+the task at a tenant's address or at a page that needs sign-in.
+
+Run **one copy** of the site. Two copies against one database would
+each send what is due. Mail scheduled by people is not sent while
+`Email:Provider` is missing, or while a tenant has it switched off under
+**Setup**, **Scheduled mail**; what passes meanwhile is not sent later.
+
 ## 10. A tenant
 
 A tenant is reached at its own address under the site's:
@@ -258,7 +285,10 @@ never trimmed.
 | **Email** page: `Not sent`, answered `403 The from address does not match a verified Sender Identity` or `550 …` | It will not send from `Email:FromAddress` | Verify that address or its domain with the mail service, or use the mailbox's own address |
 | **Email** page: `Not sent`, could not reach it | The host does not let the site make that connection, or the name or port is wrong | Check the name and port. For a mail server try the other usual port (587, 465, 2525), or use the mail service, which needs only https |
 | `A forgotten-password message for … was not sent` in the log | A user asked for a link and it could not be sent; they were not told | The line says what was answered. Fix it as for the **Email** page's test |
-| The site answers, but very slowly, once | It had been idle and the host had stopped it | Nothing. Shared hosts stop idle sites; the first request starts it again |
+| The site answers, but very slowly, once | It had been idle and the host had stopped it | Nothing, unless people have mail scheduled: then keep it awake as step 9 says |
+| **My mail** shows "Sent late" or "Missed" most mornings | The site was stopped when the mail was due | Keep it awake: step 9 |
+| **My mail** shows "Not sent" with what the mail service did | The same causes as the **Email** page's test | Send a test from the **Email** page and fix what it reports. The site tries each message once more an hour later |
+| `Scheduled mail for … could not be run.` in the log, every five minutes | That tenant's database could not be read | For a tenant with its own database, check its connection string on the **Tenants** page; the other tenants' mail still goes |
 
 ## Where things usually are in a control panel
 

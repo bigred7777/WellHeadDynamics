@@ -13,6 +13,7 @@ import { count } from './format'
 import { StringPicker, WellPicker } from './ReportPickers'
 import { PrePullSheet } from './PrePullSheet'
 import { ReportTable } from './ReportTable'
+import { ScheduleDialog, type ReportToMail } from '@/features/my-mail/ScheduleDialog'
 import { parseReportSearch, type ReportSearch } from './search'
 
 const filterFields: { name: FilterName; label: string; key: keyof ReportSearch & `${FilterName}Id`; from: keyof ReportChoices }[] = [
@@ -78,6 +79,12 @@ function inputOf(info: ReportInfo, values: ReportSearch): ReportInput {
   return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined && value !== '')) as unknown as ReportInput
 }
 
+/** What "Mail me this" schedules: the report as it was last run, less its dates, which each message works out for itself. */
+function toMail(info: ReportInfo, input: ReportInput): ReportToMail {
+  const { key, from: _from, to: _to, ...narrowedTo } = input
+  return { title: info.title, dates: datesOf(info, input.option), choices: { reportKey: key, ...narrowedTo } }
+}
+
 /** One report: its choices, and, once it is run, its rows. What it was last run with lives in the address. */
 export function ReportPage() {
   const { key } = useParams({ strict: false }) as { key: string }
@@ -110,7 +117,9 @@ export function ReportPage() {
 function OpenReport({ info }: { info: ReportInfo }) {
   const navigate = useNavigate()
   const search = parseReportSearch(useSearch({ strict: false }) as Record<string, unknown>)
-  const tenant = useAppConfig().data?.currentTenant.name
+  const currentTenant = useAppConfig().data?.currentTenant
+  const tenant = currentTenant?.name
+  const onTenant = currentTenant?.isAvailable === true
   const choices = useReportChoices().data
 
   const firstOption = info.options[0]?.value
@@ -127,6 +136,8 @@ function OpenReport({ info }: { info: ReportInfo }) {
   // A report about one well, or one of its records, has nothing to run until that is chosen.
   const ready = (!info.needsWell || Boolean(draft.wellId)) && (!info.needsRecord || Boolean(draft.recordId))
 
+  const [mailing, setMailing] = useState(false)
+  const [mailed, setMailed] = useState<string | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState<unknown>(null)
 
@@ -197,6 +208,12 @@ function OpenReport({ info }: { info: ReportInfo }) {
           <Button variant="outline" disabled={!result || downloading} onClick={() => void download()}>
             {downloading ? 'Preparing the workbook…' : 'Download Excel'}
           </Button>
+          {/* A tenant's people can have it sent to them on a schedule, as it is narrowed now. */}
+          {onTenant && result && input && (
+            <Button variant="outline" onClick={() => setMailing(true)}>
+              Mail me this
+            </Button>
+          )}
         </div>
       </div>
 
@@ -266,6 +283,16 @@ function OpenReport({ info }: { info: ReportInfo }) {
       </form>
 
       {downloadError !== null && <ErrorMessage error={downloadError} />}
+      {mailed && (
+        <p role="status" className="text-sm text-emerald-800 print:hidden">
+          Added to{' '}
+          <Link to="/my-mail" className="underline">
+            My mail
+          </Link>
+          : {mailed}.
+        </p>
+      )}
+      {mailing && input && <ScheduleDialog report={toMail(info, input)} onClose={() => setMailing(false)} onSaved={(saved) => setMailed(saved.what)} />}
       {!ran && <p className="text-sm text-slate-600 print:hidden">Choose what you want and then Run.</p>}
       {ran && run.isPending && <p role="status" className="text-sm text-slate-500">Running the report…</p>}
       {ran && run.error && <ErrorMessage error={run.error} />}

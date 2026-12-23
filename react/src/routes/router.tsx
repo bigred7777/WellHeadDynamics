@@ -24,6 +24,8 @@ import { DispositionCodesPage } from '@/features/setup/DispositionCodesPage'
 import { PumpingUnitsSettingsPage } from '@/features/setup/PumpingUnitsSettingsPage'
 import { TimeZonePage } from '@/features/setup/TimeZonePage'
 import { TodayLimitsPage } from '@/features/setup/TodayLimitsPage'
+import { ScheduledMailPage } from '@/features/setup/ScheduledMailPage'
+import { MyMailPage } from '@/features/my-mail/MyMailPage'
 import { PumpingUnitTab } from '@/features/wells/pumping-unit/PumpingUnitTab'
 import { DrillingOperationsPage } from '@/features/setup/DrillingOperationsPage'
 import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
@@ -195,6 +197,7 @@ const eventsRoute = createRoute({
   validateSearch: (raw: Record<string, unknown>) => toEventsSearch(parseEventsSearch(raw)),
 })
 const reportsRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/reports', component: ReportsPage })
+const myMailRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/my-mail', component: MyMailPage })
 const regulatoryMonthRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/reports/regulatory',
@@ -242,7 +245,8 @@ const dispositionCodesRoute = createRoute({ getParentRoute: () => setupRoute, pa
 const pumpingUnitsSettingsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/pumping-units', component: PumpingUnitsSettingsPage })
 const timeZoneRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/time-zone', component: TimeZonePage })
 const todayLimitsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/today-limits', component: TodayLimitsPage })
-const setupRoutes = [drillingOperationsRoute, dispositionCodesRoute, pumpingUnitsSettingsRoute, timeZoneRoute, todayLimitsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
+const scheduledMailRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/scheduled-mail', component: ScheduledMailPage })
+const setupRoutes = [scheduledMailRoute, drillingOperationsRoute, dispositionCodesRoute, pumpingUnitsSettingsRoute, timeZoneRoute, todayLimitsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,
@@ -261,6 +265,7 @@ const routeTree = rootRoute.addChildren([
     batteryMonthRoute,
     eventsRoute,
     reportsRoute,
+    myMailRoute,
     regulatoryMonthRoute,
     reportRoute,
     injectionSheetRoute,

@@ -158,10 +158,12 @@ that is not given in full is taken from the site's folder.
 
 ## Mail
 
-The site sends one kind of message: the link for a forgotten password.
-Mail is not needed to run. With none of these settings the site sends
-nothing, hides the "Forgot password?" link, and says so on the host
-side's **Email** page.
+The site sends two kinds of message: the link for a forgotten password,
+and what people in a tenant have scheduled for themselves under **My
+mail** (the Today page, or a report). Mail is not needed to run. With
+none of these settings the site sends nothing, hides the "Forgot
+password?" link, tells people on **My mail** that nothing can be sent,
+and says so on the host side's **Email** page.
 
 | Setting | What it is |
 |---|---|
@@ -187,6 +189,13 @@ In a settings file:
 
 As environment variables the same names are written with two
 underscores: `Email__SendGrid__ApiKey`.
+
+| `ScheduledMail:Worker` | `false` stops the site looking for scheduled mail that is due. Leave it out everywhere but on a second copy of the site against the same database, where it must be `false`. |
+| `ScheduledMail:EverySeconds` | How often it looks. 300 when not given; kept between 15 and 600. |
+
+**Scheduled mail is sent only while the site runs.** A host that stops
+idle sites must be kept from stopping this one: see step 9 of
+`deploying-to-shared-hosting.md`.
 
 **A way half given stops the site.** When `Email:Provider` is given, the
 site refuses to start outside development if the provider is not one of

@@ -343,4 +343,20 @@ public static class WellStrapDomainErrorCodes
         public const string LimitOutOfRange = "WellStrap:Today:LimitOutOfRange";
         public const string TenantOnly = "WellStrap:Today:TenantOnly";
     }
+
+    public static class ScheduledMail
+    {
+        public const string TooMany = "WellStrap:ScheduledMail:TooMany";
+        public const string Duplicate = "WellStrap:ScheduledMail:Duplicate";
+        public const string HourOutOfRange = "WellStrap:ScheduledMail:HourOutOfRange";
+        public const string NoDay = "WellStrap:ScheduledMail:NoDay";
+        public const string OneDay = "WellStrap:ScheduledMail:OneDay";
+        public const string ReportRequired = "WellStrap:ScheduledMail:ReportRequired";
+        public const string TenantOnly = "WellStrap:ScheduledMail:TenantOnly";
+        public const string UnknownReport = "WellStrap:ScheduledMail:UnknownReport";
+        public const string WellRequired = "WellStrap:ScheduledMail:WellRequired";
+        public const string MailNotSetUp = "WellStrap:ScheduledMail:MailNotSetUp";
+        public const string SwitchedOff = "WellStrap:ScheduledMail:SwitchedOff";
+        public const string NotSent = "WellStrap:ScheduledMail:NotSent";
+    }
 }

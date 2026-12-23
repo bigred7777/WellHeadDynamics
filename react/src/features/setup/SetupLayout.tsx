@@ -14,6 +14,7 @@ const pages = [
   { label: 'Pumping units', to: '/setup/pumping-units' },
   { label: 'Time zone', to: '/setup/time-zone' },
   { label: "Today's limits", to: '/setup/today-limits' },
+  { label: 'Scheduled mail', to: '/setup/scheduled-mail' },
 ] as const
 
 /** The frame around the setup screens: one row of links to move between them. */
