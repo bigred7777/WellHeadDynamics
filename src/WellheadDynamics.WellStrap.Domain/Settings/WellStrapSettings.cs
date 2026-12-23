@@ -14,6 +14,9 @@ public static class WellStrapSettings
     public const string TodayDaysBetweenTests = Prefix + ".Today.DaysBetweenTests";
     public const string TodayPercentUnderTarget = Prefix + ".Today.PercentUnderTarget";
 
+    /// <summary>"false" when a tenant has switched scheduled mail off; anything else, or nothing, is on.</summary>
+    public const string ScheduledMailEnabled = Prefix + ".ScheduledMail.Enabled";
+
     /// <summary>"true" once a tenant has been given its starting expense items, so they are offered only once.</summary>
     public const string ExpenseItemsOffered = Prefix + ".ExpenseItemsOffered";
 

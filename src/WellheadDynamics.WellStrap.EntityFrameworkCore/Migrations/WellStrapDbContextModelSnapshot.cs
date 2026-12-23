@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223001034_AddFailurePicksToWellEvents";
+    public override string LastMigrationId => "20261223112605_AddScheduledMail";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -5051,6 +5051,173 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[TenantId] IS NOT NULL");
 
                 b.ToTable("WsDispositionCodes");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.ScheduledMail.MailSend", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("AtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<int>("Outcome")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("ScheduledMailId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("Slot")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("What")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ScheduledMailId", "AtUtc");
+
+                b.HasIndex("TenantId", "AtUtc");
+
+                b.ToTable("WsMailSends");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailing", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("BatteryId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<int>("Days")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("DealtWithThrough")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("DeleterId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("DeleterId");
+
+                b.Property<DateTime?>("DeletionTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("DeletionTime");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<Guid?>("ForemanId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Frequency")
+                    .HasColumnType("int");
+
+                b.Property<int>("Hour")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsDeleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(false)
+                    .HasColumnName("IsDeleted");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid?>("LeaseId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("OperatorId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Option")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<Guid?>("RecordId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ReportKey")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateTime?>("RetryNotBefore")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("RetryOf")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("RouteId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("SkipEmpty")
+                    .HasColumnType("bit");
+
+                b.Property<Guid?>("SuperintendentId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "UserId");
+
+                b.ToTable("WsScheduledMails");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Tenants.TenantProfile", b =>

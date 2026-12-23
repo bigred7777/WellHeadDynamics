@@ -90,6 +90,8 @@ public class WellStrapDbContext :
     public DbSet<WellheadDynamics.WellStrap.Drilling.BitRun> BitRuns { get; set; }
     public DbSet<WellEvent> WellEvents { get; set; }
     public DbSet<WellEventDay> WellEventDays { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailing> ScheduledMails { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.ScheduledMail.MailSend> MailSends { get; set; }
 
     // Gauging
     public DbSet<Tank> Tanks { get; set; }
@@ -713,6 +715,25 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.ProposedDepth).HasPrecision(7, 1);
             b.HasIndex(x => x.WellEventId).IsUnique();
             b.HasIndex(x => x.WellboreId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailing>(b =>
+        {
+            b.ToTable("WsScheduledMails", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.ReportKey).HasMaxLength(WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailConsts.MaxReportKeyLength);
+            b.Property(x => x.Option).HasMaxLength(WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailConsts.MaxOptionLength);
+            b.HasIndex(x => new { x.TenantId, x.UserId });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.ScheduledMail.MailSend>(b =>
+        {
+            b.ToTable("WsMailSends", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.What).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailConsts.MaxWhatLength);
+            b.Property(x => x.Note).HasMaxLength(WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailConsts.MaxNoteLength);
+            b.HasIndex(x => new { x.ScheduledMailId, x.AtUtc });
+            b.HasIndex(x => new { x.TenantId, x.AtUtc });
         });
 
         builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingDay>(b =>
