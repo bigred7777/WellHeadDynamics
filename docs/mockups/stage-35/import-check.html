@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Checking the file</title><link rel="stylesheet" href="../mockup.css">
+<style>.card h2{margin:0 0 4px;font-size:17px}.what{color:#64748b;font-size:13px;margin:0 0 12px}.ok{color:#166534}.bad{color:#991b1b}.warn{color:#92400e}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:18px;flex-wrap:wrap}.tabs a{padding:6px 10px;border-radius:6px;color:#475569;text-decoration:none;font-size:14px}.tabs a.on{background:#e2e8f0;color:#0f172a;font-weight:600}
+.info{background:#f1f5f9;border:1px solid #e2e8f0;color:#334155;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.stop{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.go{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.steps{display:flex;gap:10px;margin:0 0 16px;font-size:13px;color:#64748b}.steps span{padding:4px 12px;border-radius:999px;border:1px solid #e2e8f0;background:#fff}.steps span.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+.drop{border:2px dashed #cbd5e1;border-radius:10px;padding:26px;text-align:center;color:#475569;font-size:14px;background:#f8fafc}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.counts div{border:1px solid #e2e8f0;border-radius:8px;padding:8px 14px;background:#fff}.counts b{display:block;font-size:20px}.counts span{font-size:12px;color:#64748b}
+.pill{border-radius:999px;padding:0 8px;font-size:11px;font-weight:600}.pill.bad{background:#fee2e2}.pill.ok{background:#dcfce7}.pill.skip{background:#e2e8f0;color:#475569}
+.xl{width:auto;border-collapse:collapse;font-size:12px;font-family:Calibri,Arial,sans-serif;background:#fff}.xl td,.xl th{border:1px solid #d4d4d8;padding:3px 8px;white-space:nowrap}.xl th{background:#f4f4f5;color:#52525b;font-weight:400;text-align:center}.xl tr.h td{font-weight:700;background:#e0e7ff}.xl tr.ex td{color:#71717a;font-style:italic}
+.sheets{display:flex;gap:2px;margin-top:0;font-size:12px}.sheets span{border:1px solid #d4d4d8;border-top:0;padding:3px 12px;background:#f4f4f5;color:#52525b}.sheets span.on{background:#fff;color:#166534;font-weight:700;border-bottom:2px solid #166534}</style></head>
+<body><div class="note">Mockup for stage 35, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span><nav><a  href="#">Today</a> <a  href="#">Wells</a> <a  href="#">Gauging</a> <a  href="#">Production</a> <a  href="#">Reports</a> <a class=on href="#">Setup</a> </nav><span class="who">Caprock Ridge Energy · admin@caprock.example · <a href="#">My mail</a> · Sign out</span></header>
+<main>
+
+  <div class="bar"><h1>Setup</h1></div><div class="tabs"><a href="#">Operators</a><a href="#">Leases</a><a href="#">Batteries</a><a href="#">Lists</a><a href="#">Pumping units</a><a href="#">Time zone</a><a href="#">Today's limits</a><a href="#">Scheduled mail</a><a class="on" href="#">Import wells</a></div>
+  <div class="card"><h2>Import wells</h2><p class="what">caprock-wells.xlsx · sheet "Wells" · 244 rows</p>
+  <div class="steps"><span class="">1. Choose the file</span><span class="on">2. Check</span><span class="">3. Load</span></div>
+  <div class="stop"><b>4 rows are wrong, so nothing can be loaded yet.</b> Correct them in the file and choose it again. Nothing has been added.</div>
+  <div class="counts"><div><b>238</b><span>wells ready</span></div><div><b class="bad">4</b><span>rows wrong</span></div><div><b>2</b><span>already here</span></div></div>
+  <table><thead><tr><th>Row</th><th>Well</th><th></th><th>What is wrong</th></tr></thead><tbody><tr><td>4</td><td>Mesa Verde Unit # 7</td><td><span class="pill bad bad">Wrong</span></td><td>Status "Producing oil" is not one of the statuses set up here. See the Lists sheet of the template.</td></tr><tr><td>9</td><td>Juniper Flat # 3</td><td><span class="pill bad bad">Wrong</span></td><td>Working interest 125 must be from 0 to 100.</td></tr><tr><td>12</td><td></td><td><span class="pill bad bad">Wrong</span></td><td>Well number is missing.</td></tr><tr><td>31</td><td>Cottonwood Draw # 12</td><td><span class="pill bad bad">Wrong</span></td><td>The same well is on row 18.</td></tr><tr><td>57</td><td>Mesa Verde Unit # 5</td><td><span class="pill skip">Already here</span></td><td>Same API number as a well already here. It will be left as it is.</td></tr></tbody></table>
+  <p class="what" style="margin:8px 0 0">Showing the rows that need a look. <a href="#">Show all 244 rows</a> · Column "Pumper" is not one this import reads and is ignored.</p></div>
+  <div class="card"><h2>What would be added with the wells</h2><p class="what">Names in the file that are not here yet. Look for misspellings: each becomes a new one.</p>
+  <table><tbody><tr><td>Operators</td><td>Caprock Ridge Energy, Juniper Partners, <b>Juniper Partner</b></td></tr><tr><td>Leases</td><td>Mesa Verde Unit, Cottonwood Draw, Juniper Flat and 9 more · <a href="#">show all</a></td></tr><tr><td>Batteries</td><td>Mesa Verde Central, Cottonwood North and 7 more · <a href="#">show all</a></td></tr><tr><td>Fields</td><td>Mesa Verde, Cottonwood</td></tr><tr><td>Routes</td><td>North Loop, South Loop, River, Flats</td></tr><tr><td>Foremen</td><td>D. Ortiz, M. Tanaka</td></tr></tbody></table>
+  <p class="what warn" style="margin:8px 0 0">"Juniper Partner" is one letter from "Juniper Partners". If they are the same operator, correct the file.</p></div>
+  <div style="display:flex;gap:8px"><button class="btn">Choose another file</button><button class="btn primary" disabled style="opacity:.5">Load 238 wells</button></div>
+  <p class="caption">The check reads every row and writes nothing. A row is good, wrong, or already here. While any row is wrong, Load is not offered. Names that would be added are listed so that a typing slip shows before it becomes a second lease.</p>
+  <p class="sec" style="margin-top:24px">When every row is good</p>
+  <div class="card"><div class="steps"><span class="">1. Choose the file</span><span class="on">2. Check</span><span class="">3. Load</span></div><div class="go"><b>Ready to load.</b> 240 wells, with 2 operators, 12 leases, 9 batteries, 2 fields, 4 routes and 2 foremen that are not here yet. 2 wells are already here and will be left as they are.</div>
+  <div style="display:flex;gap:8px"><button class="btn">Choose another file</button><button class="btn primary">Load 240 wells</button></div></div>
+  <p class="caption">Load adds everything or nothing. If anything changed in between (someone added one of the wells meanwhile), it stops, says so, and the file is checked again.</p>
+  <p class="sec" style="margin-top:24px">After loading</p>
+  <div class="card"><div class="steps"><span class="">1. Choose the file</span><span class="">2. Check</span><span class="on">3. Load</span></div><div class="go"><b>240 wells added.</b> Also 2 operators, 12 leases, 9 batteries, 2 fields, 4 routes and 2 foremen. <a href="#">Open Wells</a></div>
+  <p class="what" style="margin:0">There is no undo. A well that should not be here is deleted from its own page.</p></div>
+
+</main></body></html>
