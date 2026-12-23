@@ -5,12 +5,19 @@ import { useSession } from '@/lib/auth/session'
 import { navItems } from './navItems'
 
 /** The frame around every signed-in page: product name, tenant, navigation and the signed-in user. */
+const todayPermissions = ['WellStrap.Wells', 'WellStrap.Gauging', 'WellStrap.Production']
+
 export function AppLayout() {
   const { data: config } = useAppConfig()
   const { signOut } = useSession()
 
   const granted = config?.auth.grantedPolicies ?? {}
-  const visibleItems = navItems.filter((item) => granted[item.permission] === true)
+  // Today is a tenant's page, for anyone who has a card on it. It comes first.
+  const hasToday = config?.currentTenant.isAvailable === true && todayPermissions.some((x) => granted[x] === true)
+  const visibleItems = [
+    ...(hasToday ? [{ label: 'Today', to: '/' } as const] : []),
+    ...navItems.filter((item) => granted[item.permission] === true),
+  ]
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -33,6 +40,8 @@ export function AppLayout() {
                 to={item.to}
                 className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 activeProps={{ className: 'bg-slate-100 text-slate-900' }}
+                // Every address is under "/", so Today is lit only on its own page.
+                activeOptions={{ exact: item.to === '/' }}
               >
                 {item.label}
               </Link>

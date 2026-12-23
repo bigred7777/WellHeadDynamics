@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
@@ -99,5 +99,25 @@ describe('AppLayout', () => {
     const names = screen.getAllByRole('link').map((x) => x.textContent)
     expect(names.indexOf('Events')).toBe(names.indexOf('Production') + 1)
     expect(names.indexOf('Reports')).toBe(names.indexOf('Events') + 1)
+  })
+
+  it('puts Today first for a tenant\'s people who have a card on it, and not on the host side', async () => {
+    const first = renderWithProviders(<AppLayout />, {
+      tenant: { name: 'Caprock Ridge Energy', isAvailable: true },
+      grantedPolicies: { 'WellStrap.Gauging': true, 'WellStrap.Reports': true },
+    })
+    expect(await screen.findByRole('link', { name: 'Today' })).toHaveAttribute('href', '/')
+    expect(within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link').map((x) => x.textContent)).toEqual(['Today', 'Gauging', 'Reports'])
+    first.unmount()
+
+    // In a tenant, but with nothing Today counts.
+    const second = renderWithProviders(<AppLayout />, { tenant: { name: 'Caprock Ridge Energy', isAvailable: true }, grantedPolicies: { 'AbpIdentity.Users': true } })
+    expect(await screen.findByRole('link', { name: 'Users' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Today' })).not.toBeInTheDocument()
+    second.unmount()
+
+    renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Tenants': true, 'WellStrap.Wells': true } })
+    expect(await screen.findByRole('link', { name: 'Tenants' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Today' })).not.toBeInTheDocument()
   })
 })
