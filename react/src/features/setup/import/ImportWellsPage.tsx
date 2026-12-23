@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { downloadTemplate, useCheckWells, useLoadWells, useWellImport, verdicts, type ImportRow, type Verdict, type WellImportCheck, type WellImportRecord } from './api'
 
-/** The most rows listed at once; a file may have two thousand. */
+/** The most rows listed at once; a file may have hundreds. */
 const listed = 50
 
 const cell = 'px-3 py-2 align-top'
@@ -243,6 +243,8 @@ export function ImportWellsPage() {
       </p>
       <ErrorMessage error={page.error} />
 
+      {/* Refused the page itself (an account limited to part of the organization, say), there is nothing here to use. */}
+      {!page.isError && (
       <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
         <Steps at={step} />
         {step === 0 && (
@@ -275,7 +277,7 @@ export function ImportWellsPage() {
                 onChange={chosen}
               />
               <span className="mt-2 block text-xs text-slate-500">
-                .xlsx · up to {number(page.data?.maxRows ?? 2000)} wells · up to {megabytes} MB
+                .xlsx · up to {number(page.data?.maxRows ?? 500)} wells · up to {megabytes} MB
               </span>
             </div>
             <p className="mt-3 text-sm text-slate-600">Choosing a file checks it. Nothing is added until you press Load.</p>
@@ -353,6 +355,7 @@ export function ImportWellsPage() {
           </>
         )}
       </div>
+      )}
 
       {page.data && <Loaded loaded={page.data.loaded} />}
     </div>

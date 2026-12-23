@@ -14,7 +14,7 @@ namespace WellheadDynamics.WellStrap.Tenancy.Importing;
 /// <summary>A workbook read as rows of text by heading.</summary>
 public class SheetReaderTests
 {
-    private static Sheet Read(Stream file, int max = 2000) => SheetReader.Read(file, "Wells", max);
+    private static Sheet Read(Stream file, int max = WellImportConsts.MaxRows) => SheetReader.Read(file, "Wells", max);
     private static string Code(Action action) => Should.Throw<BusinessException>(action).Code!;
 
     [Theory]

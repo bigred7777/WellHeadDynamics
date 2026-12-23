@@ -13,7 +13,7 @@ export const record = (overrides: Partial<WellImportRecord> = {}): WellImportRec
   ...overrides,
 })
 
-export const page = (loaded: WellImportRecord[] = [record()]): WellImportPage => ({ maxRows: 2000, maxBytes: 5 * 1024 * 1024, loaded })
+export const page = (loaded: WellImportRecord[] = [record()]): WellImportPage => ({ maxRows: 500, maxBytes: 5 * 1024 * 1024, loaded })
 
 /** A check with four wrong rows, one already here, and the rest good. */
 export const troubled = (): WellImportCheck => ({

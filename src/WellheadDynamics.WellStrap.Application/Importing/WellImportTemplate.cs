@@ -28,7 +28,7 @@ public static class WellImportTemplate
         "Columns are found by their headings and may be in any order. A column the import does not read is ignored.",
         "Row 2 is an example. Delete it or type over it; while its operator still says it is an example it is not loaded.",
         "A well that is already here (the same API number, or the same lease and well number) is left as it is. Nothing that is already here is changed.",
-        "A file may be up to 5 MB and 2,000 rows of wells."
+        $"A file may be up to 5 MB and {WellImportConsts.MaxRows:N0} rows of wells. Split a longer list into files and load each."
     };
 
     public static byte[] Build(ImportWorld world)

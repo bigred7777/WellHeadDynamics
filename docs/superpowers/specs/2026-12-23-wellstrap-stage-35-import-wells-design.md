@@ -111,8 +111,12 @@ Every length and range is the one the well's own page enforces.
   `6/15/2026`.
 - Names match what is already there without regard to case or outer
   spaces. The spelling already there wins.
-- Limits: `.xlsx`, 5 MB, 2,000 rows. Over either, the file is refused
-  with a sentence.
+- Limits: `.xlsx`, 5 MB, 500 rows. Over either, the file is refused
+  with a sentence. (First set at 2,000 rows. Measured while building, a
+  load adds about 25 wells a second on the test database, since each
+  well goes through everything the Add well page does; 2,000 would be a
+  request of a minute and a half or more, which a shared host may cut
+  off. A longer list is split into files.)
 
 ## The check
 
@@ -195,7 +199,7 @@ why the page is not theirs. The host side has no such page.
 ## Errors the person sees
 
 - "This is not an Excel workbook (.xlsx)."
-- "The file is larger than 5 MB." / "The file has more than 2,000 rows
+- "The file is larger than 5 MB." / "The file has more than 500 rows
   of wells. Split it and load each part."
 - "The sheet has no column headed Operator." (and the like)
 - "The file has no rows of wells."

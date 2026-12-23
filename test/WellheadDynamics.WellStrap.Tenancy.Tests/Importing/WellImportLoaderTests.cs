@@ -133,6 +133,9 @@ public class WellImportLoaderTests : ImportTestBase
                 }
             });
 
+            // Both read back from the database, so that neither is a copy still in memory.
+            await GetRequiredService<WellheadDynamics.WellStrap.DemoData.ILoadSession>().SaveAndReleaseAsync();
+            byHand = await Wells.GetAsync(byHand.Id);
             var imported = await WellAsync("Arroyo State", "7");
 
             // Everything but which well it is.

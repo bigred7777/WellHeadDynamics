@@ -77,7 +77,7 @@ public class WellImportAppServiceTests : ImportTestBase
             (await WellRows.GetCountAsync()).ShouldBe(3);
 
             var page = await Service.GetAsync();
-            (page.MaxRows, page.MaxBytes).ShouldBe((2000, 5 * 1024 * 1024));
+            (page.MaxRows, page.MaxBytes).ShouldBe((500, 5 * 1024 * 1024));
             page.Loaded.Single().Id.ShouldBe(result.Record.Id);
             page.Loaded.Single().Who.ShouldNotBeNullOrWhiteSpace();
         });

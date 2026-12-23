@@ -30,7 +30,7 @@ describe('ImportWellsPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Import wells' })).toBeInTheDocument()
     expect(screen.getByText(/Nothing is changed or removed: a well that is already here is left as it is\./)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download the template' })).toBeInTheDocument()
-    expect(await screen.findByText('.xlsx · up to 2,000 wells · up to 5 MB')).toBeInTheDocument()
+    expect(await screen.findByText('.xlsx · up to 500 wells · up to 5 MB')).toBeInTheDocument()
     expect(screen.getByText('Choosing a file checks it. Nothing is added until you press Load.')).toBeInTheDocument()
 
     const before = within(await screen.findByRole('table', { name: 'Loaded before' }))
@@ -39,6 +39,15 @@ describe('ImportWellsPage', () => {
     expect(row.getByText('admin')).toBeInTheDocument()
     expect(row.getByText('238 wells · 3 operators · 12 leases')).toBeInTheDocument()
     expect(row.getByText('2 already here')).toBeInTheDocument()
+  })
+
+  it('says why, and offers nothing to choose, to someone the page is not for', async () => {
+    server.use(http.get('*/api/app/well-import', () => refused('WellStrap:WellImport:NotYours', 'Importing wells needs an account that is not limited to part of the organization.')))
+    show()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Importing wells needs an account that is not limited to part of the organization.')
+    expect(screen.queryByLabelText('The filled-in file')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Download the template' })).not.toBeInTheDocument()
   })
 
   it('says so when nothing has been loaded yet', async () => {

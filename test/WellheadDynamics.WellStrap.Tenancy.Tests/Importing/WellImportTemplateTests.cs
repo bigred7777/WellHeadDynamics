@@ -62,7 +62,7 @@ public class WellImportTemplateTests
         how.ShouldContain("One row is one well.");
         how.ShouldContain("Operator, Lease, Well number and Status are needed.");
         how.ShouldContain("Status, Class and Lift type must be one of those on the Lists sheet.");
-        how.ShouldContain("2,000 rows");
+        how.ShouldContain("500 rows of wells");
         how.ShouldContain("Nothing that is already here is changed.");
     }
 

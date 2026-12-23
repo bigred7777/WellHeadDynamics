@@ -5,7 +5,7 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
-using Volo.Abp.Uow;
+using WellheadDynamics.WellStrap.DemoData;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Timing;
@@ -29,11 +29,11 @@ public class WellImportLoader : ITransientDependency
     private readonly TenantClock _clock;
     private readonly IGuidGenerator _guids;
     private readonly ICurrentTenant _tenant;
-    private readonly IUnitOfWorkManager _work;
+    private readonly ILoadSession _session;
 
     public WellImportLoader(
         IOperatorsAppService operators, ILeasesAppService leases, IBatteriesAppService batteries, IListsAppService lists, IWellsAppService wells,
-        IRepository<WellImport, Guid> imports, TenantClock clock, IGuidGenerator guids, ICurrentTenant tenant, IUnitOfWorkManager work)
+        IRepository<WellImport, Guid> imports, TenantClock clock, IGuidGenerator guids, ICurrentTenant tenant, ILoadSession session)
     {
         _operators = operators;
         _leases = leases;
@@ -44,22 +44,20 @@ public class WellImportLoader : ITransientDependency
         _clock = clock;
         _guids = guids;
         _tenant = tenant;
-        _work = work;
+        _session = session;
     }
 
     /// <summary>
     /// Each of those services is written for a request of its own, and leaves what it added to be
     /// saved when the request ends. Here many follow one another in one piece of work, and the next
-    /// must find what the last one added, so it is saved (not committed) after each.
+    /// must find what the last one added, so it is saved (not committed) after each. It is also let
+    /// go of: held on to, every record written makes each later save slower, and two thousand wells
+    /// take many times as long as they should.
     /// </summary>
     private async Task<Guid> AddedAsync(Task<Guid> adding)
     {
         var id = await adding;
-        if (_work.Current != null)
-        {
-            await _work.Current.SaveChangesAsync();
-        }
-
+        await _session.SaveAndReleaseAsync();
         return id;
     }
 
@@ -121,21 +119,24 @@ public class WellImportLoader : ITransientDependency
                 batteryId = made;
             }
 
-            await _wells.CreateAsync(new CreateWellDto
+            var fieldId = await ItemAsync(fields, ListKind.Field, well.Field);
+            var routeId = await ItemAsync(routes, ListKind.Route, well.Route);
+            var foremanId = await ItemAsync(foremen, ListKind.Foreman, well.Foreman);
+            await AddedAsync(IdOf(_wells.CreateAsync(new CreateWellDto
             {
                 LeaseId = leaseId, WellNumber = well.WellNumber, ApiNumber = well.ApiNumber, Comments = well.Comments,
                 Wellbore = new SaveWellboreDto { SpudDate = well.SpudDate, TotalDepth = well.TotalDepth, Latitude = well.Latitude, Longitude = well.Longitude },
                 Completion = new CompletionFieldsDto
                 {
-                    FieldId = await ItemAsync(fields, ListKind.Field, well.Field), RegulatoryId = well.RegulatoryId, RegulatoryLeaseName = well.RegulatoryLeaseName,
+                    FieldId = fieldId, RegulatoryId = well.RegulatoryId, RegulatoryLeaseName = well.RegulatoryLeaseName,
                     RegulatoryWellNumber = well.RegulatoryWellNumber, WorkingInterest = well.WorkingInterest, NetOilInterest = well.NetOilInterest, NetGasInterest = well.NetGasInterest
                 },
                 Assignment = new SaveAssignmentDto
                 {
                     EffectiveDate = well.StatusSince, StatusId = well.StatusId, ClassId = well.ClassId, LiftTypeId = well.LiftTypeId, BatteryId = batteryId,
-                    RouteId = await ItemAsync(routes, ListKind.Route, well.Route), ForemanId = await ItemAsync(foremen, ListKind.Foreman, well.Foreman)
+                    RouteId = routeId, ForemanId = foremanId
                 }
-            });
+            }), x => x.Id));
         }
 
         var counts = new ImportCounts(ready.Count, operators.Count, leases.Count, batteries.Count, fields.Count, routes.Count, foremen.Count);
