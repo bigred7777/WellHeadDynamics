@@ -341,6 +341,24 @@ public class ScheduledMailRunnerTests : ScheduledMailTestBase
     }
 
     [Fact]
+    public async Task A_tenant_that_has_been_deactivated_is_sent_nothing()
+    {
+        var closed = await TenantAsync("smr-closed");
+        var open = await TenantAsync("smr-open");
+        await InTenantAsync(closed, async () => await AddAsync(await UserAsync("ann"), TodayMail()));
+        await InTenantAsync(open, async () => await AddAsync(await UserAsync("bob"), TodayMail()));
+        await GetRequiredService<ITenantAdminAppService>().DeactivateAsync(closed);
+
+        using (TestClock.At(After(2)))
+        {
+            (await Runner.RunEveryTenantAsync()).ShouldBe(1);
+        }
+
+        Sent.Single().To.ShouldBe("bob@example.test");
+        await InTenantAsync(closed, async () => (await RecordAsync()).ShouldBeEmpty());
+    }
+
+    [Fact]
     public async Task One_tenant_that_breaks_does_not_stop_the_others()
     {
         var before = await TenantAsync("smr-a-fine");

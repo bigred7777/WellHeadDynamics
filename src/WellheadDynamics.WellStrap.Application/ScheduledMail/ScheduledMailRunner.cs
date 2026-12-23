@@ -39,6 +39,7 @@ public class ScheduledMailRunner : ITransientDependency
     private readonly IRepository<MailSend, Guid> _sends;
     private readonly ITenantRepository _tenants;
     private readonly ICurrentTenant _currentTenant;
+    private readonly ITenantStore _tenantStore;
     private readonly IUnitOfWorkManager _work;
     private readonly IServiceScopeFactory _scopes;
     private readonly TenantClock _clock;
@@ -48,7 +49,7 @@ public class ScheduledMailRunner : ITransientDependency
     private readonly ILogger<ScheduledMailRunner> _log;
 
     public ScheduledMailRunner(
-        IRepository<ScheduledMailing, Guid> mails, IRepository<MailSend, Guid> sends, ITenantRepository tenants, ICurrentTenant currentTenant,
+        IRepository<ScheduledMailing, Guid> mails, IRepository<MailSend, Guid> sends, ITenantRepository tenants, ITenantStore tenantStore, ICurrentTenant currentTenant,
         IUnitOfWorkManager work, IServiceScopeFactory scopes, TenantClock clock, ScheduledMailSwitch mailSwitch, MailProviders providers,
         IGuidGenerator guids, ILogger<ScheduledMailRunner> log)
     {
@@ -56,6 +57,7 @@ public class ScheduledMailRunner : ITransientDependency
         _sends = sends;
         _tenants = tenants;
         _currentTenant = currentTenant;
+        _tenantStore = tenantStore;
         _work = work;
         _scopes = scopes;
         _clock = clock;
@@ -68,7 +70,7 @@ public class ScheduledMailRunner : ITransientDependency
     /// <summary>Whether this site can send mail at all.</summary>
     public virtual bool CanSend => _providers.Settings.IsSetUp;
 
-    /// <summary>Every tenant's due mail. One tenant's trouble is logged and the next still run. Returns the messages sent.</summary>
+    /// <summary>Every active tenant's due mail. One tenant's trouble is logged and the next still run. Returns the messages sent.</summary>
     public virtual async Task<int> RunEveryTenantAsync()
     {
         List<(Guid Id, string Name)> tenants;
@@ -84,6 +86,12 @@ public class ScheduledMailRunner : ITransientDependency
         {
             try
             {
+                // A tenant that has been deactivated is sent nothing; its people cannot sign in to read it.
+                if ((await _tenantStore.FindAsync(id))?.IsActive != true)
+                {
+                    continue;
+                }
+
                 using (_currentTenant.Change(id, name))
                 {
                     sent += await RunDueAsync();

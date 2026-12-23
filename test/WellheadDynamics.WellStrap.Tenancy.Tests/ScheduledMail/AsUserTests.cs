@@ -29,6 +29,8 @@ public class AsUserTests : ScheduledMailTestBase
             var before = current.Id;
             before.ShouldNotBe(ann);
             var principal = await asUser.PrincipalAsync(user);
+            // Signed in, as far as anything that only asks "is someone signed in" can tell.
+            principal.Identities.ShouldContain(x => x.IsAuthenticated);
             using (asUser.Become(principal))
             {
                 (current.Id, current.UserName, current.Email, current.TenantId, current.IsAuthenticated).ShouldBe((ann, "ann", "ann@example.test", tenant, true));

@@ -125,7 +125,7 @@ public class ScheduledMailWorkerTests : WellStrapHostTestBase
 
     private sealed class Broken : ScheduledMailRunner
     {
-        public Broken() : base(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!)
+        public Broken() : base(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!)
         {
         }
 
