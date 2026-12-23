@@ -32,6 +32,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     private readonly IGuidGenerator _guids;
     private readonly ICurrentTenant _currentTenant;
     private readonly ISettingManager _settings;
+    private readonly WellheadDynamics.WellStrap.Wells.FailureTextConversion _failureText;
     private readonly IRepository<ExpenseItem, Guid> _expenseItems;
     private readonly IRepository<WellheadDynamics.WellStrap.Drilling.DrillingOperation, Guid> _drillingOperations;
     private readonly IRepository<DispositionCode, Guid> _dispositionCodes;
@@ -48,6 +49,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         IGuidGenerator guids,
         ICurrentTenant currentTenant,
         ISettingManager settings,
+        WellheadDynamics.WellStrap.Wells.FailureTextConversion failureText,
         IRepository<ExpenseItem, Guid> expenseItems,
         IRepository<WellheadDynamics.WellStrap.Drilling.DrillingOperation, Guid> drillingOperations,
         IRepository<DispositionCode, Guid> dispositionCodes)
@@ -56,6 +58,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         _drillingOperations = drillingOperations;
         _expenseItems = expenseItems;
         _settings = settings;
+        _failureText = failureText;
         _statuses = statuses;
         _classes = classes;
         _liftTypes = liftTypes;
@@ -160,6 +163,9 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             await SeedExpenseItemsAsync(context.TenantId.Value);
             await SeedDrillingOperationsAsync(context.TenantId.Value);
             await SeedDispositionCodesAsync(context.TenantId.Value);
+
+            // After the failure lists are there: what was typed on events before becomes entries of them.
+            await _failureText.ConvertAsync(context.TenantId.Value);
         }
     }
 
