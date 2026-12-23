@@ -91,7 +91,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/user-access/preview", "GET /api/app/user-access/mine",
             "GET /api/app/user-access/wells",
             "GET /api/app/email", "POST /api/app/email/send-test",
-            "GET /api/app/today/limits", "PUT /api/app/today/limits",
+            "GET /api/app/today", "GET /api/app/today/limits", "PUT /api/app/today/limits",
             "GET /api/app/job-cost-lists/expense-items", "POST /api/app/job-cost-lists/expense-item", "PUT /api/app/job-cost-lists/{id}/expense-item",
             "DELETE /api/app/job-cost-lists/{id}/expense-item",
             "GET /api/app/job-cost-lists/service-companies", "POST /api/app/job-cost-lists/service-company", "PUT /api/app/job-cost-lists/{id}/service-company",

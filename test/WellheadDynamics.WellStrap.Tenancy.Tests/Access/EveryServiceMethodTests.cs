@@ -51,6 +51,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IPumpingUnitsAppService.GetSuggestionsAsync"] = "Names typed on units and inspections; held to the user's wells by PumpingUnitsAccessTests.",
         ["IPumpingUnitsAppService.GetSettingsAsync"] = "The tenant's inspection interval: a number.",
         ["IPumpingUnitsAppService.UpdateSettingsAsync"] = "The tenant's inspection interval; needs Setup.",
+        ["ITodayAppService.GetAsync"] = "Takes no id; TodayAccessTests.Today_counts_only_the_wells_the_user_can_see holds it to the caller's wells.",
         ["ITodayAppService.GetLimitsAsync"] = "Three numbers a tenant keeps; no wells there.",
         ["ITodayAppService.UpdateLimitsAsync"] = "Three numbers a tenant keeps; needs Setup.",
         ["ITimeZoneAppService.GetAsync"] = "The tenant's time zone and what its clock says.",
