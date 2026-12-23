@@ -132,9 +132,10 @@ or with the same lease and well number. It will be left as it is.
 
 A row is **wrong** when a needed cell is empty, a value is out of range
 or not a date or number, a status, class or lift type is not one the
-organization has, a battery or lease of that name exists under another
-operator in the file in a way that cannot be told apart, or the same
-well (by the rule above) appears on an earlier row of the file.
+organization has, or the same well (by the rule above) appears on an
+earlier row of the file. A lease or battery is known by its operator
+and its name together, so the same name under two operators is two
+leases.
 
 The check writes nothing and keeps nothing: the file is not stored on
 the server.
