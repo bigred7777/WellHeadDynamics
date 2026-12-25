@@ -26,7 +26,9 @@ import { TimeZonePage } from '@/features/setup/TimeZonePage'
 import { TodayLimitsPage } from '@/features/setup/TodayLimitsPage'
 import { ScheduledMailPage } from '@/features/setup/ScheduledMailPage'
 import { ImportWellsPage } from '@/features/setup/import/ImportWellsPage'
+import { MessagesPage } from '@/features/messages/MessagesPage'
 import { MyMailPage } from '@/features/my-mail/MyMailPage'
+import { SupportInboxPage } from '@/features/support/SupportInboxPage'
 import { PumpingUnitTab } from '@/features/wells/pumping-unit/PumpingUnitTab'
 import { DrillingOperationsPage } from '@/features/setup/DrillingOperationsPage'
 import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
@@ -199,6 +201,11 @@ const eventsRoute = createRoute({
 })
 const reportsRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/reports', component: ReportsPage })
 const myMailRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/my-mail', component: MyMailPage })
+const messagesRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/messages', component: () => <MessagesPage /> })
+const messagesSupportRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/messages/support', component: () => <MessagesPage support /> })
+const messagesConversationRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/messages/$conversationId', component: () => <MessagesPage /> })
+const supportRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/support', component: SupportInboxPage })
+const supportConversationRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/support/$conversationId', component: SupportInboxPage })
 const regulatoryMonthRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/reports/regulatory',
@@ -268,6 +275,11 @@ const routeTree = rootRoute.addChildren([
     eventsRoute,
     reportsRoute,
     myMailRoute,
+    messagesRoute,
+    messagesSupportRoute,
+    messagesConversationRoute,
+    supportRoute,
+    supportConversationRoute,
     regulatoryMonthRoute,
     reportRoute,
     injectionSheetRoute,

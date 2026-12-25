@@ -11,6 +11,8 @@ export const navItems = [
   { label: 'Roles', to: '/roles', permission: 'AbpIdentity.Roles' },
   // Host side only: the permission to manage tenants is never held inside a tenant.
   { label: 'Email', to: '/email', permission: 'WellStrap.Tenants' },
+  // Host side only: what tenants' people have written to support, for those who answer.
+  { label: 'Support', to: '/support', permission: 'WellStrap.Support' },
 ] as const
 
 export type NavItem = (typeof navItems)[number]

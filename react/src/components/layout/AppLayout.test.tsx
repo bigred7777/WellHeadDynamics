@@ -1,7 +1,9 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { renderWithProviders } from '@/test/render'
+import { server } from '@/test/server'
 import { AppLayout } from './AppLayout'
 
 describe('AppLayout', () => {
@@ -131,5 +133,80 @@ describe('AppLayout', () => {
     renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Tenants': true } })
     await screen.findByRole('link', { name: 'Tenants' })
     expect(screen.queryByRole('link', { name: 'My mail' })).not.toBeInTheDocument()
+  })
+
+  describe('Messages', () => {
+    const tenant = { name: 'Caprock Ridge Energy', isAvailable: true }
+    const unread = (count: number) => server.use(http.get('*/api/app/messages/unread-count', () => HttpResponse.json(count)))
+
+    it('is beside the name with the count of what is unread', async () => {
+      unread(3)
+      renderWithProviders(<AppLayout />, { tenant, grantedPolicies: { 'WellStrap.Messages': true } })
+
+      const link = await screen.findByRole('link', { name: /^Messages/ })
+      expect(link).toHaveAttribute('href', '/messages')
+      expect(await within(link).findByLabelText('3 unread')).toHaveTextContent('3')
+      expect(within(screen.getByRole('navigation', { name: 'Main' })).queryByRole('link', { name: /Messages/ })).not.toBeInTheDocument()
+    })
+
+    it('shows no count when everything is read', async () => {
+      let asked = 0
+      server.use(http.get('*/api/app/messages/unread-count', () => {
+        asked++
+        return HttpResponse.json(0)
+      }))
+      renderWithProviders(<AppLayout />, { tenant, grantedPolicies: { 'WellStrap.Messages': true } })
+
+      const link = await screen.findByRole('link', { name: 'Messages' })
+      await waitFor(() => expect(asked).toBe(1))
+      expect(within(link).queryByLabelText(/unread/)).not.toBeInTheDocument()
+    })
+
+    it('is not offered, and nothing is asked, without the permission or on the host side', async () => {
+      let asked = 0
+      server.use(http.get('*/api/app/messages/unread-count', () => {
+        asked++
+        return HttpResponse.json(5)
+      }))
+      const first = renderWithProviders(<AppLayout />, { tenant, grantedPolicies: { 'WellStrap.Wells': true } })
+      expect(await screen.findByRole('link', { name: 'My mail' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /Messages/ })).not.toBeInTheDocument()
+      first.unmount()
+
+      renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Messages': true, 'WellStrap.Tenants': true } })
+      expect(await screen.findByRole('link', { name: 'Tenants' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /Messages/ })).not.toBeInTheDocument()
+      expect(asked).toBe(0)
+    })
+  })
+
+  describe('Support', () => {
+    const waiting = (count: number) => server.use(http.get('*/api/app/support-inbox/waiting-count', () => HttpResponse.json(count)))
+
+    it('is in the host side\'s links for a holder of Support, with the count of conversations waiting', async () => {
+      waiting(2)
+      renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Support': true } })
+
+      const link = await within(await screen.findByRole('navigation', { name: 'Main' })).findByRole('link', { name: /^Support/ })
+      expect(link).toHaveAttribute('href', '/support')
+      expect(await within(link).findByLabelText('2 waiting')).toHaveTextContent('2')
+      // The Support role opens this and nothing else.
+      expect(screen.queryByRole('link', { name: 'Tenants' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Email' })).not.toBeInTheDocument()
+    })
+
+    it('shows no count when nobody is waiting, and is not offered without the permission', async () => {
+      waiting(0)
+      const first = renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Support': true, 'WellStrap.Tenants': true } })
+      const link = await screen.findByRole('link', { name: 'Support' })
+      expect(within(link).queryByLabelText(/waiting/)).not.toBeInTheDocument()
+      // After Email, with the host side's other links.
+      expect(within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link').map((x) => x.textContent)).toEqual(['Tenants', 'Email', 'Support'])
+      first.unmount()
+
+      renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Tenants': true } })
+      expect(await screen.findByRole('link', { name: 'Tenants' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /Support/ })).not.toBeInTheDocument()
+    })
   })
 })
