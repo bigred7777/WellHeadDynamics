@@ -370,4 +370,15 @@ public static class WellStrapDomainErrorCodes
         public const string SwitchedOff = "WellStrap:ScheduledMail:SwitchedOff";
         public const string NotSent = "WellStrap:ScheduledMail:NotSent";
     }
+
+    public static class Messages
+    {
+        public const string Empty = "WellStrap:Messages:Empty";
+        public const string TooLong = "WellStrap:Messages:TooLong";
+        public const string ToYourself = "WellStrap:Messages:ToYourself";
+        public const string TooFast = "WellStrap:Messages:TooFast";
+        public const string Gone = "WellStrap:Messages:Gone";
+        public const string TenantOnly = "WellStrap:Messages:TenantOnly";
+        public const string HostOnly = "WellStrap:Messages:HostOnly";
+    }
 }
