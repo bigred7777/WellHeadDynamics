@@ -370,7 +370,7 @@ public class MessagesAppServiceTests : MessagingTestBase
     }
 
     [Fact]
-    public async Task The_count_beside_the_name_is_one_question_that_reads_no_message()
+    public async Task The_count_beside_the_name_is_one_question_of_each_database_and_reads_no_message()
     {
         var tenant = await ChicagoTenantAsync("ms-count");
         await InTenantAsync(tenant, async () =>
@@ -390,10 +390,12 @@ public class MessagesAppServiceTests : MessagingTestBase
             var commands = await RowsRead.Commands(async () => count = await AsAsync(rosa, () => Service.GetUnreadCountAsync()));
 
             count.ShouldBe(6);
-            commands.Count.ShouldBe(1);
-            commands[0].Text.ShouldContain("COUNT(*)");
-            commands[0].Text.ShouldNotContain("\"Text\"");
-            (await RowsRead.Count(async () => await AsAsync(rosa, () => Service.GetUnreadCountAsync()))).ShouldBeLessThanOrEqualTo(2);
+            // One question of the tenant's own messages and one of support's answers, which the host keeps.
+            commands.Count.ShouldBe(2);
+            commands[0].Text.ShouldContain("WsMessages");
+            commands[1].Text.ShouldContain("WsSupportMessages");
+            commands.ShouldAllBe(x => x.Text.Contains("COUNT(*)") && !x.Text.Contains("\"Text\""));
+            (await RowsRead.Count(async () => await AsAsync(rosa, () => Service.GetUnreadCountAsync()))).ShouldBeLessThanOrEqualTo(4);
         });
     }
 

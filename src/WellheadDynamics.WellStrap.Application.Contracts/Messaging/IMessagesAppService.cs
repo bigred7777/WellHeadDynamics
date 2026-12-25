@@ -27,4 +27,13 @@ public interface IMessagesAppService : IApplicationService
     Task<ConversationDto> SendAsync(SendMessageDto input);
 
     Task MarkReadAsync(Guid id);
+
+    /// <summary>The caller's conversation with support: its latest messages, or those before one of them. Empty until they write.</summary>
+    Task<SupportConversationDto> GetSupportAsync(Guid? before);
+
+    Task<List<SupportMessageDto>> GetSupportNewAsync(Guid? after);
+
+    Task<SupportConversationDto> SendToSupportAsync(SendTextDto input);
+
+    Task MarkSupportReadAsync();
 }

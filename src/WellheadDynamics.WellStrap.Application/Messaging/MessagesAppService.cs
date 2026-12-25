@@ -26,9 +26,22 @@ public class MessagesAppService : WellStrapAppService, IMessagesAppService
     private readonly IRepository<Message, Guid> _messages;
     private readonly ConversationManager _manager;
     private readonly People _people;
+    private readonly SupportManager _support;
+    private readonly SupportPages _supportPages;
+    private readonly IRepository<SupportConversation, Guid> _supportConversations;
+    private readonly IRepository<SupportMessage, Guid> _supportMessages;
+    private readonly WellheadDynamics.WellStrap.ScheduledMail.TenantAddress _address;
 
-    public MessagesAppService(IRepository<Conversation, Guid> conversations, IRepository<Message, Guid> messages, ConversationManager manager, People people)
+    public MessagesAppService(
+        IRepository<Conversation, Guid> conversations, IRepository<Message, Guid> messages, ConversationManager manager, People people,
+        SupportManager support, SupportPages supportPages, IRepository<SupportConversation, Guid> supportConversations,
+        IRepository<SupportMessage, Guid> supportMessages, WellheadDynamics.WellStrap.ScheduledMail.TenantAddress address)
     {
+        _support = support;
+        _supportPages = supportPages;
+        _supportConversations = supportConversations;
+        _supportMessages = supportMessages;
+        _address = address;
         _conversations = conversations;
         _messages = messages;
         _manager = manager;
@@ -57,9 +70,10 @@ public class MessagesAppService : WellStrapAppService, IMessagesAppService
         var times = await TimesAsync();
         var mine = (await _conversations.GetListAsync(x => (x.LowUserId == me || x.HighUserId == me) && x.LastMessageUtc != null))
             .OrderByDescending(x => x.LastMessageUtc).ThenBy(x => x.Id).ToList();
+        var support = await SupportSummaryAsync(me, times);
         if (mine.Count == 0)
         {
-            return new MessagesListDto();
+            return new MessagesListDto { Support = support };
         }
 
         var conversations = await _conversations.GetQueryableAsync();
@@ -79,6 +93,7 @@ public class MessagesAppService : WellStrapAppService, IMessagesAppService
 
         return new MessagesListDto
         {
+            Support = support,
             Conversations = mine.Select(x => new ConversationSummaryDto
             {
                 Id = x.Id,
@@ -120,8 +135,109 @@ public class MessagesAppService : WellStrapAppService, IMessagesAppService
     public virtual async Task<int> GetUnreadCountAsync()
     {
         var me = Me();
-        return await AsyncExecuter.CountAsync(Unread(await _messages.GetQueryableAsync(), await _conversations.GetQueryableAsync(), me));
+        var tenant = CurrentTenant.Id!.Value;
+        var between = await AsyncExecuter.CountAsync(Unread(await _messages.GetQueryableAsync(), await _conversations.GetQueryableAsync(), me));
+        // Support's answers are kept with the host, so they are a second question, to that database.
+        return between + await AsyncExecuter.CountAsync(UnreadFromSupport(await _supportMessages.GetQueryableAsync(), await _supportConversations.GetQueryableAsync(), tenant, me));
     }
+
+    public virtual async Task<SupportConversationDto> GetSupportAsync(Guid? before)
+    {
+        var me = Me();
+        var conversation = await _support.OfPersonAsync(CurrentTenant.Id!.Value, me);
+        if (conversation == null)
+        {
+            return before == null ? new SupportConversationDto() : throw new EntityNotFoundException(typeof(SupportMessage), before.Value);
+        }
+
+        return await SupportPageAsync(conversation, before, read: before == null);
+    }
+
+    public virtual async Task<List<SupportMessageDto>> GetSupportNewAsync(Guid? after)
+    {
+        var me = Me();
+        var conversation = await _support.OfPersonAsync(CurrentTenant.Id!.Value, me);
+        if (conversation == null)
+        {
+            return after == null ? new List<SupportMessageDto>() : throw new EntityNotFoundException(typeof(SupportMessage), after.Value);
+        }
+
+        var times = await TimesAsync();
+        return (await _supportPages.NewAsync(conversation.Id, after)).Select(x => DescribeSupport(x, times)).ToList();
+    }
+
+    public virtual async Task<SupportConversationDto> SendToSupportAsync(SendTextDto input)
+    {
+        var me = Me();
+        var tenant = CurrentTenant.Id!.Value;
+        var asker = await _people.AskerAsync(tenant, me, await _address.TenantNameAsync());
+        var message = await _support.AskAsync(asker, input.Text);
+        return await SupportPageAsync(await _support.GetAsync(message.ConversationId), null, read: true);
+    }
+
+    public virtual async Task MarkSupportReadAsync()
+    {
+        var me = Me();
+        var conversation = await _support.OfPersonAsync(CurrentTenant.Id!.Value, me);
+        if (conversation?.LastMessageUtc != null)
+        {
+            await _support.MarkReadByPersonAsync(conversation.Id, conversation.LastMessageUtc.Value);
+        }
+    }
+
+    /// <summary>Support's answers the person has not read.</summary>
+    private static IQueryable<SupportMessage> UnreadFromSupport(IQueryable<SupportMessage> messages, IQueryable<SupportConversation> conversations, Guid tenant, Guid me) =>
+        from m in messages
+        join c in conversations on m.ConversationId equals c.Id
+        where c.CustomerTenantId == tenant && c.CustomerUserId == me && m.FromSupport
+              && (c.PersonReadThroughUtc == null || m.SentUtc > c.PersonReadThroughUtc)
+        select m;
+
+    private async Task<SupportSummaryDto> SupportSummaryAsync(Guid me, MessageTimes times)
+    {
+        var tenant = CurrentTenant.Id!.Value;
+        var conversation = await _support.OfPersonAsync(tenant, me);
+        if (conversation?.LastMessageUtc == null)
+        {
+            return new SupportSummaryDto();
+        }
+
+        var messages = await _supportMessages.GetQueryableAsync();
+        var last = await AsyncExecuter.FirstOrDefaultAsync(messages.Where(x => x.ConversationId == conversation.Id).OrderByDescending(x => x.SentUtc));
+        return new SupportSummaryDto
+        {
+            LastText = last == null ? "" : MessageTimes.Preview(last.Text),
+            LastIsMine = last is { FromSupport: false },
+            LastFrom = last is { FromSupport: true } ? FromSupport(last) : null,
+            LastAtText = times.Short(conversation.LastMessageUtc.Value),
+            Unread = await AsyncExecuter.CountAsync(UnreadFromSupport(messages, await _supportConversations.GetQueryableAsync(), tenant, me))
+        };
+    }
+
+    private async Task<SupportConversationDto> SupportPageAsync(SupportConversation conversation, Guid? before, bool read)
+    {
+        var (shown, hasEarlier) = await _supportPages.PageAsync(conversation.Id, before);
+        if (read && shown.Count > 0)
+        {
+            await _support.MarkReadByPersonAsync(conversation.Id, shown[^1].SentUtc);
+        }
+
+        var times = await TimesAsync();
+        return new SupportConversationDto { Messages = shown.Select(x => DescribeSupport(x, times)).ToList(), HasEarlier = hasEarlier };
+    }
+
+    /// <summary>How an answer is headed for the person: support, and a first name. Nothing else of who wrote it leaves here.</summary>
+    private static string FromSupport(SupportMessage message) => $"Support · {message.SenderFirstName}";
+
+    private static SupportMessageDto DescribeSupport(SupportMessage message, MessageTimes times) => new()
+    {
+        Id = message.Id,
+        Mine = !message.FromSupport,
+        From = message.FromSupport ? FromSupport(message) : null,
+        Text = message.Text,
+        AtText = times.Time(message.SentUtc),
+        DayText = times.Day(message.SentUtc)
+    };
 
     public virtual async Task<ConversationDto> SendAsync(SendMessageDto input)
     {

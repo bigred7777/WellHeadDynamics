@@ -82,6 +82,14 @@ public class People : ITransientDependency
 
     public virtual async Task<PersonDto?> FindAsync(Guid id) => (await NamedAsync(new[] { id })).GetValueOrDefault(id);
 
+    /// <summary>The caller as support is told of them: their name, roles and address at this moment.</summary>
+    public virtual async Task<Asker> AskerAsync(Guid tenantId, Guid me, string organization)
+    {
+        var user = await _users.GetAsync(me, includeDetails: true);
+        var person = Describe(user, await HoldersAsync()).Person;
+        return new Asker(tenantId, me, person.Name, organization, person.RolesText, user.Email ?? "");
+    }
+
     /// <summary>Someone the tenant has no record of at all.</summary>
     public static PersonDto Unknown(Guid id) => new() { Id = id, Name = "Someone no longer here", CanBeWritten = false };
 

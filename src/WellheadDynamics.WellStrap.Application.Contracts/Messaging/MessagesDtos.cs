@@ -32,6 +32,9 @@ public class ConversationSummaryDto
 
 public class MessagesListDto
 {
+    /// <summary>The caller's conversation with support, which heads the list whether or not anything has been written.</summary>
+    public SupportSummaryDto Support { get; set; } = new();
+
     /// <summary>Newest first.</summary>
     public List<ConversationSummaryDto> Conversations { get; set; } = new();
 }
