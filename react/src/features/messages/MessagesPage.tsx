@@ -69,7 +69,14 @@ function PersonConversation({ id, known }: { id: string; known?: Person }) {
       error={thread.error}
       onEarlier={() => earlier.mutate()}
       earlierPending={earlier.isPending}
-      onSend={async (text) => sent(await sendTo(person!.id, text))}
+      onSend={async (text) => {
+        // Who it goes to is known once the conversation has been read.
+        if (!person) {
+          throw new Error('The conversation is still being read. Try again in a moment.')
+        }
+
+        sent(await sendTo(person.id, text))
+      }}
       cannotWrite={person && !person.canBeWritten ? `${person.name} can no longer be written to.` : undefined}
     />
   )
