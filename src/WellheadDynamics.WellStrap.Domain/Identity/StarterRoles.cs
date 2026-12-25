@@ -27,18 +27,19 @@ public static class StarterRoles
     private const string Reports = "WellStrap.Reports";
     private const string JobCosts = "WellStrap.JobCosts";
     private const string EditJobCosts = "WellStrap.JobCosts.Edit";
+    private const string Messages = "WellStrap.Messages";
 
     public static readonly IReadOnlyList<StarterRole> All = new[]
     {
         // Enters what is measured in the field and sees the rest.
-        new StarterRole("Pumper", new[] { Wells, FieldEntry, Gauging, Enter, Production, Reports }),
+        new StarterRole("Pumper", new[] { Wells, FieldEntry, Gauging, Enter, Production, Reports, Messages }),
         // A pumper who also decides a well's status: shut in, back to active. Cannot move or edit the well.
-        new StarterRole("Foreman", new[] { Wells, FieldEntry, ChangeStatus, Gauging, Enter, Production, Reports }),
+        new StarterRole("Foreman", new[] { Wells, FieldEntry, ChangeStatus, Gauging, Enter, Production, Reports, Messages }),
         // Keeps the wells' records; sees gauging and production.
-        new StarterRole("Engineer", new[] { Wells, FieldEntry, ChangeStatus, EditWells, DeleteWells, Gauging, Production, Reports, JobCosts, EditJobCosts }),
+        new StarterRole("Engineer", new[] { Wells, FieldEntry, ChangeStatus, EditWells, DeleteWells, Gauging, Production, Reports, JobCosts, EditJobCosts, Messages }),
         // Enters and corrects gauging, and closes the month.
-        new StarterRole("Production clerk", new[] { Wells, Gauging, Enter, Close, Production, Reports, JobCosts }),
-        new StarterRole("Read only", new[] { Wells, Gauging, Production, Reports })
+        new StarterRole("Production clerk", new[] { Wells, Gauging, Enter, Close, Production, Reports, JobCosts, Messages }),
+        new StarterRole("Read only", new[] { Wells, Gauging, Production, Reports, Messages })
     };
 
     /// <summary>
@@ -46,4 +47,17 @@ public static class StarterRoles
     /// was offered these and no others.
     /// </summary>
     public static readonly IReadOnlyList<string> FirstOffered = new[] { "Pumper", "Engineer", "Production clerk", "Read only" };
+
+    /// <summary>
+    /// Permissions the starter roles gained after tenants may already have had the roles. A tenant is
+    /// given each of them once, on the starter roles it still has under their names; what it does with
+    /// the permission afterwards is its own business.
+    /// </summary>
+    public static readonly IReadOnlyList<LaterPermission> Later = new[]
+    {
+        new LaterPermission(Messages, new[] { "Pumper", "Foreman", "Engineer", "Production clerk", "Read only" })
+    };
 }
+
+/// <summary>A permission added to starter roles that may already exist, and the roles it goes to.</summary>
+public record LaterPermission(string Permission, string[] Roles);

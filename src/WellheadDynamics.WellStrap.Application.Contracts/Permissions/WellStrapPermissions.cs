@@ -62,4 +62,10 @@ public static class WellStrapPermissions
 
     /// <summary>Tenant side. Load demo data into the tenant.</summary>
     public const string DemoData = GroupName + ".DemoData";
+
+    /// <summary>Writing to the other people of one's organization, and to support.</summary>
+    public const string Messages = GroupName + ".Messages";
+
+    /// <summary>Host side: reading and answering what tenants' people write to support.</summary>
+    public const string Support = GroupName + ".Support";
 }

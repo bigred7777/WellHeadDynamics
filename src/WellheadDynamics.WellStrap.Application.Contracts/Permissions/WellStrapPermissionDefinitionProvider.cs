@@ -76,6 +76,14 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
             WellStrapPermissions.DemoData,
             L("Permission:DemoData"),
             multiTenancySide: MultiTenancySides.Tenant);
+        myGroup.AddPermission(
+            WellStrapPermissions.Messages,
+            L("Permission:Messages"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        myGroup.AddPermission(
+            WellStrapPermissions.Support,
+            L("Permission:Support"),
+            multiTenancySide: MultiTenancySides.Host);
     }
 
     private static LocalizableString L(string name)

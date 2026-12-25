@@ -23,6 +23,8 @@
     "Permission:Wells.Delete": "Delete wells",
     "Permission:Setup": "Setup",
     "Permission:DemoData": "Load demo data",
+    "Permission:Messages": "Messages",
+    "Permission:Support": "Answer support",
     "Permission:Gauging": "Gauging",
     "Permission:Gauging.Enter": "Enter gauges, readings and run tickets",
     "Permission:Gauging.Close": "Close periods and change closed days",
