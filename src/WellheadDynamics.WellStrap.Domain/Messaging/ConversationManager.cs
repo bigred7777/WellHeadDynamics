@@ -14,6 +14,9 @@ namespace WellheadDynamics.WellStrap.Messaging;
 /// </summary>
 public class ConversationManager : DomainService
 {
+    /// <summary>The moment, from the one clock the product reads.</summary>
+    private WellheadDynamics.WellStrap.Timing.TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>();
+
     private readonly IRepository<Conversation, Guid> _conversations;
     private readonly IRepository<Message, Guid> _messages;
     private readonly SendingLimit _limit;
@@ -38,7 +41,7 @@ public class ConversationManager : DomainService
         await _limit.CheckAsync(from);
 
         var conversation = await StartAsync(from, to);
-        var message = new Message(GuidGenerator.Create(), conversation, from, clean, MessageText.After(conversation.LastMessageUtc, Clock.Now));
+        var message = new Message(GuidGenerator.Create(), conversation, from, clean, MessageText.After(conversation.LastMessageUtc, (await TenantClock.NowAsync()).Utc));
         await _messages.InsertAsync(message, autoSave: true);
         conversation.Sent(from, message.SentUtc);
         await _conversations.UpdateAsync(conversation, autoSave: true);

@@ -16,6 +16,9 @@ namespace WellheadDynamics.WellStrap.Messaging;
 /// </summary>
 public class SupportManager : DomainService
 {
+    /// <summary>The moment, from the one clock the product reads.</summary>
+    private WellheadDynamics.WellStrap.Timing.TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>();
+
     private readonly IRepository<SupportConversation, Guid> _conversations;
     private readonly IRepository<SupportMessage, Guid> _messages;
     private readonly IRepository<SupportRead, Guid> _reads;
@@ -41,7 +44,7 @@ public class SupportManager : DomainService
         using (CurrentTenant.Change(null))
         {
             var conversation = await FindAsync(asker.TenantId, asker.UserId) ?? await MakeAsync(asker);
-            var message = new SupportMessage(GuidGenerator.Create(), conversation.Id, false, asker.UserId, null, clean, MessageText.After(conversation.LastMessageUtc, Clock.Now));
+            var message = new SupportMessage(GuidGenerator.Create(), conversation.Id, false, asker.UserId, null, clean, MessageText.After(conversation.LastMessageUtc, (await TenantClock.NowAsync()).Utc));
             await _messages.InsertAsync(message, autoSave: true);
             conversation.Seen(asker);
             conversation.Asked(message.SentUtc);
@@ -58,7 +61,7 @@ public class SupportManager : DomainService
         {
             await _limit.CheckAsync(hostUserId);
             var conversation = await GetAsync(conversationId);
-            var message = new SupportMessage(GuidGenerator.Create(), conversation.Id, true, hostUserId, firstName, clean, MessageText.After(conversation.LastMessageUtc, Clock.Now));
+            var message = new SupportMessage(GuidGenerator.Create(), conversation.Id, true, hostUserId, firstName, clean, MessageText.After(conversation.LastMessageUtc, (await TenantClock.NowAsync()).Utc));
             await _messages.InsertAsync(message, autoSave: true);
             conversation.Answered(message.SentUtc);
             await _conversations.UpdateAsync(conversation, autoSave: true);
