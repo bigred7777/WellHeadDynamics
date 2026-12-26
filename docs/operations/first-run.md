@@ -1721,6 +1721,53 @@ file may hold up to 500 wells and be up to 5 MB; a longer list is split
 into files and each is loaded in turn. Loading 500 wells takes some tens
 of seconds.
 
+## 35. Messages, and writing to support (stage 36)
+
+People of one tenant can write to each other inside the product, and to
+the people who look after it. It needs two browsers (or one ordinary
+window and one private window), so that two people are signed in at
+once.
+
+1. In a tenant, make two users under **Users** and give each a starter
+   role (say **Pumper** and **Engineer**). Sign in as one in each
+   browser. Each has **Messages** beside their name.
+2. As the first, open **Messages** and press **New**. The second person
+   is listed with their role; type part of their name and the list
+   narrows. Choose them, write a line and press Enter.
+3. In the other browser, within half a minute, **Messages** beside the
+   name shows **1**. Open it: the conversation is at the top of the list
+   with the start of the message, and opening it clears the count.
+4. Answer. In the first browser the answer appears by itself within a
+   few seconds, with nothing pressed. Write several lines with Shift and
+   Enter; the line breaks are kept.
+5. As the first person press **New** and choose the same person again.
+   The conversation already there opens: two people have one.
+6. Sign in as a third user and open the address of that conversation
+   (copy it from the first browser). The page says there is no such
+   conversation. Only its two people can read it.
+7. As the first person, open **Wellhead Dynamics support** at the top of
+   the list and write a question.
+8. Sign in on the host side as the host administrator. **Support** is in
+   the links with **1** beside it. Open it: the question is listed with
+   the person's name and organization and marked **Waiting**. Open it;
+   the heading shows their role and address. Answer.
+9. In the tenant's browser the answer appears headed "Support · " and a
+   first name, and **Messages** shows it as unread until it is opened.
+10. On the host side, open **Users** and make a user with only the role
+    **Support**. Sign in as them: the links show **Support** and nothing
+    else, and the conversation is there with its answer. Support has no
+    way to begin a conversation; it answers what was written.
+11. Back in the tenant, open **Roles**, take **Messages** away from one
+    of the two roles, and sign in again as its user. **Messages** is
+    gone from beside the name. The other person still sees the
+    conversation, with a sentence in place of the box saying that person
+    can no longer be written to.
+
+A message is plain text of up to 2,000 characters. It cannot be changed
+or taken back, and it is kept. One person can send twenty in a minute.
+Conversations between people are kept with the tenant's data;
+conversations with support are kept in the host database.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first

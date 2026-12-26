@@ -211,6 +211,28 @@ each send what is due. Mail scheduled by people is not sent while
 `Email:Provider` is missing, or while a tenant has it switched off under
 **Setup**, **Scheduled mail**; what passes meanwhile is not sent later.
 
+### Who answers support
+
+People in every tenant can write to support from **Messages**. What they
+write is read and answered on the host side, under **Support**, by
+anyone who holds the **Answer support** permission:
+
+- the host administrator role has it;
+- the upgrade command makes a host role named **Support** that holds
+  only that. Give it to someone under **Users** on the host side and
+  they can read and answer support, and reach nothing else: not
+  **Tenants**, not **Email**.
+
+Nothing tells a support person by mail that a question is waiting; the
+count beside **Support** does, when the page is open. An answer is shown
+to the person who asked as from support with a first name, taken from
+the account's name, so give those accounts a name.
+
+An open Messages or Support page asks the site what is new every few
+seconds, and for its counts every half minute. That also keeps the site
+awake while someone has one open, but it is no substitute for the
+request every ten minutes above: at night nobody has a page open.
+
 ## 10. A tenant
 
 A tenant is reached at its own address under the site's:

@@ -92,6 +92,11 @@ public class WellStrapDbContext :
     public DbSet<WellEventDay> WellEventDays { get; set; }
     public DbSet<WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailing> ScheduledMails { get; set; }
     public DbSet<WellheadDynamics.WellStrap.ScheduledMail.MailSend> MailSends { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Messaging.Conversation> Conversations { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Messaging.Message> Messages { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Messaging.SupportConversation> SupportConversations { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Messaging.SupportMessage> SupportMessages { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Messaging.SupportRead> SupportReads { get; set; }
     public DbSet<WellheadDynamics.WellStrap.Importing.WellImport> WellImports { get; set; }
 
     // Gauging
@@ -743,6 +748,56 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.Note).HasMaxLength(WellheadDynamics.WellStrap.ScheduledMail.ScheduledMailConsts.MaxNoteLength);
             b.HasIndex(x => new { x.ScheduledMailId, x.AtUtc });
             b.HasIndex(x => new { x.TenantId, x.AtUtc });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Messaging.Conversation>(b =>
+        {
+            b.ToTable("WsConversations", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            // One conversation for a pair of people, whichever of them begins it.
+            b.HasIndex(x => new { x.TenantId, x.LowUserId, x.HighUserId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.HighUserId });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Messaging.Message>(b =>
+        {
+            b.ToTable("WsMessages", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Text).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Messaging.MessagingConsts.MaxTextLength);
+            b.HasIndex(x => new { x.ConversationId, x.SentUtc });
+            b.HasIndex(x => new { x.SenderId, x.SentUtc });
+        });
+
+        // Kept with the host and belonging to no tenant: these three have no tenant filter, and the
+        // code that touches them always works with the host as the current tenant.
+        builder.Entity<WellheadDynamics.WellStrap.Messaging.SupportConversation>(b =>
+        {
+            b.ToTable("WsSupportConversations", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.PersonName).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Messaging.MessagingConsts.MaxNameLength);
+            b.Property(x => x.OrganizationName).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Messaging.MessagingConsts.MaxNameLength);
+            b.Property(x => x.RolesText).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Messaging.MessagingConsts.MaxNameLength);
+            b.Property(x => x.Address).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Messaging.MessagingConsts.MaxNameLength);
+            b.HasIndex(x => new { x.CustomerTenantId, x.CustomerUserId }).IsUnique();
+            b.HasIndex(x => x.WaitingSinceUtc);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Messaging.SupportMessage>(b =>
+        {
+            b.ToTable("WsSupportMessages", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Text).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Messaging.MessagingConsts.MaxTextLength);
+            b.Property(x => x.SenderFirstName).HasMaxLength(WellheadDynamics.WellStrap.Messaging.MessagingConsts.MaxNameLength);
+            b.HasIndex(x => new { x.ConversationId, x.SentUtc });
+            b.HasIndex(x => new { x.SenderId, x.SentUtc });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Messaging.SupportRead>(b =>
+        {
+            b.ToTable("WsSupportReads", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.HasIndex(x => new { x.ConversationId, x.HostUserId }).IsUnique();
+            b.HasIndex(x => x.HostUserId);
         });
 
         builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingDay>(b =>

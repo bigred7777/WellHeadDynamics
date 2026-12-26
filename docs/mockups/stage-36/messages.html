@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Messages</title><link rel="stylesheet" href="../mockup.css">
+<style>.chat{display:grid;grid-template-columns:300px 1fr;border:1px solid #e2e8f0;border-radius:12px;background:#fff;overflow:hidden;min-height:470px}
+.list{border-right:1px solid #e2e8f0;background:#f8fafc}.list .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #e2e8f0;font-weight:600}
+.item{display:block;padding:10px 14px;border-bottom:1px solid #eef2f6;color:#0f172a;text-decoration:none}.item.on{background:#e0e7ff}.item .n{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+.item .p{color:#64748b;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item .t{color:#64748b;font-weight:400;font-size:12px}
+.cnt{background:#1d4ed8;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 7px;margin-left:6px}.wait{background:#fef3c7;color:#92400e;border-radius:999px;font-size:11px;font-weight:600;padding:0 8px;margin-left:6px}
+.pane{display:flex;flex-direction:column}.pane .head{padding:12px 16px;border-bottom:1px solid #e2e8f0}.pane .head b{font-size:15px}.pane .head span{color:#64748b;font-size:13px;margin-left:8px}
+.msgs{flex:1;padding:16px;display:flex;flex-direction:column;gap:10px}.day{align-self:center;color:#64748b;font-size:12px}
+.m{max-width:70%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.4}.m.them{align-self:flex-start;background:#f1f5f9}.m.me{align-self:flex-end;background:#1d4ed8;color:#fff}
+.m .w{display:block;font-size:11px;opacity:.75;margin-top:3px}.m .who{display:block;font-size:11px;font-weight:700;margin-bottom:2px;color:#334155}.m.me .who{color:#dbeafe}
+.send{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #e2e8f0}.send textarea{flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;height:40px;resize:none}
+.sup{background:#ecfeff}.what{color:#64748b;font-size:13px;margin:0 0 12px}.badge{background:#1d4ed8;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 6px;margin-left:3px}
+.pick{border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:18px;max-width:420px}.pick input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;box-sizing:border-box;margin-bottom:8px}
+.pick .r{padding:8px 6px;border-top:1px solid #f1f5f9;font-size:14px;display:flex;justify-content:space-between}.pick .r span{color:#64748b;font-size:12px}</style></head>
+<body><div class="note">Mockup for stage 36, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span><nav><a href="#">Today</a> <a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Reports</a> <a href="#">Setup</a> </nav><span class="who">Caprock Ridge Energy · r.castillo · <a href="#"><b>Messages</b></a><span class="badge">3</span> · <a href="#">My mail</a> · Sign out</span></header>
+<main>
+
+  <div class="bar"><h1>Messages</h1></div>
+  <p class="what">Between you and one other person at Caprock Ridge Energy, or you and Wellhead Dynamics support. Only the two of you can read a conversation.</p>
+  <div class="chat"><div class="list"><div class="top"><span>Conversations</span><button class="btn">New</button></div><a class="item  sup" href="#"><div class="n"><span>Wellhead Dynamics support</span><span class="t">Mon</span></div><div class="p">Support · Luis: It is in the next update, due this week.</div></a><a class="item on " href="#"><div class="n"><span>M. Tanaka</span><span class="t">9:42 AM</span></div><div class="p">Tank 3 at Cottonwood North was strapped this morning.</div></a><a class="item  " href="#"><div class="n"><span>D. Ortiz<span class="cnt">2</span></span><span class="t">8:15 AM</span></div><div class="p">Can you look at the Juniper Flat tests when you get a minute?</div></a><a class="item  " href="#"><div class="n"><span>J. Reyes</span><span class="t">Mon</span></div><div class="p">You: Thanks, got it.</div></a><a class="item  " href="#"><div class="n"><span>A. Whitfield<span class="cnt">1</span></span><span class="t">Dec 18</span></div><div class="p">The rig is off Mesa Verde # 5 as of noon.</div></a></div>
+  <div class="pane"><div class="head"><b>M. Tanaka</b><span>Foreman</span></div><div class="msgs"><div class="day">Today</div><div class="m them">Morning. Tank 3 at Cottonwood North was strapped this morning, the new table is in.<span class="w">9:40 AM</span></div><div class="m me">Good. Did the top gauge move?<span class="w">9:41 AM</span></div><div class="m them">Up an inch and a quarter. I entered yesterday's gauge again against the new table.<span class="w">9:42 AM</span></div></div><div class="send"><textarea placeholder="Write a message"></textarea><button class="btn primary">Send</button></div></div></div>
+  <p class="caption">Reached from <b>Messages</b> beside the person's name, which carries the count of unread messages. Conversations are listed newest first, with support always at the top. An open conversation asks for new messages every few seconds; nothing needs refreshing.</p>
+  <p class="sec" style="margin-top:24px">Starting a conversation</p>
+  <div class="pick"><b>New conversation</b><p class="what" style="margin:4px 0 10px">Anyone at Caprock Ridge Energy who may use Messages.</p><input value="or" aria-label="Find a person">
+  <div class="r">D. Ortiz <span>Foreman</span></div><div class="r">L. Ortega <span>Pumper</span></div><div class="r">S. Moreno <span>Engineer</span></div></div>
+  <p class="caption">One conversation per pair of people: choosing someone you have already written to opens that conversation. There are no groups in this stage. Messages are plain text, cannot be changed or taken back once sent, and are kept.</p>
+
+</main></body></html>

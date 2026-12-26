@@ -70,11 +70,6 @@ public class StarterRolesDataSeedContributor : IDataSeedContributor, ITransientD
                     : (recorded ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 StringComparer.OrdinalIgnoreCase);
             var due = StarterRoles.All.Where(x => !offered.Contains(x.Name)).ToList();
-            if (due.Count == 0)
-            {
-                return;
-            }
-
             foreach (var starter in due)
             {
                 offered.Add(starter.Name);
@@ -91,7 +86,43 @@ public class StarterRolesDataSeedContributor : IDataSeedContributor, ITransientD
                 }
             }
 
+            await GiveLaterPermissionsAsync(tenantId);
+            if (due.Count == 0)
+            {
+                return;
+            }
+
             await _settings.SetForTenantAsync(tenantId, WellStrapSettings.StarterRolesOffered, string.Join('|', offered.OrderBy(x => x, StringComparer.Ordinal)));
         }
+    }
+
+    /// <summary>
+    /// Gives the starter roles that still exist under their names each permission added since, once per
+    /// tenant. A role made a moment ago already has it, and giving it again changes nothing.
+    /// </summary>
+    private async Task GiveLaterPermissionsAsync(Guid tenantId)
+    {
+        var recorded = await _settings.GetOrNullForTenantAsync(WellStrapSettings.StarterPermissionsOffered, tenantId, fallback: false);
+        var given = new HashSet<string>((recorded ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.Ordinal);
+        var due = StarterRoles.Later.Where(x => !given.Contains(x.Permission)).ToList();
+        if (due.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var later in due)
+        {
+            given.Add(later.Permission);
+            foreach (var name in later.Roles)
+            {
+                var role = await _roles.FindByNormalizedNameAsync(_normalizer.NormalizeName(name));
+                if (role != null)
+                {
+                    await _permissions.SetForRoleAsync(role.Name, later.Permission, true);
+                }
+            }
+        }
+
+        await _settings.SetForTenantAsync(tenantId, WellStrapSettings.StarterPermissionsOffered, string.Join('|', given.OrderBy(x => x, StringComparer.Ordinal)));
     }
 }

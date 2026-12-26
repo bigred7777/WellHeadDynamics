@@ -7,6 +7,9 @@ public static class WellStrapSettings
     /// <summary>"true" once a tenant has been given its starter roles, so they are offered only once.</summary>
     public const string StarterRolesOffered = Prefix + ".StarterRolesOffered";
 
+    /// <summary>The permissions added to the starter roles after the roles existed, that this tenant has already been given.</summary>
+    public const string StarterPermissionsOffered = Prefix + ".StarterPermissionsOffered";
+
     /// <summary>"true" once a tenant has been given its starting event reasons and statuses, so they are offered only once.</summary>
     public const string EventListsOffered = Prefix + ".EventListsOffered";
     public const string FailureListsOffered = Prefix + ".FailureListsOffered";

@@ -54,23 +54,24 @@ public class StarterRolesTests : WellsTestBase
             (await GrantedAsync("Pumper")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Gauging.Enter, WellStrapPermissions.Production.Default,
-                WellStrapPermissions.Wells.Default, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Reports
+                WellStrapPermissions.Wells.Default, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Reports, WellStrapPermissions.Messages
             }, ignoreOrder: true);
             (await GrantedAsync("Engineer")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default,
                 WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Wells.Status,
-                WellStrapPermissions.Reports, WellStrapPermissions.JobCosts.Default, WellStrapPermissions.JobCosts.Edit
+                WellStrapPermissions.Reports, WellStrapPermissions.JobCosts.Default, WellStrapPermissions.JobCosts.Edit, WellStrapPermissions.Messages
             }, ignoreOrder: true);
             (await GrantedAsync("Production clerk")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Gauging.Close, WellStrapPermissions.Gauging.Enter,
                 WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports,
-                WellStrapPermissions.JobCosts.Default
+                WellStrapPermissions.JobCosts.Default, WellStrapPermissions.Messages
             }, ignoreOrder: true);
             (await GrantedAsync("Read only")).ShouldBe(new[]
             {
-                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports
+                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports,
+                WellStrapPermissions.Messages
             }, ignoreOrder: true);
 
             // Money is not for everyone: the pumper and the read-only role see no job costs.
@@ -201,5 +202,72 @@ public class StarterRolesTests : WellsTestBase
         StarterRoles.All.Select(x => x.Name).ShouldBe(Names);
         StarterRoles.All.SelectMany(x => x.Permissions).ShouldNotContain(WellStrapPermissions.Setup);
         StarterRoles.All.SelectMany(x => x.Permissions).ShouldNotContain(WellStrapPermissions.DemoData);
+    }
+
+    private Task ForgetPermissionsOfferedAsync(Guid tenant) =>
+        GetRequiredService<ISettingManager>().SetForTenantAsync(tenant, WellStrapSettings.StarterPermissionsOffered, null);
+
+    /// <summary>A tenant from before Messages: it has the roles, and none of them holds the permission.</summary>
+    private async Task<Guid> TenantFromBeforeMessagesAsync(string name)
+    {
+        var tenant = await NewTenantAsync(name);
+        await InTenantAsync(tenant, async () =>
+        {
+            foreach (var role in Names)
+            {
+                await Grants.SetForRoleAsync(role, WellStrapPermissions.Messages, false);
+            }
+        });
+        await ForgetPermissionsOfferedAsync(tenant);
+        return tenant;
+    }
+
+    [Fact]
+    public async Task Every_starter_role_of_a_new_tenant_may_use_Messages()
+    {
+        var tenant = await NewTenantAsync("sr-messages-new");
+        await InTenantAsync(tenant, async () =>
+        {
+            foreach (var role in Names.Append("admin"))
+            {
+                (await GrantedAsync(role)).ShouldContain(WellStrapPermissions.Messages, role);
+            }
+        });
+    }
+
+    [Fact]
+    public async Task A_tenant_from_before_Messages_is_given_it_on_its_starter_roles_once()
+    {
+        var tenant = await TenantFromBeforeMessagesAsync("sr-messages-once");
+        await InTenantAsync(tenant, async () =>
+        {
+            await DeleteAsync("Read only");
+            (await RoleManager.CreateAsync(new IdentityRole(Guid.NewGuid(), "Our own", tenant))).Succeeded.ShouldBeTrue();
+        });
+
+        await SeedAgainAsync(tenant);
+
+        await InTenantAsync(tenant, async () =>
+        {
+            foreach (var role in Names.Where(x => x != "Read only"))
+            {
+                (await GrantedAsync(role)).ShouldContain(WellStrapPermissions.Messages, role);
+            }
+
+            // A role the tenant deleted is not brought back for this, and one it made itself is not touched.
+            (await NamesAsync()).ShouldNotContain("Read only");
+            (await GrantedAsync("Our own")).ShouldBeEmpty();
+
+            // Taken away by the tenant afterwards, it stays away.
+            await Grants.SetForRoleAsync("Pumper", WellStrapPermissions.Messages, false);
+        });
+
+        await SeedAgainAsync(tenant);
+
+        await InTenantAsync(tenant, async () =>
+        {
+            (await GrantedAsync("Pumper")).ShouldNotContain(WellStrapPermissions.Messages);
+            (await GrantedAsync("Foreman")).ShouldContain(WellStrapPermissions.Messages);
+        });
     }
 }

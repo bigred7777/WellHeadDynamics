@@ -167,7 +167,14 @@ public class ScheduledMailManagerTests : WellsTestBase
         var slot = new DateTime(2026, 12, 24, 6, 0, 0);
         await InTenantAsync(tenant, async () =>
         {
-            var mail = await AddAsync(Ann, Today());
+            // A new mail starts from the latest time it was due, so the day it is made is fixed here:
+            // made on a later day than the slot below, it would already be past it.
+            ScheduledMailing mail;
+            using (TestClock.At(Moment))
+            {
+                mail = await AddAsync(Ann, Today());
+            }
+
             mail.DealWith(slot);
             mail.OweRetry(slot, Moment);
             await Mails.UpdateAsync(mail, autoSave: true);

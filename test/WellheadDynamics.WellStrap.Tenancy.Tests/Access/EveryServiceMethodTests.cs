@@ -56,6 +56,8 @@ public class EveryServiceMethodTests : AccessTestBase
         ["ITodayAppService.UpdateLimitsAsync"] = "Three numbers a tenant keeps; needs Setup.",
         ["IMyMailAppService.*"] = "Takes the id of a scheduled mail, never a well's or battery's. Each is the caller's own (MyMailAppServiceTests.Another_persons_mail_is_not_there), and what a message carries is held to its owner's wells by ScheduledMailAsTheOwnerTests.",
         ["IWellImportAppService.*"] = "Takes a file, never a well's or battery's id, and is refused to an account limited to part of the organization (WellImportAppServiceTests.It_needs_Setup_and_well_editing_and_an_account_with_no_limits).",
+        ["IMessagesAppService.*"] = "Takes a conversation's or a message's id, never a well's or battery's. A conversation is its two people's alone (MessagesAppServiceTests.A_conversation_is_not_there_for_anyone_but_its_two_people), and a person's conversation with support is theirs alone (SupportFromTheTenantTests.Each_person_has_their_own_conversation_with_support).",
+        ["ISupportInboxAppService.*"] = "Host side, for holders of Support: what people wrote to support, no wells there. Refused inside a tenant (SupportInboxAppServiceTests.It_is_for_host_users_who_hold_Support).",
         ["IScheduledMailAdminAppService.*"] = "Who has scheduled what and when, and the tenant's switch; never what a message says. Needs Setup.",
         ["ITimeZoneAppService.GetAsync"] = "The tenant's time zone and what its clock says.",
         ["ITimeZoneAppService.GetChoicesAsync"] = "The names of time zones.",

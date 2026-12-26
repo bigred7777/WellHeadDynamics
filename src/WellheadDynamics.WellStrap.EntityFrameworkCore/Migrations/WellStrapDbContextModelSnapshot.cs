@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223144952_AddWellImports";
+    public override string LastMigrationId => "20261225142020_AddMessages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4185,6 +4185,182 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[TenantId] IS NOT NULL");
 
                 b.ToTable("WsStringTypes");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Messaging.Conversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("HighReadThroughUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("HighUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("LastMessageUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("LowReadThroughUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid>("LowUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "HighUserId");
+
+                b.HasIndex("TenantId", "LowUserId", "HighUserId")
+                    .IsUnique()
+                    .HasFilter("[TenantId] IS NOT NULL");
+
+                b.ToTable("WsConversations");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Messaging.Message", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("SenderId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("SentUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConversationId", "SentUtc");
+
+                b.HasIndex("SenderId", "SentUtc");
+
+                b.ToTable("WsMessages");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Messaging.SupportConversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<Guid>("CustomerTenantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("CustomerUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("LastMessageUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("OrganizationName")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<string>("PersonName")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<DateTime?>("PersonReadThroughUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("RolesText")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<DateTime?>("WaitingSinceUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WaitingSinceUtc");
+
+                b.HasIndex("CustomerTenantId", "CustomerUserId")
+                    .IsUnique();
+
+                b.ToTable("WsSupportConversations");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Messaging.SupportMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("FromSupport")
+                    .HasColumnType("bit");
+
+                b.Property<string>("SenderFirstName")
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)");
+
+                b.Property<Guid>("SenderId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("SentUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConversationId", "SentUtc");
+
+                b.HasIndex("SenderId", "SentUtc");
+
+                b.ToTable("WsSupportMessages");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Messaging.SupportRead", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("HostUserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("ReadThroughUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("HostUserId");
+
+                b.HasIndex("ConversationId", "HostUserId")
+                    .IsUnique();
+
+                b.ToTable("WsSupportReads");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Operators.Battery", b =>
