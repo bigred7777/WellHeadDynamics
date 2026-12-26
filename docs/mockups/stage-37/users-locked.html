@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Users: a locked account</title><link rel="stylesheet" href="../mockup.css">
+<style>.locked{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}.off{background:#e2e8f0;color:#475569}
+.signin{max-width:380px;margin:30px auto;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:26px}.signin h1{font-size:20px;margin:0 0 18px}
+.signin label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}.signin input{width:100%;box-sizing:border-box}
+.signin .alert{margin-bottom:14px}.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;align-items:start}.two h2{text-align:center;font-size:14px;color:#475569}</style></head>
+<body><div class="note">Mockup for stage 37, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span><nav><a href="#">Today</a> <a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Reports</a> <a href="#">Setup</a> </nav><span class="who">Caprock Ridge Energy · admin · Messages · My mail · Sign out</span></header>
+<main>
+
+  <div class="bar"><h1>Users</h1><button class="btn primary">New user</button></div>
+  <table><tr><th>User name</th><th>Email</th><th>State</th><th>Access</th><th class="r">Actions</th></tr>
+  <tr><td><b>admin</b></td><td>admin@caprock.example</td><td><span class="badge ok">Active</span></td><td>Everything</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Access</button></td></tr>
+  <tr><td><b>d.ortiz</b></td><td>d.ortiz@caprock.example</td><td><span class="badge ok">Active</span> <span class="badge locked">Locked until 9:47 AM</span></td><td>Route A</td><td class="r"><button class="btn small primary">Unlock</button> <button class="btn small">Edit</button> <button class="btn small">Access</button></td></tr>
+  <tr><td><b>m.tanaka</b></td><td>m.tanaka@caprock.example</td><td><span class="badge ok">Active</span></td><td>Everything</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Access</button></td></tr>
+  <tr><td><b>p.nguyen</b></td><td>p.nguyen@caprock.example</td><td><span class="badge off">Inactive</span></td><td>Everything</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Access</button></td></tr>
+  <tr><td><b>r.castillo</b></td><td>r.castillo@caprock.example</td><td><span class="badge ok">Active</span></td><td>Everything</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Access</button></td></tr>
+  </table>
+  <p class="caption">After 5 wrong passwords in a row an account is locked for 5 minutes. While it is, the list says until when, by the organization's clock, and whoever may edit users can unlock it at once. The mark goes by itself when the time has passed. Unlocking does not change the password.</p>
+  <p class="caption">"Inactive" is a different thing: an administrator switched that account off, and it stays off until switched on.</p>
+
+</main></body></html>
