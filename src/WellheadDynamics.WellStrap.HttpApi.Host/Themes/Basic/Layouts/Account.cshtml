@@ -8,6 +8,7 @@
 @using Volo.Abp.MultiTenancy
 @inject ICurrentTenant CurrentTenant
 @inject IAlertManager AlertManager
+@inject Microsoft.Extensions.Localization.IStringLocalizer<WellheadDynamics.WellStrap.Localization.WellStrapResource> WsL
 @{
     Layout = null;
 
@@ -38,6 +39,11 @@
         <p class="mt-1 text-sm text-slate-500" data-ws-tenant>@(CurrentTenant.Name ?? "Host administration")</p>
     </div>
     <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        @* A try turned away for coming too fast from one network address is sent back here with this mark. *@
+        @if (Context.Request.Query[WellheadDynamics.WellStrap.SignIn.SignInTries.WaitQuery] == WellheadDynamics.WellStrap.SignIn.SignInTries.WaitValue)
+        {
+            <div class="ws-error" role="alert" data-ws-error>@WsL["SignIn:TooManyTries"]</div>
+        }
         @foreach (var alert in AlertManager.Alerts)
         {
             <div class="ws-error" role="alert" data-ws-error>

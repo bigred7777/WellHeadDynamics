@@ -20,9 +20,12 @@ public abstract class SignInTestBase : AccountFlowTestBase
 {
     protected const string Wrong = "not-the-password";
 
+    /// <summary>The services of the host the test is talking to; a test that starts its own host says so here.</summary>
+    protected virtual IServiceProvider Services => Factory.Services;
+
     protected async Task<T> InAsync<T>(Guid? tenantId, Func<IServiceProvider, Task<T>> work)
     {
-        using var scope = Factory.Services.CreateScope();
+        using var scope = Services.CreateScope();
         var services = scope.ServiceProvider;
         using (services.GetRequiredService<ICurrentTenant>().Change(tenantId))
         using (var uow = services.GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))

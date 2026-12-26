@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using OpenIddict.Validation.AspNetCore;
 using OpenIddict.Server.AspNetCore;
@@ -357,6 +358,7 @@ public class WellStrapHttpApiHostModule : AbpModule
         app.UseForwardedHeaders();
 
         var configuration = context.GetConfiguration();
+        LimitSignInTries(app, configuration, context.ServiceProvider.GetRequiredService<ILogger<WellStrapHttpApiHostModule>>());
         if (HttpsOnly.IsOn(configuration, env.EnvironmentName))
         {
             var selfUrl = configuration["App:SelfUrl"]!;
@@ -422,5 +424,53 @@ public class WellStrapHttpApiHostModule : AbpModule
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
         app.UseConfiguredEndpoints(endpoints => endpoints.MapWellStrapSpa());
+    }
+
+    /// <summary>
+    /// Holds one network address to so many tries a minute at signing in and asking for a reset link.
+    /// A try over the limit is not looked at: the person is sent back to the page they came from,
+    /// which tells them to wait. The address is the one the connection shows; a forwarded address is
+    /// not trusted here, so behind a front end that hides visitors' addresses the limit must be off.
+    /// </summary>
+    private static void LimitSignInTries(IApplicationBuilder app, IConfiguration configuration, ILogger logger)
+    {
+        var (limit, problem) = WellheadDynamics.WellStrap.SignIn.SignInTries.PerMinute(configuration);
+        if (problem != null)
+        {
+            logger.LogWarning("{Problem}", problem);
+        }
+
+        if (limit == 0)
+        {
+            logger.LogInformation("The limit on sign-in tries by network address is off.");
+            return;
+        }
+
+        logger.LogInformation("One network address may make {Limit} a minute of sign-in tries.", limit);
+        var limiter = new WellheadDynamics.WellStrap.SignIn.SignInTriesLimiter(limit);
+        app.Use(async (http, next) =>
+        {
+            var request = http.Request;
+            if (!WellheadDynamics.WellStrap.SignIn.SignInTries.Counted(request.Method, request.Path.Value))
+            {
+                await next();
+                return;
+            }
+
+            var address = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (limiter.Allow(address))
+            {
+                await next();
+                return;
+            }
+
+            logger.LogWarning("A sign-in try from {Address} was refused: more than {Limit} in a minute.", address, limit);
+            var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(request.QueryString.Value ?? "")
+                .Where(x => x.Key != WellheadDynamics.WellStrap.SignIn.SignInTries.WaitQuery)
+                .ToDictionary(x => x.Key, x => (string?)x.Value.ToString());
+            query[WellheadDynamics.WellStrap.SignIn.SignInTries.WaitQuery] = WellheadDynamics.WellStrap.SignIn.SignInTries.WaitValue;
+            http.Response.StatusCode = StatusCodes.Status303SeeOther;
+            http.Response.Headers.Location = Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(request.PathBase + request.Path, query);
+        });
     }
 }
