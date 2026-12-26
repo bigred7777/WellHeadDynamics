@@ -94,3 +94,30 @@ export function useSaveUser() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: usersKey }),
   })
 }
+
+/*
+ * The locks wrong passwords put on accounts, the product's own:
+ *   GET  /api/app/user-locks
+ *   POST /api/app/user-locks/{id}/unlock
+ */
+export interface UserLock {
+  userId: string
+  /** "Locked until 9:47 AM", by the organization's clock. */
+  untilText: string
+}
+
+const locksKey = ['users', 'locks'] as const
+
+/** The accounts locked at this moment. An account whose time has passed is simply not among them. */
+export function useUserLocks() {
+  return useQuery({ queryKey: locksKey, queryFn: () => apiFetch<UserLock[]>('/api/app/user-locks') })
+}
+
+/** Ends an account's lock. Its password and everything else stay as they were. */
+export function useUnlockUser() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => apiFetch<void>(`/api/app/user-locks/${id}/unlock`, { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: locksKey }),
+  })
+}
