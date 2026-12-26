@@ -13,12 +13,17 @@ public class AccountLocks : DomainService
 
     public AccountLocks(IdentityUserManager users) => _users = users;
 
-    /// <summary>True while the account is locked.</summary>
-    public static bool IsLocked(Volo.Abp.Identity.IdentityUser user, DateTimeOffset now) => user.LockoutEnd != null && user.LockoutEnd > now;
+    /// <summary>
+    /// True while the account is locked. An account set never to lock is not, whatever end an
+    /// earlier lock left on it: that is how signing in sees it too.
+    /// </summary>
+    public static bool IsLocked(Volo.Abp.Identity.IdentityUser user, DateTimeOffset now) =>
+        user.LockoutEnabled && user.LockoutEnd != null && user.LockoutEnd > now;
 
     public virtual async Task EndAsync(Volo.Abp.Identity.IdentityUser user)
     {
-        if (user.LockoutEnd != null)
+        // The framework will not touch the end of an account set never to lock; there it has no effect anyway.
+        if (user.LockoutEnabled && user.LockoutEnd != null)
         {
             (await _users.SetLockoutEndDateAsync(user, null)).CheckErrors();
         }
