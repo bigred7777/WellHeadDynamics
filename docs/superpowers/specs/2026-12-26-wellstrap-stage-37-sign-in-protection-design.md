@@ -127,8 +127,8 @@ An account an administrator has made inactive is told the same sentence.
   > Too many sign-in tries from here. Wait a minute and try again.
 
   and the try is not looked at: it does not count against any account.
-- Two settings, with these defaults: `SignIn:TriesPerMinutePerAddress`
-  (20; 0 turns the limit off) and nothing else. A value that is not a
+- One setting: `SignIn:TriesPerMinutePerAddress` (20 unless set; 0
+  turns the limit off). A value that is not a
   number, or below 0, is treated as 20 and said so in the log once at
   start.
 - It is built with the rate limiter that ships with .NET. Counts are
