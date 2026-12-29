@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Signing in: a wrong password, and a locked account</title><link rel="stylesheet" href="../mockup.css">
+<style>.locked{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}.off{background:#e2e8f0;color:#475569}
+.signin{max-width:380px;margin:30px auto;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:26px}.signin h1{font-size:20px;margin:0 0 18px}
+.signin label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}.signin input{width:100%;box-sizing:border-box}
+.signin .alert{margin-bottom:14px}.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;align-items:start}.two h2{text-align:center;font-size:14px;color:#475569}</style></head>
+<body><div class="note">Mockup for stage 37, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span><nav></nav><span class="who">Caprock Ridge Energy</span></header>
+<main>
+
+  <div class="two">
+  <div><h2>A wrong password, or a name nobody has</h2><div class="signin"><h1>Sign in</h1>
+  <div class="alert">That user name and password did not sign you in. After 5 wrong tries an account is locked for 5 minutes.</div><label>User name or email address</label><input value="d.ortiz"><label>Password</label><input type="password" value="xxxxxxxx">
+<p style="margin:14px 0 0"><button class="btn primary">Sign in</button></p></div></div>
+  <div><h2>An account that is locked</h2><div class="signin"><h1>Sign in</h1>
+  <div class="alert">That user name and password did not sign you in. After 5 wrong tries an account is locked for 5 minutes.</div><label>User name or email address</label><input value="d.ortiz"><label>Password</label><input type="password" value="xxxxxxxx">
+<p style="margin:14px 0 0"><button class="btn primary">Sign in</button></p></div></div>
+  <div><h2>Too many tries from one place</h2><div class="signin"><h1>Sign in</h1>
+  <div class="alert">Too many sign-in tries from here. Wait a minute and try again.</div><label>User name or email address</label><input value="d.ortiz"><label>Password</label><input type="password" value="xxxxxxxx">
+<p style="margin:14px 0 0"><button class="btn primary">Sign in</button></p></div></div>
+  </div>
+  <p class="caption">The first two are the same sentence on purpose: the page never says whether there is an account of that name, or that it is the one that is locked. The sentence tells an honest person what they need: stop, and wait five minutes.</p>
+  <p class="caption">The third is for one network address trying more than 20 times in a minute, whatever names it tries. The number can be changed, or the limit turned off, in the site's settings.</p>
+
+</main></body></html>

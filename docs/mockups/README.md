@@ -33,6 +33,7 @@ picture of each in the stage's `images/` folder.
 - [Stage 34: reports by mail on a schedule](stage-34/README.md)
 - [Stage 35: import wells from a spreadsheet](stage-35/README.md)
 - [Stage 36: messages](stage-36/README.md)
+- [Stage 37: sign-in protection](stage-37/README.md)
 
 The mockups for stages 1A to 2B were drawn after those stages were built,
 from the built screens, as were the stage 15 ones; the rest were drawn before building.
