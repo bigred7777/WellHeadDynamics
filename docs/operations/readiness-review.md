@@ -65,7 +65,7 @@ buttons are still to be tried by the owner.
 | 12 | Nothing watches the site. | There is a health address, and telemetry when Aspire starts it. No alerting, and no guide to sending telemetry anywhere in production. |
 | 13 | No automated build. | No workflow in the repository runs the tests or builds a release on a push. |
 | 14 | A tenant can be switched off but not removed or handed its data. | Activate and deactivate exist. Deleting a tenant, exporting its data, and dropping a dedicated database are not built. |
-| 15 | No limit on sign-in attempts or request rates was found set. | The framework's defaults apply; they were not examined. |
+| 15 | ~~No limit on sign-in attempts or request rates was found set.~~ Closed in stage 37, with one thing left. | Five wrong passwords lock an account for five minutes, set by the product and tested; an administrator sees and ends a lock under Users; the sign-in page says the same for a wrong password, an unknown name and a locked account; one network address is held to 20 sign-in tries a minute. **Left:** which address the host shows the site for a visitor is not known. The hosting guide has the check, and says to turn the limit by address off if every visitor shows the same one. Requests other than signing in have no rate limit. |
 | 16 | Nobody has used the screens on SQL Server. | The owner's browser run of the guide is still to do. |
 | 17 | Scheduled mail is sent only while the site is running. | Stage 34 sends it from inside the site every five minutes. A shared host stops an idle site, so the site must be kept awake by a request to `/health-status` every ten minutes (step 9 of the hosting guide). Whether the host offers such a task was not found out. It also assumes one running copy of the site. |
 

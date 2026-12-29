@@ -174,4 +174,87 @@ describe('UsersPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
     expect(await screen.findByRole('dialog', { name: 'Edit user1' })).toBeInTheDocument()
   })
+
+  describe('an account locked by wrong passwords', () => {
+    function locks(now: { userId: string; untilText: string }[]) {
+      const state = { now, unlocked: [] as string[], refuse: false }
+      server.use(
+        http.get('*/api/app/user-locks', () => HttpResponse.json(state.now)),
+        http.post('*/api/app/user-locks/:id/unlock', ({ params }) => {
+          if (state.refuse) {
+            return HttpResponse.json({ error: { message: 'You may not unlock accounts.' } }, { status: 403 })
+          }
+
+          state.unlocked.push(String(params.id))
+          state.now = state.now.filter((x) => x.userId !== params.id)
+          return new HttpResponse(null, { status: 204 })
+        }),
+      )
+      return state
+    }
+
+    const row = async (name: string) => within((await screen.findByText(name)).closest('tr') as HTMLElement)
+
+    it('says until when beside its state, and offers Unlock on that row only', async () => {
+      listReturns([user(1), user(2), user(3, { isActive: false })])
+      server.use(http.get('*/api/app/user-access', () => HttpResponse.json({ items: [] })))
+      locks([{ userId: 'id-2', untilText: 'Locked until 9:47 AM' }])
+      renderWithProviders(<UsersPage />, all)
+
+      const locked = await row('user2')
+      expect(await locked.findByText('Locked until 9:47 AM')).toBeInTheDocument()
+      expect(locked.getByText('Active')).toBeInTheDocument()
+      expect(locked.getByRole('button', { name: 'Unlock' })).toBeInTheDocument()
+      for (const name of ['user1', 'user3']) {
+        expect((await row(name)).queryByText(/Locked until/)).not.toBeInTheDocument()
+        expect((await row(name)).queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+      }
+    })
+
+    it('unlocks, and the mark and the button go', async () => {
+      listReturns([user(1), user(2)])
+      server.use(http.get('*/api/app/user-access', () => HttpResponse.json({ items: [] })))
+      const state = locks([{ userId: 'id-2', untilText: 'Locked until 9:47 AM' }])
+      renderWithProviders(<UsersPage />, all)
+
+      await userEvent.click(await (await row('user2')).findByRole('button', { name: 'Unlock' }))
+
+      await waitFor(() => expect(state.unlocked).toEqual(['id-2']))
+      await waitFor(async () => expect((await row('user2')).queryByText(/Locked until/)).not.toBeInTheDocument())
+      expect((await row('user2')).queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+    })
+
+    it('shows why when unlocking is refused, and leaves the mark', async () => {
+      listReturns([user(2)])
+      server.use(http.get('*/api/app/user-access', () => HttpResponse.json({ items: [] })))
+      const state = locks([{ userId: 'id-2', untilText: 'Locked until 9:47 AM' }])
+      state.refuse = true
+      renderWithProviders(<UsersPage />, all)
+
+      await userEvent.click(await (await row('user2')).findByRole('button', { name: 'Unlock' }))
+
+      expect(await screen.findByText('You may not unlock accounts.')).toBeInTheDocument()
+      expect((await row('user2')).getByText('Locked until 9:47 AM')).toBeInTheDocument()
+    })
+
+    it('shows the mark without the button to someone who may not edit users', async () => {
+      listReturns([user(2)])
+      locks([{ userId: 'id-2', untilText: 'Locked until 9:47 AM' }])
+      renderWithProviders(<UsersPage />, view)
+
+      expect(await (await row('user2')).findByText('Locked until 9:47 AM')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument()
+    })
+
+    it('still lists the users when the locks cannot be read', async () => {
+      listReturns([user(1), user(2)])
+      server.use(http.get('*/api/app/user-locks', () => HttpResponse.json({ error: { message: 'boom' } }, { status: 500 })))
+      renderWithProviders(<UsersPage />, view)
+
+      expect(await screen.findByText('user1')).toBeInTheDocument()
+      expect(screen.getByText('user2')).toBeInTheDocument()
+      expect(screen.queryByText('boom')).not.toBeInTheDocument()
+      expect(screen.queryByText(/Locked until/)).not.toBeInTheDocument()
+    })
+  })
 })

@@ -110,6 +110,33 @@ describe('UserDialog', () => {
     })
   })
 
+  it('lets an account be set never to lock, and says what the tick means', async () => {
+    rolesAre([])
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.put('*/api/identity/users/id-7', async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json(existing)
+      }),
+    )
+    renderWithProviders(<UserDialog user={existing} open onOpenChange={() => {}} />)
+
+    const box = await screen.findByLabelText('Locks after wrong passwords')
+    expect(box).toBeChecked()
+    expect(screen.getByText('After 5 wrong passwords in a row the account is locked for 5 minutes. Untick only for an account that must never lock.')).toBeInTheDocument()
+    await userEvent.click(box)
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(body.lockoutEnabled).toBe(false))
+  })
+
+  it('ticks it for a new user', async () => {
+    rolesAre([])
+    renderWithProviders(<UserDialog open onOpenChange={() => {}} />)
+
+    expect(await screen.findByLabelText('Locks after wrong passwords')).toBeChecked()
+  })
+
   it('deactivates a user by saving isActive false', async () => {
     rolesAre([])
     let body: Record<string, unknown> = {}

@@ -9,7 +9,7 @@ import { usePermission } from '@/lib/permissions'
 import { useAccessSummaries } from './accessApi'
 import { AccessDialog } from './AccessDialog'
 import { accessSummaryText, nothingAssigned } from './accessText'
-import { usersPageSize, useUsers, type User } from './api'
+import { usersPageSize, useUnlockUser, useUserLocks, useUsers, type User } from './api'
 import { UserDialog } from './UserDialog'
 
 /** A tenant's users (or the host's own, on the host side). */
@@ -28,6 +28,14 @@ export function UsersPage() {
   const me = useAppConfig().data?.currentUser.userName
 
   const users = useUsers(filter, page)
+
+  // Which accounts wrong passwords have locked just now. The list of users does not wait on it or fail with it.
+
+  const locks = useUserLocks()
+
+  const lockOf = new Map((locks.data ?? []).map((x) => [x.userId, x.untilText]))
+
+  const unlock = useUnlockUser()
   // What each user can see, for whoever may change it.
   const access = useAccessSummaries(canUpdate)
   const total = users.data?.totalCount ?? 0
@@ -60,7 +68,7 @@ export function UsersPage() {
       </form>
 
       <div className="mb-4">
-        <ErrorMessage error={users.error ?? access.error} />
+        <ErrorMessage error={unlock.error ?? users.error ?? access.error} />
       </div>
 
       {users.isPending && <p role="status" className="text-sm text-slate-500">Loading users…</p>}
@@ -86,6 +94,10 @@ export function UsersPage() {
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
                     <Badge variant={user.isActive ? 'success' : 'muted'}>{user.isActive ? 'Active' : 'Inactive'}</Badge>
+                    {/* Locked by wrong passwords, which is not the same as switched off, and ends by itself. */}
+                    {lockOf.get(user.id) && (
+                      <span className="ml-2 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">{lockOf.get(user.id)}</span>
+                    )}
                   </TableCell>
                   {canUpdate && (
                     <TableCell>
@@ -98,6 +110,11 @@ export function UsersPage() {
                   )}
                   {canUpdate && (
                     <TableCell className="space-x-2 text-right">
+                      {lockOf.get(user.id) && (
+                        <Button size="sm" disabled={unlock.isPending} onClick={() => unlock.mutate(user.id)}>
+                          Unlock
+                        </Button>
+                      )}
                       {/* Nobody changes their own access. */}
                       {user.userName !== me && (
                         <Button variant="outline" size="sm" onClick={() => setAccessOf(user)}>

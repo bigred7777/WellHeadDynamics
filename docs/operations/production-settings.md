@@ -192,6 +192,7 @@ underscores: `Email__SendGrid__ApiKey`.
 
 | `ScheduledMail:Worker` | `false` stops the site looking for scheduled mail that is due. Leave it out everywhere but on a second copy of the site against the same database, where it must be `false`. |
 | `ScheduledMail:EverySeconds` | How often it looks. 300 when not given; kept between 15 and 600. |
+| `SignIn:TriesPerMinutePerAddress` | How many times a minute one network address may send the sign-in and forgot-password forms, together. 20 when not given; `0` for no limit. Anything that is not a whole number of 0 or more is treated as 20 and said in the log at start. Set it to `0` when the host shows the site one address for every visitor: see "Sign-in tries" in `deploying-to-shared-hosting.md`. |
 
 **Scheduled mail is sent only while the site runs.** A host that stops
 idle sites must be kept from stopping this one: see step 9 of

@@ -22,7 +22,10 @@ Read from the code, not yet run:
   a row. Nothing in the product sets, tests or documents that.
 - A locked person is told the account is locked. Only a real account
   can lock, so that message tells a stranger the name exists.
-- The Users dialog has a "lockout enabled" box, on by default.
+- Every new account can be locked. (This document first said the Users
+  dialog had a box for that. It did not: the dialog only passed the
+  value through. The stage adds the box, as **Locks after wrong
+  passwords**, ticked by default.)
 - The Users list does not show that an account is locked, and nothing
   unlocks one.
 - Nothing limits how fast one network address can try passwords.
@@ -79,8 +82,9 @@ without undoing this stage.
 - The two numbers are the framework's own settings, given the
   product's values in the product's code, so a framework update cannot
   move them. They are not put on a settings page in this stage.
-- It applies to every account whose "lockout enabled" box is ticked,
-  which is every new account. The box stays where it is.
+- It applies to every account whose **Locks after wrong passwords** box
+  is ticked, which is every new account. The box is added to the Users
+  dialog in this stage.
 - When the time passes the account opens by itself.
 - Asking for a password reset link and using it works while locked, and
   setting a new password that way ends the lock.
@@ -155,7 +159,7 @@ The public demo's `admin` password is printed on the website. Anyone
 can lock that account for 5 minutes by typing wrong passwords, and the
 next visitor then cannot get in. This stage leaves that as it is and
 says so in the hosting guide: the cure, if it becomes a nuisance, is to
-untick "lockout enabled" on that one account in Users, which this
+untick **Locks after wrong passwords** on that one account in Users, which this
 stage's Unlock button sits beside.
 
 ## Permissions and tenancy

@@ -20,6 +20,7 @@ export function UserDialog({ user, open, onOpenChange }: Props) {
   const [email, setEmail] = useState(user?.email ?? '')
   const [password, setPassword] = useState('')
   const [isActive, setIsActive] = useState(user?.isActive ?? true)
+  const [locks, setLocks] = useState(user?.lockoutEnabled ?? true)
   const [roleNames, setRoleNames] = useState<string[]>([])
 
   const assignableRoles = useAssignableRoles()
@@ -51,7 +52,7 @@ export function UserDialog({ user, open, onOpenChange }: Props) {
         name: user?.name ?? null,
         surname: user?.surname ?? null,
         phoneNumber: user?.phoneNumber ?? null,
-        lockoutEnabled: user?.lockoutEnabled ?? true,
+        lockoutEnabled: locks,
         isActive,
         roleNames,
         password: password ? password : undefined,
@@ -122,6 +123,22 @@ export function UserDialog({ user, open, onOpenChange }: Props) {
             />
             Active
           </label>
+
+          <div>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                className="size-4 rounded border-slate-300"
+                checked={locks}
+                onChange={(e) => setLocks(e.target.checked)}
+                aria-describedby="user-locks-help"
+              />
+              Locks after wrong passwords
+            </label>
+            <p id="user-locks-help" className="mt-1 text-xs text-slate-500">
+              After 5 wrong passwords in a row the account is locked for 5 minutes. Untick only for an account that must never lock.
+            </p>
+          </div>
 
           <fieldset>
             <legend className="mb-1 text-sm font-medium text-slate-700">Roles</legend>

@@ -233,6 +233,50 @@ seconds, and for its counts every half minute. That also keeps the site
 awake while someone has one open, but it is no substitute for the
 request every ten minutes above: at night nobody has a page open.
 
+### Sign-in tries, and whose address the site sees
+
+Two things slow down someone guessing passwords.
+
+**The account lock.** Five wrong passwords in a row lock an account for
+five minutes. It needs no setting. A tenant's administrator sees a
+locked account under **Users** and can unlock it.
+
+**The limit by network address.** One address may send the sign-in and
+forgot-password forms 20 times a minute in all. The setting is
+`SignIn:TriesPerMinutePerAddress` (in the host's settings as
+`SignIn__TriesPerMinutePerAddress`): a whole number, and `0` turns the
+limit off.
+
+The limit is only as good as the address the site is shown. Some hosts
+put their own front end between visitors and the site, and then every
+visitor appears to come from the same address and would share one
+allowance of 20 a minute. Check it once, after the first upload:
+
+1. Open the log (`Logs/logs.txt`). Near the top of the latest start is
+   the line "One network address may make 20 a minute of sign-in
+   tries."
+2. From your own connection, send the sign-in form with a wrong
+   password more than 20 times inside a minute, until the page says to
+   wait.
+3. Read the log again. There is a line "A sign-in try from *address*
+   was refused". Note the address.
+4. Do the same from a different connection, such as a phone on mobile
+   data and not on your Wi-Fi.
+5. **Two different addresses:** the site sees visitors' own addresses
+   and the limit is working as meant. **The same address both times, or
+   an address that is not yours:** set
+   `SignIn__TriesPerMinutePerAddress` to `0` and restart the site. The
+   account lock still protects every account; only the limit by address
+   is off. Tell whoever maintains the code which address was shown, so
+   that reading the visitor's address from the host's front end can be
+   added safely.
+
+**The demo account.** The demo's `admin` password is printed on the
+website, so anyone can lock that account for five minutes by typing
+wrong passwords. If that becomes a nuisance, sign in to the demo tenant,
+open **Users**, **Edit** `admin`, and untick **Locks after wrong passwords**. Do
+that for the demo account only.
+
 ## 10. A tenant
 
 A tenant is reached at its own address under the site's:

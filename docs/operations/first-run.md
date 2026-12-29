@@ -1768,6 +1768,43 @@ or taken back, and it is kept. One person can send twenty in a minute.
 Conversations between people are kept with the tenant's data;
 conversations with support are kept in the host database.
 
+## 36. Wrong passwords, and a locked account (stage 37)
+
+Five wrong passwords in a row lock an account for five minutes.
+
+1. In a tenant, make a user under **Users** with a password you know.
+   Sign out.
+2. On the sign-in page type that user's name and a wrong password.
+   Expected: "That user name and password did not sign you in. After 5
+   wrong tries an account is locked for 5 minutes."
+3. Type a name nobody has. The sentence is the same: the page does not
+   say whether there is such an account.
+4. Type the wrong password for your user until you have done it five
+   times, then the right one. Expected: the same sentence still. The
+   account is locked, and the page does not say so in any other words.
+5. Sign in as the tenant's administrator (in a private window) and open
+   **Users**. That user's row shows **Locked until** and a time five
+   minutes after the fifth try, and an **Unlock** button.
+6. Press **Unlock**. The mark and the button go. Sign in as the user
+   with the right password: it works at once.
+7. Lock the account again and wait five minutes without unlocking.
+   Reload **Users**: the mark has gone by itself, and the user can sign
+   in.
+8. Lock it once more. On the sign-in page choose **Forgot password**,
+   follow the link in the message and choose a new password. The new
+   password signs in straight away: a password set through the mail
+   ends the lock.
+9. On one account, open **Edit** and untick **Locks after wrong passwords**. That
+   account never locks, however many wrong passwords are typed.
+
+The site also holds one network address to 20 tries a minute at the
+sign-in and forgot-password forms together. Send the sign-in form more
+than 20 times inside a minute and the page says "Too many sign-in tries
+from here. Wait a minute and try again." Those tries are not looked at
+and count against no account. On your own machine every browser has the
+same address, so this is easy to see; what it does on the host is in
+`deploying-to-shared-hosting.md`.
+
 ## Starting with Aspire (stage 24)
 
 Aspire is a second way to start the product for development. The first
