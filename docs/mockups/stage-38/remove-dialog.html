@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Removing a tenant</title><link rel="stylesheet" href="../mockup.css">
+<style>.locked{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}.off{background:#e2e8f0;color:#475569}
+.signin{max-width:380px;margin:30px auto;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:26px}.signin h1{font-size:20px;margin:0 0 18px}
+.signin label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}.signin input{width:100%;box-sizing:border-box}
+.signin .alert{margin-bottom:14px}.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;align-items:start}.two h2{text-align:center;font-size:14px;color:#475569}</style></head>
+<body><div class="note">Mockup for stage 38, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span><nav><a href="#">Tenants</a> <a href="#">Email</a> <a href="#">Support</a> </nav><span class="who">admin · Sign out</span></header>
+<main>
+
+  <div class="dialogs"><div class="dialog wide"><h3>Remove oldfield</h3>
+  <p class="desc">This deletes everything oldfield has entered: its wells, production, reports, users and settings, and its conversations with support. <b>It cannot be undone, and there is no copy kept.</b></p>
+  <div class="info">Take an export first if anyone may ever want this data. <button class="btn small">Export oldfield</button></div>
+  <div class="field"><label>To go ahead, type the tenant's name: <b>oldfield</b></label><input value="oldfie"></div>
+  <div class="actions"><button class="btn">Cancel</button><button class="btn danger" disabled style="opacity:.5">Remove for good</button></div>
+  </div>
+  <div class="dialog wide"><h3>Remove juniper</h3>
+  <p class="desc">This deletes everything juniper has entered, from its own database, and its conversations with support. <b>It cannot be undone, and there is no copy kept.</b></p>
+  <div class="info">juniper has a database of its own. Removing empties it and forgets how to reach it; the empty database itself stays with your database host until you delete it there.</div>
+  <div class="info">Take an export first if anyone may ever want this data. <button class="btn small">Export juniper</button></div>
+  <div class="field"><label>To go ahead, type the tenant's name: <b>juniper</b></label><input value="juniper"></div>
+  <div class="actions"><button class="btn">Cancel</button><button class="btn danger">Remove for good</button></div>
+  </div></div>
+  <p class="caption">The button stays off until the name typed matches exactly. After removing, the page says what was removed and, for a tenant with its own database, names the database left to delete.</p>
+
+</main></body></html>
